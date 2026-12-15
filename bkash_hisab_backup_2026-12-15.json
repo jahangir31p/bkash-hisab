@@ -1,0 +1,190 @@
+{
+  "customers": [
+    {
+      "id": "cust_1797203602532_qpbi7",
+      "name": "ইসমাইল কুশিউড়া",
+      "phone": "056 885 9170",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797203735943_vbh9s",
+      "name": "রোমান",
+      "phone": "+8801606436393",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797203804136_vkuka",
+      "name": "মতি",
+      "phone": "+8801713810336",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797203851769_kyac4",
+      "name": "আরিফ ভাই",
+      "phone": "+8801962877500",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797203878696_qs3st",
+      "name": "জাহাঙ্গীর",
+      "phone": "+8801736622759",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797224791451_qsk7o",
+      "name": "জুনায়েদ",
+      "phone": "8589668",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797225613106_wrq0b",
+      "name": "জসিম বেয়াই",
+      "phone": "58888899",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797233246403_aam7f",
+      "name": "ছালেক মিয়া",
+      "phone": "+966 56 418 9519",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797264289475_2c7tv",
+      "name": "হান্নান মামা",
+      "phone": "+966541659392",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797264424284_oz0ir",
+      "name": "শফিক ভাই",
+      "phone": "+966 56 894 3743",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797265117424_oyki7",
+      "name": "মোনাফ চাচা",
+      "phone": "+966 57 680 4238",
+      "note": "",
+      "createdAt": "2026-12-14"
+    },
+    {
+      "id": "cust_1797267101968_8enz4",
+      "name": "রফিকুল ভাই",
+      "phone": "01943948367",
+      "note": "",
+      "createdAt": "2026-12-14"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx_1797233179235_hsuna",
+      "customerId": "cust_1797203804136_vkuka",
+      "type": "paid",
+      "amount": 13280,
+      "targetNumber": "",
+      "date": "2026-12-14",
+      "note": "Last 913"
+    },
+    {
+      "id": "tx_1797233282881_itcfd",
+      "customerId": "cust_1797233246403_aam7f",
+      "type": "sent",
+      "amount": 45780,
+      "targetNumber": "01325994413",
+      "date": "2026-12-14",
+      "note": "মুকিরগাও"
+    },
+    {
+      "id": "tx_1797233353059_epmup",
+      "customerId": "cust_1797233246403_aam7f",
+      "type": "sent",
+      "amount": 10000,
+      "targetNumber": "01407904250",
+      "date": "2026-12-14",
+      "note": "Bkash"
+    },
+    {
+      "id": "tx_1797233393709_ckfd9",
+      "customerId": "cust_1797233246403_aam7f",
+      "type": "sent",
+      "amount": 1635,
+      "targetNumber": "01328822768",
+      "date": "2026-12-14",
+      "note": "Bkash"
+    },
+    {
+      "id": "tx_1797233481881_nz83i",
+      "customerId": "cust_1797233246403_aam7f",
+      "type": "sent",
+      "amount": 60000,
+      "targetNumber": "01321319695",
+      "date": "2026-12-14",
+      "note": "Cash"
+    },
+    {
+      "id": "tx_1797264289475_oh908",
+      "customerId": "cust_1797264289475_2c7tv",
+      "type": "sent",
+      "amount": 514,
+      "targetNumber": "+966541659392",
+      "date": "2026-12-14",
+      "note": "পূর্বের বকেয়া হিসাব"
+    },
+    {
+      "id": "tx_1797264299824_r2z3g",
+      "customerId": "cust_1797264289475_2c7tv",
+      "type": "sent",
+      "amount": 515,
+      "targetNumber": "+966541659392",
+      "date": "2026-12-14",
+      "note": ""
+    },
+    {
+      "id": "tx_1797264424284_dy8rr",
+      "customerId": "cust_1797264424284_oz0ir",
+      "type": "sent",
+      "amount": 487,
+      "targetNumber": "+966 56 894 3743",
+      "date": "2026-12-14",
+      "note": "পূর্বের বকেয়া হিসাব"
+    },
+    {
+      "id": "tx_1797265135193_0v6b8",
+      "customerId": "cust_1797265117424_oyki7",
+      "type": "paid",
+      "amount": 2400,
+      "targetNumber": "",
+      "date": "2026-12-14",
+      "note": ""
+    },
+    {
+      "id": "tx_1797267101968_w62e8",
+      "customerId": "cust_1797267101968_8enz4",
+      "type": "sent",
+      "amount": 400,
+      "targetNumber": "01943948367",
+      "date": "2026-12-14",
+      "note": "পূর্বের বকেয়া হিসাব"
+    },
+    {
+      "id": "tx_1797267132225_ecyc8",
+      "customerId": "cust_1797267101968_8enz4",
+      "type": "sent",
+      "amount": 45,
+      "targetNumber": "01349044390",
+      "date": "2026-12-14",
+      "note": "bkash"
+    }
+  ],
+  "isSampleData": false
+}

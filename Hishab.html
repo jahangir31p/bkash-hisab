@@ -227,7 +227,7 @@
                     <img id="ledgerCustPhoto" src="" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 bg-slate-100 shrink-0" alt="Customer">
                     <div class="min-w-0">
                         <h2 id="ledgerCustName" class="text-xl font-bold text-slate-900 truncate">কাস্টমারের নাম</h2>
-                        <p id="ledgerCustPhone" class="text-sm text-slate-500 font-medium">01736622759</p>
+                        <p id="ledgerCustPhone" class="text-sm text-slate-500 font-medium">01736622***</p>
                         <p id="ledgerCustNote" class="text-xs text-slate-400 mt-0.5 truncate"></p>
                     </div>
                 </div>
@@ -303,6 +303,29 @@
             <input id="fbPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *" class="w-full px-4 py-3 mb-3 bg-slate-50 border border-slate-200 rounded-xl text-sm">
             <button id="fbLoginBtn" type="button" class="w-full py-3 rounded-xl bg-bkash text-white text-sm font-bold">লগইন করুন</button>
             <button id="fbSignupBtn" type="button" class="hidden w-full py-3 rounded-xl bg-bkash text-white text-sm font-bold">অ্যাকাউন্ট তৈরি করুন</button>
+            
+                        <div class="my-3 flex items-center gap-2 text-[11px] text-slate-400">
+                <span class="flex-1 h-px bg-slate-200"></span>
+                <span>অথবা</span>
+                <span class="flex-1 h-px bg-slate-200"></span>
+            </div>
+
+            <button id="fbGoogleBtn" type="button" class="w-full py-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-bold flex items-center justify-center gap-2 hover:bg-slate-50">
+                <span>Google দিয়ে চালিয়ে যান</span>
+            </button>
+
+            <div class="mt-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <p class="text-xs font-bold text-slate-700">ফোন নম্বর / OTP দিয়ে সাইন-ইন</p>
+                <input id="fbPhoneInput" type="tel" placeholder="+88017XXXXXXXX বা +9665XXXXXXXX" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
+                <button id="fbSendOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">OTP পাঠান</button>
+
+                <div id="fbOtpStep" class="hidden space-y-2 pt-1">
+                    <input id="fbOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="৬ ডিজিটের OTP কোড" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm tracking-widest">
+                    <button id="fbVerifyOtpBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">OTP যাচাই করুন</button>
+                </div>
+                <div id="recaptcha-container"></div>
+            </div>
+
             <button type="button" onclick="openForgotPasswordModal()" class="w-full mt-3 text-xs font-semibold text-bkash hover:underline">পাসওয়ার্ড ভুলে গেছেন? রিসেট করুন</button>
             <p id="fbAuthMsg" class="mt-2.5 text-xs text-rose-600 min-h-[16px]"></p>
         </div>

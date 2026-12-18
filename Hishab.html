@@ -6,10 +6,7 @@
     <title>হিসাব খাতা - সাপ্তাহিক কাস্টমার ও বাকি হিসাব</title>
     <link rel="manifest" href="manifest.json">
 
-    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Google Fonts: Hind Siliguri -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -18,16 +15,9 @@
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: {
-                        sans: ['"Hind Siliguri"', 'system-ui', '-apple-system', 'sans-serif'],
-                    },
+                    fontFamily: { sans: ['"Hind Siliguri"', 'system-ui', '-apple-system', 'sans-serif'] },
                     colors: {
-                        bkash: {
-                            DEFAULT: '#E2136E',
-                            dark: '#B80D58',
-                            light: '#FDF2F7',
-                            border: '#F9C6DC'
-                        }
+                        bkash: { DEFAULT: '#E2136E', dark: '#B80D58', light: '#FDF2F7', border: '#F9C6DC' }
                     }
                 }
             }
@@ -35,39 +25,18 @@
     </script>
 
     <style>
-        body {
-            font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-            background-color: #F8FAFC;
-            color: #0F172A;
-        }
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #CBD5E1;
-            border-radius: 9999px;
-        }
-        .modal-backdrop {
-            animation: fadeIn 0.2s ease-out;
-        }
-        .modal-sheet {
-            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        @keyframes slideUp {
-            from { transform: translateY(100%); }
-            to { transform: translateY(0); }
-        }
+        body { font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; background-color: #F8FAFC; color: #0F172A; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+        .modal-backdrop { animation: fadeIn 0.2s ease-out; }
+        .modal-sheet { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     </style>
 </head>
 <body class="min-h-screen pb-24 select-none">
 
-    <!-- Top App Header -->
+    <!-- Header -->
     <header class="sticky top-0 z-30 bg-bkash text-white shadow-md">
         <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -83,6 +52,11 @@
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="shareApp()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="শেয়ার (WhatsApp / Bluetooth)">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                    </svg>
+                </button>
                 <button type="button" onclick="openBackupModal()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="ব্যাকআপ ও রিপোর্ট">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
@@ -97,138 +71,109 @@
         </div>
     </header>
 
-    <!-- Main Container -->
+    <!-- Main -->
     <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+        <div id="verifyBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm">
+            <div class="text-xs text-amber-900 leading-relaxed">
+                <span class="font-bold block">ইমেইল ভেরিফাই করা হয়নি</span>
+                ইনবক্স বা Spam ফোল্ডার চেক করুন।
+            </div>
+            <button type="button" onclick="resendVerificationEmail()" class="shrink-0 px-3 py-2 bg-amber-600 text-white text-xs font-semibold rounded-xl">আবার পাঠান</button>
+        </div>
 
-        <!-- Sample Data Banner -->
         <div id="sampleBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-sm">
             <div class="text-xs text-amber-900 leading-relaxed">
                 <span class="font-bold block text-sm">নমুনা হিসাব দেখানো হচ্ছে</span>
-                অ্যাপটি কীভাবে কাজ করে তা বোঝার জন্য ৩টি নমুনা কাস্টমার যোগ করা আছে।
+                অ্যাপটি বোঝার জন্য ৩টি নমুনা কাস্টমার যোগ করা আছে।
             </div>
-            <button type="button" onclick="clearSampleData()" class="shrink-0 px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm active:scale-95 transition">
-                নমুনা মুছুন
-            </button>
+            <button type="button" onclick="clearSampleData()" class="shrink-0 px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm active:scale-95 transition">নমুনা মুছুন</button>
         </div>
 
-        <!-- Dashboard Summary Cards -->
         <section class="grid grid-cols-2 gap-3">
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-medium text-slate-500">মোট পাওনা / বাকি</span>
-                    <span class="w-2 h-2 rounded-full bg-rose-500"></span>
-                </div>
+                <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট পাওনা / বাকি</span><span class="w-2 h-2 rounded-full bg-rose-500"></span></div>
                 <div id="statTotalDue" class="text-xl font-bold text-rose-600 tracking-tight">৳ ০</div>
                 <p class="text-[11px] text-slate-400 mt-0.5">কাস্টমারদের কাছে মোট পাওনা</p>
             </div>
-
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-medium text-slate-500">এই সপ্তাহের আদায়</span>
-                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-                </div>
+                <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">এই সপ্তাহের আদায়</span><span class="w-2 h-2 rounded-full bg-emerald-500"></span></div>
                 <div id="statWeeklyPaid" class="text-xl font-bold text-emerald-600 tracking-tight">৳ ০</div>
                 <p class="text-[11px] text-slate-400 mt-0.5">গত ৭ দিনে জমা হয়েছে</p>
             </div>
-
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-medium text-slate-500">মোট লেনদেন (দেওয়া)</span>
-                    <span class="w-2 h-2 rounded-full bg-bkash"></span>
-                </div>
+                <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট লেনদেন (দেওয়া)</span><span class="w-2 h-2 rounded-full bg-bkash"></span></div>
                 <div id="statTotalSent" class="text-lg font-bold text-slate-800 tracking-tight">৳ ০</div>
             </div>
-
             <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1">
-                    <span class="text-xs font-medium text-slate-500">মোট কাস্টমার</span>
-                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
-                </div>
+                <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট কাস্টমার</span><span class="w-2 h-2 rounded-full bg-sky-500"></span></div>
                 <div id="statCustomerCount" class="text-lg font-bold text-slate-800 tracking-tight">০ জন</div>
             </div>
         </section>
 
-        <!-- Primary Action Buttons -->
         <section class="grid grid-cols-2 gap-3">
             <button type="button" onclick="openTransactionModal()" class="flex items-center justify-center gap-2 bg-bkash hover:bg-bkash-dark text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md shadow-pink-500/20 active:scale-[0.98] transition">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                </svg>
-                <span>লেনদেন লিখুন</span>
+                <span>+ লেনদেন লিখুন</span>
             </button>
-
             <button type="button" onclick="openCustomerModal()" class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-3.5 px-4 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition">
-                <svg class="w-5 h-5 text-bkash" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
-                </svg>
-                <span>নতুন কাস্টমার</span>
+                <span class="text-bkash font-bold">+</span><span>নতুন কাস্টমার</span>
             </button>
         </section>
 
-        <!-- Search & Filter Controls -->
         <section class="space-y-2.5 pt-1">
             <div class="relative">
-                <input type="text" id="searchInput" oninput="renderCustomers()" placeholder="নাম বা WhatsApp নম্বর দিয়ে খুঁজুন..."
-                    class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-bkash focus:ring-2 focus:ring-pink-500/15 transition">
-                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                </svg>
+                <input type="text" id="searchInput" oninput="renderCustomers()" placeholder="নাম বা WhatsApp নম্বর দিয়ে খুঁজুন..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-bkash focus:ring-2 focus:ring-pink-500/15 transition">
+                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
             </div>
-
             <div class="flex gap-2 overflow-x-auto pb-1">
-                <button type="button" onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition">
-                    সব কাস্টমার (<span id="count-all">0</span>)
-                </button>
-                <button type="button" onclick="setFilter('due')" id="filter-due" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">
-                    বাকি আছে (<span id="count-due">0</span>)
-                </button>
-                <button type="button" onclick="setFilter('paid')" id="filter-paid" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">
-                    পরিশোধিত (<span id="count-paid">0</span>)
-                </button>
+                <button type="button" onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition">সব কাস্টমার (<span id="count-all">0</span>)</button>
+                <button type="button" onclick="setFilter('due')" id="filter-due" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">বাকি আছে (<span id="count-due">0</span>)</button>
+                <button type="button" onclick="setFilter('paid')" id="filter-paid" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">পরিশোধিত (<span id="count-paid">0</span>)</button>
             </div>
         </section>
 
-        <!-- Customer List -->
         <section id="customerList" class="space-y-3"></section>
     </main>
 
-    <!-- Toast Notification -->
+    <!-- Toast -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 max-w-[90vw]">
-        <span id="toastIcon">✅</span>
-        <span id="toastMessage">সফলভাবে সেভ হয়েছে</span>
+        <span id="toastIcon">✅</span><span id="toastMessage">সফলভাবে সেভ হয়েছে</span>
     </div>
 
-    <!-- MODAL 1: ADD / EDIT CUSTOMER -->
+    <!-- MODAL 1: ADD / EDIT CUSTOMER (with photo) -->
     <div id="customerModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs modal-backdrop flex items-end sm:items-center justify-center">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 modal-sheet max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h2 id="customerModalTitle" class="text-lg font-bold text-slate-900">নতুন কাস্টমার যোগ করুন</h2>
-                <button type="button" onclick="closeModal('customerModal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <button type="button" onclick="closeModal('customerModal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-100">✕</button>
             </div>
 
             <form id="customerForm" onsubmit="saveCustomer(event)" class="space-y-4 mt-4">
                 <input type="hidden" id="editCustomerId">
+
+                <div class="flex items-center gap-3 p-2.5 bg-slate-50 border border-slate-200 rounded-2xl">
+                    <img id="custPhotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 bg-white shrink-0" alt="Customer">
+                    <div class="flex-1 space-y-1">
+                        <label for="custPhotoInput" class="inline-block px-3 py-1.5 bg-pink-50 text-bkash text-xs font-bold rounded-lg cursor-pointer">কাস্টমারের ছবি</label>
+                        <input id="custPhotoInput" type="file" accept="image/*" class="hidden">
+                        <button type="button" onclick="clearCustomerPhoto()" class="block text-[11px] font-semibold text-rose-600">ছবি সরান</button>
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">কাস্টমারের নাম *</label>
-                    <input type="text" id="custName" required placeholder="যেমন: মোঃ জাহাঙ্গীর আলম"
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
+                    <input type="text" id="custName" required placeholder="যেমন: মোঃ জাহাঙ্গীর আলম" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">WhatsApp / বিকাশ নম্বর *</label>
-                    <input type="tel" id="custPhone" required placeholder="যেমন: 017XXXXXXXX বা +9665XXXXXXXX"
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
+                    <input type="tel" id="custPhone" required placeholder="যেমন: 017XXXXXXXX বা +9665XXXXXXXX" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
                 </div>
                 <div id="openingDueContainer">
                     <label class="block text-sm font-semibold text-slate-700 mb-1">আগের বকেয়া যদি থাকে (ঐচ্ছিক)</label>
-                    <input type="number" id="custOpeningDue" min="0" step="any" placeholder="0"
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
+                    <input type="number" id="custOpeningDue" min="0" step="any" placeholder="0" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">ঠিকানা বা নোট (ঐচ্ছিক)</label>
-                    <input type="text" id="custNote" placeholder="যেমন: প্রতি শুক্রবার পেমেন্ট দেয়"
-                        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
+                    <input type="text" id="custNote" placeholder="যেমন: প্রতি শুক্রবার পেমেন্ট দেয়" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
                 </div>
                 <div class="pt-2 flex gap-3">
                     <button type="button" onclick="closeModal('customerModal')" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">বাতিল</button>
@@ -243,85 +188,56 @@
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 modal-sheet max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h2 class="text-lg font-bold text-slate-900">নতুন লেনদেন লিখুন</h2>
-                <button type="button" onclick="closeModal('transactionModal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <button type="button" onclick="closeModal('transactionModal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-100">✕</button>
             </div>
-
             <form id="transactionForm" onsubmit="saveTransaction(event)" class="space-y-4 mt-4">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">লেনদেনের ধরন বাছাই করুন</label>
-                    <div class="grid grid-cols-2 gap-2.5">
-                        <label class="cursor-pointer">
-                            <input type="radio" name="txType" value="sent" checked onchange="updateTxTypeUI()" class="peer sr-only">
-                            <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center transition">
-                                <div class="text-base font-bold text-rose-600">টাকা পাঠানো / বাকি</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">কাস্টমারের বাকি বাড়বে</div>
-                            </div>
-                        </label>
-                        <label class="cursor-pointer">
-                            <input type="radio" name="txType" value="paid" onchange="updateTxTypeUI()" class="peer sr-only">
-                            <div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition">
-                                <div class="text-base font-bold text-emerald-600">পেমেন্ট জমা</div>
-                                <div class="text-[11px] text-slate-500 mt-0.5">সাপ্তাহিক টাকা পাওয়া গেছে</div>
-                            </div>
-                        </label>
-                    </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <label class="cursor-pointer"><input type="radio" name="txType" value="sent" checked onchange="updateTxTypeUI()" class="peer sr-only"><div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-rose-500 peer-checked:bg-rose-50 text-center transition"><div class="text-base font-bold text-rose-600">টাকা পাঠানো / বাকি</div><div class="text-[11px] text-slate-500 mt-0.5">কাস্টমারের বাকি বাড়বে</div></div></label>
+                    <label class="cursor-pointer"><input type="radio" name="txType" value="paid" onchange="updateTxTypeUI()" class="peer sr-only"><div class="p-3 rounded-2xl border-2 border-slate-200 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 text-center transition"><div class="text-base font-bold text-emerald-600">পেমেন্ট জমা</div><div class="text-[11px] text-slate-500 mt-0.5">সাপ্তাহিক টাকা পাওয়া গেছে</div></div></label>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">কাস্টমার নির্বাচন করুন *</label>
-                    <select id="txCustomerId" required onchange="onTxCustomerChange()" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium focus:outline-none focus:border-bkash focus:bg-white"></select>
+                    <select id="txCustomerId" required onchange="onTxCustomerChange()" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base font-medium"></select>
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-slate-700 mb-1">টাকার পরিমাণ *</label>
-                    <div class="relative">
-                        <span class="absolute left-4 top-3 text-lg font-bold text-slate-400">৳</span>
-                        <input type="number" id="txAmount" required min="1" step="any" inputmode="decimal" placeholder="0" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xl font-bold text-slate-900 focus:outline-none focus:border-bkash focus:bg-white">
-                    </div>
+                    <input type="number" id="txAmount" required min="1" step="any" inputmode="decimal" placeholder="0" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xl font-bold text-slate-900">
                 </div>
                 <div id="txNumberGroup">
                     <label class="block text-sm font-semibold text-slate-700 mb-1">যে নম্বরে বিকাশ করা হয়েছে</label>
-                    <input type="tel" id="txTargetNumber" placeholder="WhatsApp-এ দেওয়া নম্বর" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
+                    <input type="tel" id="txTargetNumber" placeholder="WhatsApp-এ দেওয়া নম্বর" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base">
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">তারিখ *</label>
-                        <input type="date" id="txDate" required class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-1">নোট (ঐচ্ছিক)</label>
-                        <input type="text" id="txNote" placeholder="যেমন: সাপ্তাহিক জমা" class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
-                    </div>
+                    <div><label class="block text-sm font-semibold text-slate-700 mb-1">তারিখ *</label><input type="date" id="txDate" required class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
+                    <div><label class="block text-sm font-semibold text-slate-700 mb-1">নোট</label><input type="text" id="txNote" placeholder="সাপ্তাহিক জমা" class="w-full px-3 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm"></div>
                 </div>
                 <div class="pt-2 flex gap-3">
-                    <button type="button" onclick="closeModal('transactionModal')" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">বাতিল</button>
-                    <button type="submit" id="txSubmitBtn" class="flex-1 py-3.5 rounded-xl font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-md transition">হিসাব যোগ করুন</button>
+                    <button type="button" onclick="closeModal('transactionModal')" class="flex-1 py-3.5 rounded-xl font-semibold text-slate-600 bg-slate-100">বাতিল</button>
+                    <button type="submit" id="txSubmitBtn" class="flex-1 py-3.5 rounded-xl font-semibold text-white bg-rose-600">হিসাব যোগ করুন</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL 3: CUSTOMER LEDGER -->
+    <!-- MODAL 3: LEDGER -->
     <div id="ledgerModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs modal-backdrop flex items-end sm:items-center justify-center">
         <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 modal-sheet max-h-[92vh] flex flex-col">
-            <div class="flex items-start justify-between pb-3 border-b border-slate-100 shrink-0">
-                <div>
-                    <h2 id="ledgerCustName" class="text-xl font-bold text-slate-900">কাস্টমারের নাম</h2>
-                    <p id="ledgerCustPhone" class="text-sm text-slate-500 font-medium">01736622759</p>
-                    <p id="ledgerCustNote" class="text-xs text-slate-400 mt-0.5"></p>
+            <div class="flex items-start justify-between pb-3 border-b border-slate-100 shrink-0 gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="ledgerCustPhoto" src="" class="w-12 h-12 rounded-2xl object-cover border border-slate-200 bg-slate-100 shrink-0" alt="Customer">
+                    <div class="min-w-0">
+                        <h2 id="ledgerCustName" class="text-xl font-bold text-slate-900 truncate">কাস্টমারের নাম</h2>
+                        <p id="ledgerCustPhone" class="text-sm text-slate-500 font-medium">01736622759</p>
+                        <p id="ledgerCustNote" class="text-xs text-slate-400 mt-0.5 truncate"></p>
+                    </div>
                 </div>
-                <button type="button" onclick="closeModal('ledgerModal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <button type="button" onclick="closeModal('ledgerModal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-100 shrink-0">✕</button>
             </div>
             <div class="my-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between shrink-0">
-                <div>
-                    <span class="text-xs text-slate-500 block">বর্তমান পাওনা / বাকি</span>
-                    <span id="ledgerDueAmount" class="text-2xl font-bold text-rose-600">৳ ০</span>
-                </div>
+                <div><span class="text-xs text-slate-500 block">বর্তমান পাওনা / বাকি</span><span id="ledgerDueAmount" class="text-2xl font-bold text-rose-600">৳ ০</span></div>
                 <div class="flex gap-2">
-                    <button type="button" id="ledgerAddTxBtn" class="px-3.5 py-2.5 bg-bkash text-white text-xs font-semibold rounded-xl shadow-sm active:scale-95 transition">+ লেনদেন</button>
-                    <a id="ledgerWaBtn" href="#" target="_blank" rel="noopener" class="px-3.5 py-2.5 bg-emerald-600 text-white text-xs font-semibold rounded-xl shadow-sm flex items-center gap-1 active:scale-95 transition">WhatsApp</a>
+                    <button type="button" id="ledgerAddTxBtn" class="px-3.5 py-2.5 bg-bkash text-white text-xs font-semibold rounded-xl">+ লেনদেন</button>
+                    <a id="ledgerWaBtn" href="#" target="_blank" rel="noopener" class="px-3.5 py-2.5 bg-emerald-600 text-white text-xs font-semibold rounded-xl flex items-center">WhatsApp</a>
                 </div>
             </div>
             <div class="flex items-center justify-between text-xs pb-2 shrink-0">
@@ -335,134 +251,100 @@
         </div>
     </div>
 
-    <!-- MODAL 4: BACKUP, RESTORE & EXPORT -->
+    <!-- MODAL 4: BACKUP -->
     <div id="backupModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 backdrop-blur-xs modal-backdrop flex items-end sm:items-center justify-center">
-        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 modal-sheet max-h-[90vh] overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 modal-sheet max-h-[90vh] overflow-y-auto space-y-3">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h2 class="text-lg font-bold text-slate-900">ব্যাকআপ ও রিপোর্ট</h2>
-                <button type="button" onclick="closeModal('backupModal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-100">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
+                <button type="button" onclick="closeModal('backupModal')" class="p-2 text-slate-400 rounded-xl bg-slate-100">✕</button>
             </div>
-            <div class="space-y-4 mt-4">
-                <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 text-xs text-sky-900 leading-relaxed">
-                    আপনার সব হিসাব ফোনের পাশাপাশি Firebase ক্লাউডেও স্বয়ংক্রিয়ভাবে সেভ থাকে।
-                </div>
-                <button type="button" onclick="exportCSV()" class="w-full flex items-center justify-between p-4 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 transition">
-                    <div class="text-left">
-                        <div class="font-bold text-sm">এক্সেল / CSV রিপোর্ট ডাউনলোড</div>
-                        <div class="text-xs text-emerald-700">সব কাস্টমারের নাম, নম্বর ও বর্তমান বাকি তালিকা</div>
-                    </div>
-                </button>
-                <button type="button" onclick="exportJSON()" class="w-full flex items-center justify-between p-4 rounded-2xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-900 transition">
-                    <div class="text-left">
-                        <div class="font-bold text-sm">সম্পূর্ণ ব্যাকআপ ফাইল সেভ করুন (JSON)</div>
-                        <div class="text-xs text-slate-500">সব লেনদেনসহ পূর্ণাঙ্গ ব্যাকআপ ফাইল</div>
-                    </div>
-                </button>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <div class="font-bold text-sm text-slate-900 mb-1">আগের ব্যাকআপ ফাইল রিস্টোর করুন</div>
-                    <input type="file" id="restoreFileInput" accept=".json" onchange="importJSON(event)" class="block w-full text-xs text-slate-500 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-bkash file:text-white cursor-pointer">
-                </div>
+            <button type="button" onclick="exportCSV()" class="w-full p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-left font-bold text-sm">এক্সেল / CSV রিপোর্ট ডাউনলোড</button>
+            <button type="button" onclick="exportJSON()" class="w-full p-4 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-left font-bold text-sm">সম্পূর্ণ ব্যাকআপ ফাইল সেভ করুন (JSON)</button>
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="font-bold text-sm text-slate-900 mb-2">আগের ব্যাকআপ রিস্টোর করুন</div>
+                <input type="file" id="restoreFileInput" accept=".json" onchange="importJSON(event)" class="block w-full text-xs text-slate-500">
             </div>
         </div>
     </div>
 
-    <!-- MODAL 5: CUSTOM CONFIRM -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <!-- MODAL 5: CONFIRM -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl">
             <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">নিশ্চিত করুন</h3>
-            <p id="confirmMessage" class="text-sm text-slate-600 mt-1.5 leading-relaxed">আপনি কি এটি মুছে ফেলতে চান?</p>
+            <p id="confirmMessage" class="text-sm text-slate-600 mt-1.5"></p>
             <div class="flex gap-3 mt-5">
-                <button type="button" onclick="closeConfirm(false)" class="flex-1 py-3 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">না, থাকুক</button>
-                <button type="button" onclick="closeConfirm(true)" class="flex-1 py-3 rounded-xl font-semibold text-white bg-rose-600 hover:bg-rose-700 transition">হ্যাঁ, মুছুন</button>
+                <button type="button" onclick="closeConfirm(false)" class="flex-1 py-3 rounded-xl font-semibold text-slate-600 bg-slate-100">না</button>
+                <button type="button" onclick="closeConfirm(true)" class="flex-1 py-3 rounded-xl font-semibold text-white bg-rose-600">হ্যাঁ, মুছুন</button>
             </div>
         </div>
     </div>
 
-    <!-- MODAL 6: FIREBASE AUTH LOGIN / SIGNUP -->
+    <!-- MODAL 6: AUTH -->
     <div id="fbAuthModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
             <h3 class="text-xl font-bold text-bkash mb-1">বিকাশ হিসাব খাতা</h3>
-            <p class="text-xs text-slate-500 mb-4 leading-relaxed">ক্লাউডে অটো-ব্যাকআপ চালু রাখতে লগইন করুন অথবা নতুন অ্যাকাউন্ট খুলুন।</p>
-
+            <p class="text-xs text-slate-500 mb-4">ক্লাউডে অটো-ব্যাকআপ চালু রাখতে লগইন করুন বা নতুন অ্যাকাউন্ট খুলুন।</p>
             <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl mb-4">
-                <button type="button" id="tabLoginBtn" class="py-2 rounded-lg text-xs font-bold bg-white text-bkash shadow-sm transition">লগইন</button>
-                <button type="button" id="tabSignupBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600 transition">নতুন অ্যাকাউন্ট</button>
+                <button type="button" id="tabLoginBtn" class="py-2 rounded-lg text-xs font-bold bg-white text-bkash shadow-sm">লগইন</button>
+                <button type="button" id="tabSignupBtn" class="py-2 rounded-lg text-xs font-bold text-slate-600">নতুন অ্যাকাউন্ট</button>
             </div>
-
             <div id="signupExtraFields" class="hidden space-y-2.5 mb-2.5">
                 <div class="flex items-center gap-3 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
                     <img id="fbPhotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbd5e1'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" class="w-12 h-12 rounded-full object-cover border border-slate-200 bg-white shrink-0" alt="Profile">
                     <div class="flex-1 min-w-0">
-                        <label for="fbPhotoInput" class="inline-block px-3 py-1.5 bg-pink-50 text-bkash text-xs font-bold rounded-lg cursor-pointer hover:bg-pink-100 transition">ফটো নির্বাচন করুন</label>
+                        <label for="fbPhotoInput" class="inline-block px-3 py-1.5 bg-pink-50 text-bkash text-xs font-bold rounded-lg cursor-pointer">ফটো নির্বাচন করুন</label>
                         <input id="fbPhotoInput" type="file" accept="image/*" class="hidden">
-                        <p class="text-[11px] text-slate-400 mt-1">ঐচ্ছিক (অটো-সাইজ হয়ে সেভ হবে)</p>
                     </div>
                 </div>
-                <input id="fbFullName" type="text" placeholder="আপনার পূর্ণ নাম *" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
-                <div>
-                    <label class="block text-[11px] font-semibold text-slate-500 mb-1 ml-1">জন্ম তারিখ</label>
-                    <input id="fbDob" type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
-                </div>
+                <input id="fbFullName" type="text" placeholder="আপনার পূর্ণ নাম *" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input id="fbDob" type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
             </div>
-
-            <input id="fbEmail" type="email" placeholder="ইমেইল ঠিকানা *" class="w-full px-4 py-3 mb-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
-            <input id="fbPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *" class="w-full px-4 py-3 mb-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
-
-            <button id="fbLoginBtn" type="button" class="w-full py-3 rounded-xl bg-bkash hover:bg-bkash-dark text-white text-sm font-bold shadow-md shadow-pink-500/20 transition">লগইন করুন</button>
-            <button id="fbSignupBtn" type="button" class="hidden w-full py-3 rounded-xl bg-bkash hover:bg-bkash-dark text-white text-sm font-bold shadow-md shadow-pink-500/20 transition">অ্যাকাউন্ট তৈরি করুন</button>
-
-            <button id="openForgotBtn" type="button" onclick="openForgotPasswordModal()" class="w-full mt-3 text-xs font-semibold text-bkash hover:underline">পাসওয়ার্ড ভুলে গেছেন? রিসেট করুন</button>
-            <p id="fbAuthMsg" class="mt-2.5 text-xs text-rose-600 min-h-[16px] leading-relaxed"></p>
+            <input id="fbEmail" type="email" placeholder="ইমেইল ঠিকানা *" class="w-full px-4 py-3 mb-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            <input id="fbPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *" class="w-full px-4 py-3 mb-3 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            <button id="fbLoginBtn" type="button" class="w-full py-3 rounded-xl bg-bkash text-white text-sm font-bold">লগইন করুন</button>
+            <button id="fbSignupBtn" type="button" class="hidden w-full py-3 rounded-xl bg-bkash text-white text-sm font-bold">অ্যাকাউন্ট তৈরি করুন</button>
+            <button type="button" onclick="openForgotPasswordModal()" class="w-full mt-3 text-xs font-semibold text-bkash hover:underline">পাসওয়ার্ড ভুলে গেছেন? রিসেট করুন</button>
+            <p id="fbAuthMsg" class="mt-2.5 text-xs text-rose-600 min-h-[16px]"></p>
         </div>
     </div>
 
-    <!-- MODAL 7: EDIT PROFILE -->
-    <div id="profileModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs modal-backdrop flex items-end sm:items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 modal-sheet shadow-2xl">
+    <!-- MODAL 7: PROFILE -->
+    <div id="profileModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-end sm:items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                 <h2 class="text-lg font-bold text-slate-900">প্রোফাইল তথ্য</h2>
-                <button type="button" onclick="closeModal('profileModal')" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl bg-slate-100">✕</button>
+                <button type="button" onclick="closeModal('profileModal')" class="p-2 text-slate-400 rounded-xl bg-slate-100">✕</button>
             </div>
             <form id="profileForm" class="space-y-3.5 mt-4">
                 <div class="flex items-center gap-3.5 p-3 bg-slate-50 border border-slate-200 rounded-2xl">
-                    <img id="editPhotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbd5e1'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 bg-white shrink-0" alt="Profile">
+                    <img id="editPhotoPreview" src="" class="w-16 h-16 rounded-2xl object-cover border border-slate-200 bg-white shrink-0" alt="Profile">
                     <div class="flex-1 space-y-1.5">
-                        <label for="editPhotoInput" class="inline-block px-3 py-1.5 bg-pink-50 text-bkash text-xs font-bold rounded-lg cursor-pointer hover:bg-pink-100 transition">ফটো পরিবর্তন করুন</label>
+                        <label for="editPhotoInput" class="inline-block px-3 py-1.5 bg-pink-50 text-bkash text-xs font-bold rounded-lg cursor-pointer">ফটো পরিবর্তন করুন</label>
                         <input id="editPhotoInput" type="file" accept="image/*" class="hidden">
-                        <button type="button" id="removePhotoBtn" class="block text-[11px] font-semibold text-rose-600 hover:underline">ফটো সরান</button>
+                        <button type="button" id="removePhotoBtn" class="block text-[11px] font-semibold text-rose-600">ফটো সরান</button>
                     </div>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">পূর্ণ নাম *</label>
-                    <input id="editProfileName" type="text" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">জন্ম তারিখ</label>
-                    <input id="editProfileDob" type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
-                </div>
+                <input id="editProfileName" type="text" required placeholder="পূর্ণ নাম *" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input id="editProfileDob" type="date" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                 <p id="profileSaveMsg" class="text-xs text-rose-600 min-h-[16px]"></p>
-                <div class="flex gap-2.5 pt-1">
-                    <button type="button" onclick="closeModal('profileModal')" class="flex-1 py-3 rounded-xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">বাতিল</button>
-                    <button type="submit" class="flex-1 py-3 rounded-xl font-semibold text-white bg-bkash hover:bg-bkash-dark shadow-md shadow-pink-500/20 transition">সেভ করুন</button>
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closeModal('profileModal')" class="flex-1 py-3 rounded-xl font-semibold text-slate-600 bg-slate-100">বাতিল</button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl font-semibold text-white bg-bkash">সেভ করুন</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- MODAL 8: THREE-LINE (☰) DRAWER -->
-    <div id="navDrawer" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex justify-end">
+    <!-- MODAL 8: DRAWER -->
+    <div id="navDrawer" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex justify-end">
         <div class="bg-white w-72 max-w-[82vw] h-full p-5 shadow-2xl flex flex-col justify-between">
             <div class="space-y-2">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-                    <span class="font-bold text-slate-900">মেনু</span>
-                    <button type="button" onclick="closeModal('navDrawer')" class="p-2 rounded-xl bg-slate-100 text-slate-600">✕</button>
-                </div>
-                <button type="button" onclick="closeModal('navDrawer'); openProfileModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm text-slate-800">প্রোফাইল এডিট</button>
-                <button type="button" onclick="closeModal('navDrawer'); openChangePasswordModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm text-slate-800">পাসওয়ার্ড চেঞ্জ</button>
-                <button type="button" onclick="closeModal('navDrawer'); openSettingsModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm text-slate-800">সেটিংস</button>
-                <button type="button" onclick="closeModal('navDrawer'); openBackupModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm text-slate-800">ব্যাকআপ ও রিপোর্ট</button>
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100"><span class="font-bold text-slate-900">মেনু</span><button type="button" onclick="closeModal('navDrawer')" class="p-2 rounded-xl bg-slate-100">✕</button></div>
+                <button type="button" onclick="closeModal('navDrawer'); openProfileModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">প্রোফাইল এডিট</button>
+                <button type="button" onclick="closeModal('navDrawer'); openChangePasswordModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">পাসওয়ার্ড চেঞ্জ</button>
+                <button type="button" onclick="closeModal('navDrawer'); openSettingsModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">সেটিংস</button>
+                <button type="button" onclick="closeModal('navDrawer'); shareApp();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">শেয়ার (WhatsApp / Bluetooth)</button>
+                <button type="button" onclick="closeModal('navDrawer'); openBackupModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">ব্যাকআপ ও রিপোর্ট</button>
             </div>
             <button type="button" onclick="closeModal('navDrawer'); fbLogout();" class="w-full py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm">লগআউট</button>
         </div>
@@ -472,7 +354,6 @@
     <div id="forgotPasswordModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
             <h3 class="text-lg font-bold text-slate-900">পাসওয়ার্ড রিসেট</h3>
-            <p class="text-xs text-slate-500">আপনার রেজিস্টার্ড ইমেইল দিন; রিসেট লিংক পাঠানো হবে।</p>
             <input id="resetEmailInput" type="email" placeholder="ইমেইল ঠিকানা" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm">
             <p id="resetMsg" class="text-xs text-rose-600 min-h-[16px]"></p>
             <div class="flex gap-2">
@@ -501,14 +382,13 @@
         <div class="bg-white w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
                 <h3 class="text-lg font-bold text-slate-900">সেটিংস</h3>
-                <button type="button" onclick="closeModal('settingsModal')" class="p-2 rounded-xl bg-slate-100 text-slate-600">✕</button>
+                <button type="button" onclick="closeModal('settingsModal')" class="p-2 rounded-xl bg-slate-100">✕</button>
             </div>
-            <button type="button" onclick="closeModal('settingsModal'); openChangePasswordModal();" class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-left text-sm font-bold text-slate-800">
-                পাসওয়ার্ড চেঞ্জ করুন →
-            </button>
+            <button type="button" onclick="closeModal('settingsModal'); openChangePasswordModal();" class="w-full py-3 px-4 rounded-xl bg-slate-100 text-left text-sm font-bold text-slate-800">পাসওয়ার্ড চেঞ্জ করুন →</button>
+            <button type="button" onclick="resendVerificationEmail()" class="w-full py-3 px-4 rounded-xl bg-amber-50 border border-amber-200 text-left text-sm font-bold text-amber-900">ভেরিফিকেশন ইমেইল আবার পাঠান</button>
             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <p class="text-sm font-bold text-slate-800">কন্টাক্ট / নতুন ইমেইল অ্যাড</p>
-                <input id="contactLabelInput" type="text" placeholder="নাম বা লেবেল (যেমন: রিকভারি ইমেইল)" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
+                <input id="contactLabelInput" type="text" placeholder="লেবেল (যেমন: রিকভারি ইমেইল)" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
                 <input id="contactEmailInput" type="email" placeholder="নতুন ইমেইল ঠিকানা" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
                 <div class="flex gap-2">
                     <button type="button" id="addContactEmailBtn" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-white text-xs font-bold">তালিকায় সেভ</button>
@@ -522,10 +402,14 @@
 
     <script>
         const STORAGE_KEY = 'bkash_weekly_khata_v1';
+        const SHARE_URL = 'https://jahangir31p.github.io/bkash-hisab/Hishab.html';
+        const custAvatarFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
+
         let appState = { customers: [], transactions: [], isSampleData: false };
         let currentFilter = 'all';
         let activeLedgerCustomerId = null;
         let confirmCallback = null;
+        let currentCustPhoto = '';
 
         const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
         function toBnNumber(num) {
@@ -546,6 +430,49 @@
         function generateId(prefix = 'id') {
             return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
         }
+        function compressImageFile(file, maxSize, quality, cb) {
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width, h = img.height;
+                    if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
+                    else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    cb(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function clearCustomerPhoto() {
+            currentCustPhoto = '';
+            document.getElementById('custPhotoInput').value = '';
+            document.getElementById('custPhotoPreview').src = custAvatarFallback;
+        }
+        document.getElementById('custPhotoInput').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (f) compressImageFile(f, 140, 0.65, url => {
+                currentCustPhoto = url;
+                document.getElementById('custPhotoPreview').src = url;
+            });
+        });
+
+        async function shareApp() {
+            const text = `বিকাশ হিসাব খাতা অ্যাপ লিংক: ${SHARE_URL}`;
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'বিকাশ হিসাব খাতা', text, url: SHARE_URL });
+                    return;
+                } catch (e) {
+                    if (e && e.name === 'AbortError') return;
+                }
+            }
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+        }
+
         function initApp() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -554,12 +481,8 @@
                     appState.customers = Array.isArray(parsed.customers) ? parsed.customers : [];
                     appState.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
                     appState.isSampleData = Boolean(parsed.isSampleData);
-                } else {
-                    seedSampleData();
-                }
-            } catch (e) {
-                seedSampleData();
-            }
+                } else seedSampleData();
+            } catch { seedSampleData(); }
             refreshUI();
         }
         function seedSampleData() {
@@ -569,14 +492,13 @@
             appState = {
                 isSampleData: true,
                 customers: [
-                    { id: 'cust_sample_1', name: 'জাহাঙ্গীর ভাই', phone: '01736622759', note: 'প্রতি শুক্রবার সাপ্তাহিক টাকা দেয়', createdAt: fiveDaysAgo },
-                    { id: 'cust_sample_2', name: 'আলমগীর হোসেন', phone: '01962347801', note: 'WhatsApp-এ বাড়ির নম্বর দেয়', createdAt: fiveDaysAgo },
-                    { id: 'cust_sample_3', name: 'সোহেল মিয়া', phone: '01911223344', note: 'হিসাব ক্লিয়ার থাকে', createdAt: threeDaysAgo }
+                    { id: 'cust_sample_1', name: 'জাহাঙ্গীর ভাই', phone: '01736622759', photo: '', note: 'প্রতি শুক্রবার সাপ্তাহিক টাকা দেয়', createdAt: fiveDaysAgo },
+                    { id: 'cust_sample_2', name: 'আলমগীর হোসেন', phone: '01962347801', photo: '', note: 'WhatsApp-এ বাড়ির নম্বর দেয়', createdAt: fiveDaysAgo },
+                    { id: 'cust_sample_3', name: 'সোহেল মিয়া', phone: '01911223344', photo: '', note: 'হিসাব ক্লিয়ার থাকে', createdAt: threeDaysAgo }
                 ],
                 transactions: [
                     { id: 'tx_sample_1', customerId: 'cust_sample_1', type: 'sent', amount: 10000, targetNumber: '01712345678', date: fiveDaysAgo, note: 'বাড়িতে বিকাশ পাঠানো হয়েছে' },
-                    { id: 'tx_sample_2', customerId: 'cust_sample_1', type: 'paid', amount: 4000, targetNumber: '', date: today, note: 'সাপ্তাহিক কিস্তি জমা' },
-                    { id: 'tx_sample_3', customerId: 'cust_sample_2', type: 'sent', amount: 5500, targetNumber: '01611002233', date: threeDaysAgo, note: 'WhatsApp-এ দেওয়া নম্বর' }
+                    { id: 'tx_sample_2', customerId: 'cust_sample_1', type: 'paid', amount: 4000, targetNumber: '', date: today, note: 'সাপ্তাহিক কিস্তি জমা' }
                 ]
             };
             saveState();
@@ -585,16 +507,12 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
                 if (typeof window.fbScheduleBackup === 'function') window.fbScheduleBackup();
-            } catch (e) {
-                showToast('মেমোরিতে সেভ করতে সমস্যা হয়েছে!', '⚠️');
-            }
+            } catch { showToast('মেমোরিতে সেভ করতে সমস্যা হয়েছে!', '⚠️'); }
         }
         function clearSampleData() {
             showConfirm('নমুনা ডেটা মুছবেন?', 'নমুনা কাস্টমার ও লেনদেন মুছে যাবে।', () => {
                 appState = { customers: [], transactions: [], isSampleData: false };
-                saveState();
-                refreshUI();
-                showToast('নমুনা ডেটা মুছে ফেলা হয়েছে', '🧹');
+                saveState(); refreshUI(); showToast('নমুনা ডেটা মুছে ফেলা হয়েছে', '🧹');
             });
         }
         function getCustomerStats(customerId) {
@@ -611,10 +529,7 @@
         function updateDashboard() {
             let globalDue = 0, globalSent = 0, weeklyCollected = 0;
             const sevenDaysAgo = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
-            appState.customers.forEach(c => {
-                const stats = getCustomerStats(c.id);
-                if (stats.due > 0) globalDue += stats.due;
-            });
+            appState.customers.forEach(c => { const s = getCustomerStats(c.id); if (s.due > 0) globalDue += s.due; });
             appState.transactions.forEach(tx => {
                 const amt = Number(tx.amount) || 0;
                 if (tx.type === 'sent') globalSent += amt;
@@ -628,9 +543,7 @@
         }
         function setFilter(filter) {
             currentFilter = filter;
-            document.querySelectorAll('.filter-btn').forEach(btn => {
-                btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition';
-            });
+            document.querySelectorAll('.filter-btn').forEach(btn => { btn.className = 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition'; });
             document.getElementById(`filter-${filter}`).className = 'filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition';
             renderCustomers();
         }
@@ -648,8 +561,7 @@
             let countAll = 0, countDue = 0, countPaid = 0;
             const enriched = appState.customers.map(c => {
                 const stats = getCustomerStats(c.id);
-                countAll++;
-                if (stats.due > 0) countDue++; else countPaid++;
+                countAll++; if (stats.due > 0) countDue++; else countPaid++;
                 return { ...c, stats };
             });
             document.getElementById('count-all').textContent = toBnNumber(countAll);
@@ -663,7 +575,7 @@
                 if (currentFilter === 'paid') return c.stats.due <= 0;
                 return true;
             });
-            if (filtered.length === 0) {
+            if (!filtered.length) {
                 container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80"><p class="font-semibold text-slate-700">কোনো কাস্টমার পাওয়া যায়নি</p></div>`;
                 return;
             }
@@ -677,10 +589,13 @@
                 return `
                     <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs">
                         <div onclick="openLedgerModal('${c.id}')" class="flex items-start justify-between gap-3 cursor-pointer">
-                            <div class="min-w-0 flex-1">
-                                <h3 class="font-bold text-base text-slate-900 truncate">${escapeHtml(c.name)}</h3>
-                                <p class="text-xs text-slate-500 font-medium mt-0.5">📱 ${escapeHtml(c.phone)} ${c.stats.lastTxDate ? `• ${formatDateBn(c.stats.lastTxDate)}` : ''}</p>
-                                ${c.note ? `<p class="text-xs text-slate-400 mt-1 truncate">${escapeHtml(c.note)}</p>` : ''}
+                            <div class="flex items-start gap-3 min-w-0 flex-1">
+                                <img src="${c.photo || custAvatarFallback}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0" alt="${escapeHtml(c.name)}">
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="font-bold text-base text-slate-900 truncate">${escapeHtml(c.name)}</h3>
+                                    <p class="text-xs text-slate-500 font-medium mt-0.5">📱 ${escapeHtml(c.phone)} ${c.stats.lastTxDate ? `• ${formatDateBn(c.stats.lastTxDate)}` : ''}</p>
+                                    ${c.note ? `<p class="text-xs text-slate-400 mt-1 truncate">${escapeHtml(c.note)}</p>` : ''}
+                                </div>
                             </div>
                             <div class="text-right shrink-0">${badge}</div>
                         </div>
@@ -693,8 +608,7 @@
             }).join('');
         }
         function refreshUI() {
-            updateDashboard();
-            renderCustomers();
+            updateDashboard(); renderCustomers();
             if (activeLedgerCustomerId && !document.getElementById('ledgerModal').classList.contains('hidden')) renderLedgerContent(activeLedgerCustomerId);
         }
         function openCustomerModal(customerId = null) {
@@ -707,9 +621,12 @@
                 document.getElementById('custName').value = cust.name;
                 document.getElementById('custPhone').value = cust.phone;
                 document.getElementById('custNote').value = cust.note || '';
+                currentCustPhoto = cust.photo || '';
+                document.getElementById('custPhotoPreview').src = currentCustPhoto || custAvatarFallback;
                 document.getElementById('openingDueContainer').classList.add('hidden');
             } else {
                 document.getElementById('customerModalTitle').textContent = 'নতুন কাস্টমার যোগ করুন';
+                clearCustomerPhoto();
                 document.getElementById('openingDueContainer').classList.remove('hidden');
             }
             document.getElementById('customerModal').classList.remove('hidden');
@@ -724,28 +641,25 @@
             if (!name || !phone) return;
             if (editId) {
                 const idx = appState.customers.findIndex(c => c.id === editId);
-                if (idx !== -1) Object.assign(appState.customers[idx], { name, phone, note });
+                if (idx !== -1) Object.assign(appState.customers[idx], { name, phone, note, photo: currentCustPhoto });
                 showToast('কাস্টমারের তথ্য আপডেট হয়েছে');
             } else {
                 const newId = generateId('cust');
-                appState.customers.push({ id: newId, name, phone, note, createdAt: getTodayISO() });
+                appState.customers.push({ id: newId, name, phone, note, photo: currentCustPhoto, createdAt: getTodayISO() });
                 if (openingDue > 0) appState.transactions.push({ id: generateId('tx'), customerId: newId, type: 'sent', amount: openingDue, targetNumber: phone, date: getTodayISO(), note: 'পূর্বের বকেয়া হিসাব' });
                 showToast('নতুন কাস্টমার যোগ হয়েছে');
             }
-            saveState();
-            closeModal('customerModal');
-            refreshUI();
+            saveState(); closeModal('customerModal'); refreshUI();
         }
         function openTransactionModal(preselectCustId = null, preselectType = 'sent') {
-            if (appState.customers.length === 0) { showToast('আগে একজন কাস্টমার যোগ করুন', 'ℹ️'); openCustomerModal(); return; }
+            if (!appState.customers.length) { showToast('আগে একজন কাস্টমার যোগ করুন', 'ℹ️'); openCustomerModal(); return; }
             document.getElementById('transactionForm').reset();
             const select = document.getElementById('txCustomerId');
             select.innerHTML = appState.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)} (${escapeHtml(c.phone)})</option>`).join('');
             if (preselectCustId) select.value = preselectCustId;
             document.getElementsByName('txType').forEach(r => { r.checked = (r.value === preselectType); });
             document.getElementById('txDate').value = getTodayISO();
-            onTxCustomerChange();
-            updateTxTypeUI();
+            onTxCustomerChange(); updateTxTypeUI();
             document.getElementById('transactionModal').classList.remove('hidden');
         }
         function onTxCustomerChange() {
@@ -756,7 +670,7 @@
             const type = document.querySelector('input[name="txType"]:checked').value;
             document.getElementById('txNumberGroup').classList.toggle('hidden', type !== 'sent');
             const btn = document.getElementById('txSubmitBtn');
-            btn.className = type === 'sent' ? 'flex-1 py-3.5 rounded-xl font-semibold text-white bg-rose-600 hover:bg-rose-700 shadow-md transition' : 'flex-1 py-3.5 rounded-xl font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-md transition';
+            btn.className = type === 'sent' ? 'flex-1 py-3.5 rounded-xl font-semibold text-white bg-rose-600' : 'flex-1 py-3.5 rounded-xl font-semibold text-white bg-emerald-600';
             btn.textContent = type === 'sent' ? 'বাকি হিসাব যোগ করুন' : 'পেমেন্ট জমা করুন';
         }
         function saveTransaction(event) {
@@ -769,20 +683,14 @@
             const note = document.getElementById('txNote').value.trim();
             if (!customerId || isNaN(amount) || amount <= 0) return;
             appState.transactions.push({ id: generateId('tx'), customerId, type, amount, targetNumber, date, note });
-            saveState();
-            closeModal('transactionModal');
-            refreshUI();
-            showToast('লেনদেন সেভ হয়েছে');
+            saveState(); closeModal('transactionModal'); refreshUI(); showToast('লেনদেন সেভ হয়েছে');
         }
-        function openLedgerModal(customerId) {
-            activeLedgerCustomerId = customerId;
-            renderLedgerContent(customerId);
-            document.getElementById('ledgerModal').classList.remove('hidden');
-        }
+        function openLedgerModal(customerId) { activeLedgerCustomerId = customerId; renderLedgerContent(customerId); document.getElementById('ledgerModal').classList.remove('hidden'); }
         function renderLedgerContent(customerId) {
             const cust = appState.customers.find(c => c.id === customerId);
             if (!cust) { closeModal('ledgerModal'); return; }
             const stats = getCustomerStats(customerId);
+            document.getElementById('ledgerCustPhoto').src = cust.photo || custAvatarFallback;
             document.getElementById('ledgerCustName').textContent = cust.name;
             document.getElementById('ledgerCustPhone').textContent = `📱 ${cust.phone}`;
             document.getElementById('ledgerCustNote').textContent = cust.note || '';
@@ -796,55 +704,24 @@
             const txs = appState.transactions.filter(t => t.customerId === customerId).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
             document.getElementById('ledgerTxList').innerHTML = txs.length ? txs.map(tx => `
                 <div class="p-3 rounded-2xl border ${tx.type === 'sent' ? 'bg-rose-50/40 border-rose-100' : 'bg-emerald-50/40 border-emerald-100'} flex items-center justify-between gap-2">
-                    <div>
-                        <span class="text-xs font-bold px-2 py-0.5 rounded-md ${tx.type === 'sent' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${tx.type === 'sent' ? 'টাকা পাঠানো' : 'পেমেন্ট জমা'}</span>
-                        <span class="text-xs text-slate-500 ml-1">${formatDateBn(tx.date)}</span>
-                        ${tx.note ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(tx.note)}</p>` : ''}
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="font-bold text-base ${tx.type === 'sent' ? 'text-rose-600' : 'text-emerald-600'}">${tx.type === 'sent' ? '+' : '-'} ৳ ${toBnNumber(tx.amount)}</span>
-                        <button type="button" onclick="deleteTransaction('${tx.id}')" class="text-slate-400 hover:text-rose-600">🗑</button>
-                    </div>
+                    <div><span class="text-xs font-bold px-2 py-0.5 rounded-md ${tx.type === 'sent' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${tx.type === 'sent' ? 'টাকা পাঠানো' : 'পেমেন্ট জমা'}</span><span class="text-xs text-slate-500 ml-1">${formatDateBn(tx.date)}</span>${tx.note ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(tx.note)}</p>` : ''}</div>
+                    <div class="flex items-center gap-2"><span class="font-bold text-base ${tx.type === 'sent' ? 'text-rose-600' : 'text-emerald-600'}">${tx.type === 'sent' ? '+' : '-'} ৳ ${toBnNumber(tx.amount)}</span><button type="button" onclick="deleteTransaction('${tx.id}')" class="text-slate-400 hover:text-rose-600">🗑</button></div>
                 </div>`).join('') : '<p class="text-center text-sm text-slate-400 py-8">এখনো কোনো লেনদেন লেখা হয়নি।</p>';
         }
-        function deleteTransaction(txId) {
-            showConfirm('লেনদেনটি মুছবেন?', 'এই এন্ট্রিটি মুছে যাবে।', () => {
-                appState.transactions = appState.transactions.filter(t => t.id !== txId);
-                saveState();
-                refreshUI();
-            });
-        }
-        function deleteCustomer(customerId) {
-            showConfirm('কাস্টমার মুছে ফেলবেন?', 'কাস্টমার ও তার সব হিসাব মুছে যাবে।', () => {
-                appState.customers = appState.customers.filter(c => c.id !== customerId);
-                appState.transactions = appState.transactions.filter(t => t.customerId !== customerId);
-                saveState();
-                closeModal('ledgerModal');
-                refreshUI();
-            });
-        }
+        function deleteTransaction(txId) { showConfirm('লেনদেনটি মুছবেন?', 'এই এন্ট্রিটি মুছে যাবে।', () => { appState.transactions = appState.transactions.filter(t => t.id !== txId); saveState(); refreshUI(); }); }
+        function deleteCustomer(customerId) { showConfirm('কাস্টমার মুছে ফেলবেন?', 'কাস্টমার ও তার সব হিসাব মুছে যাবে।', () => { appState.customers = appState.customers.filter(c => c.id !== customerId); appState.transactions = appState.transactions.filter(t => t.customerId !== customerId); saveState(); closeModal('ledgerModal'); refreshUI(); }); }
         function openBackupModal() { document.getElementById('backupModal').classList.remove('hidden'); }
-        function exportJSON() {
-            const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = `bkash_hisab_backup_${getTodayISO()}.json`; a.click();
-            URL.revokeObjectURL(url);
-        }
+        function exportJSON() { const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `bkash_hisab_backup_${getTodayISO()}.json`; a.click(); URL.revokeObjectURL(url); }
         function importJSON(event) {
-            const file = event.target.files[0];
-            if (!file) return;
+            const file = event.target.files[0]; if (!file) return;
             const reader = new FileReader();
             reader.onload = e => {
                 try {
                     const parsed = JSON.parse(e.target.result);
                     if (!Array.isArray(parsed.customers) || !Array.isArray(parsed.transactions)) throw new Error();
                     appState = { customers: parsed.customers, transactions: parsed.transactions, isSampleData: false };
-                    saveState();
-                    if (typeof window.fbForceBackup === 'function') window.fbForceBackup();
-                    refreshUI();
-                    closeModal('backupModal');
-                    showToast('ব্যাকআপ রিস্টোর হয়েছে!');
+                    saveState(); if (typeof window.fbForceBackup === 'function') window.fbForceBackup();
+                    refreshUI(); closeModal('backupModal'); showToast('ব্যাকআপ রিস্টোর হয়েছে!');
                 } catch { showToast('সঠিক JSON ফাইল দিন', '⚠️'); }
                 event.target.value = '';
             };
@@ -852,47 +729,17 @@
         }
         function exportCSV() {
             let csv = '\uFEFFকাস্টমারের নাম,WhatsApp নম্বর,মোট দেওয়া,মোট জমা,বাকি,নোট\n';
-            appState.customers.forEach(c => {
-                const s = getCustomerStats(c.id);
-                csv += `"${(c.name || '').replace(/"/g, '""')}","${(c.phone || '').replace(/"/g, '""')}",${s.totalSent},${s.totalPaid},${s.due},"${(c.note || '').replace(/"/g, '""')}"\n`;
-            });
-            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = `bkash_customer_report_${getTodayISO()}.csv`; a.click();
-            URL.revokeObjectURL(url);
+            appState.customers.forEach(c => { const s = getCustomerStats(c.id); csv += `"${(c.name || '').replace(/"/g, '""')}","${(c.phone || '').replace(/"/g, '""')}",${s.totalSent},${s.totalPaid},${s.due},"${(c.note || '').replace(/"/g, '""')}"\n`; });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `bkash_customer_report_${getTodayISO()}.csv`; a.click(); URL.revokeObjectURL(url);
         }
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-            if (id === 'ledgerModal') activeLedgerCustomerId = null;
-        }
-        function showConfirm(title, message, onConfirm) {
-            document.getElementById('confirmTitle').textContent = title;
-            document.getElementById('confirmMessage').textContent = message;
-            confirmCallback = onConfirm;
-            document.getElementById('confirmModal').classList.remove('hidden');
-        }
-        function closeConfirm(result) {
-            document.getElementById('confirmModal').classList.add('hidden');
-            if (result && typeof confirmCallback === 'function') confirmCallback();
-            confirmCallback = null;
-        }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); if (id === 'ledgerModal') activeLedgerCustomerId = null; }
+        function showConfirm(title, message, onConfirm) { document.getElementById('confirmTitle').textContent = title; document.getElementById('confirmMessage').textContent = message; confirmCallback = onConfirm; document.getElementById('confirmModal').classList.remove('hidden'); }
+        function closeConfirm(result) { document.getElementById('confirmModal').classList.add('hidden'); if (result && typeof confirmCallback === 'function') confirmCallback(); confirmCallback = null; }
         let toastTimer = null;
-        function showToast(msg, icon = '✅') {
-            const toast = document.getElementById('toast');
-            document.getElementById('toastMessage').textContent = msg;
-            document.getElementById('toastIcon').textContent = icon;
-            toast.classList.remove('hidden');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
-        }
-        function escapeHtml(str) {
-            return str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : '';
-        }
+        function showToast(msg, icon = '✅') { const t = document.getElementById('toast'); document.getElementById('toastMessage').textContent = msg; document.getElementById('toastIcon').textContent = icon; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2800); }
+        function escapeHtml(str) { return str ? String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') : ''; }
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
-
-    <!-- Firebase Compat SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -908,7 +755,6 @@
                 appId: "1:455665663784:web:b387dcb4ace4e8160b1a1d",
                 measurementId: "G-HCWWM4QQ07"
             };
-
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
             const auth = firebase.auth();
             const db = firebase.firestore();
@@ -918,6 +764,7 @@
 
             const statusEl = document.getElementById('cloudSyncStatus');
             const authModal = document.getElementById('fbAuthModal');
+            const verifyBanner = document.getElementById('verifyBanner');
             const headerAvatarBtn = document.getElementById('headerAvatarBtn');
             const headerTitle = document.getElementById('headerTitle');
 
@@ -949,68 +796,20 @@
             let editPhotoBase64 = '';
             let syncTimer = null;
 
-            function setStatus(text) {
-                if (statusEl) statusEl.textContent = text;
-            }
-
-            function compressImage(file, cb) {
-                const reader = new FileReader();
-                reader.onload = ev => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const maxSize = 180;
-                        let w = img.width, h = img.height;
-                        if (w > h) { if (w > maxSize) { h *= maxSize / w; w = maxSize; } }
-                        else { if (h > maxSize) { w *= maxSize / h; h = maxSize; } }
-                        canvas.width = w; canvas.height = h;
-                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-                        cb(canvas.toDataURL('image/jpeg', 0.72));
-                    };
-                    img.src = ev.target.result;
-                };
-                reader.readAsDataURL(file);
-            }
-
+            function setStatus(text) { if (statusEl) statusEl.textContent = text; }
             function applyHeaderProfile(profile) {
                 if (!profile) return;
                 if (profile.name && headerTitle) headerTitle.textContent = profile.name;
-                if (headerAvatarBtn) {
-                    headerAvatarBtn.innerHTML = profile.photo
-                        ? `<img src="${profile.photo}" class="w-full h-full object-cover" alt="Profile">`
-                        : defaultHeaderSvg;
-                }
+                if (headerAvatarBtn) headerAvatarBtn.innerHTML = profile.photo ? `<img src="${profile.photo}" class="w-full h-full object-cover" alt="Profile">` : defaultHeaderSvg;
             }
 
-            tabLoginBtn.addEventListener('click', () => {
-                msgEl.textContent = '';
-                signupExtra.classList.add('hidden');
-                fbLoginBtn.classList.remove('hidden');
-                fbSignupBtn.classList.add('hidden');
-                tabLoginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-bkash shadow-sm transition';
-                tabSignupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
-            });
+            tabLoginBtn.addEventListener('click', () => { msgEl.textContent = ''; signupExtra.classList.add('hidden'); fbLoginBtn.classList.remove('hidden'); fbSignupBtn.classList.add('hidden'); tabLoginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-bkash shadow-sm'; tabSignupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600'; });
+            tabSignupBtn.addEventListener('click', () => { msgEl.textContent = ''; signupExtra.classList.remove('hidden'); fbLoginBtn.classList.add('hidden'); fbSignupBtn.classList.remove('hidden'); tabSignupBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-bkash shadow-sm'; tabLoginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600'; });
 
-            tabSignupBtn.addEventListener('click', () => {
-                msgEl.textContent = '';
-                signupExtra.classList.remove('hidden');
-                fbLoginBtn.classList.add('hidden');
-                fbSignupBtn.classList.remove('hidden');
-                tabSignupBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-bkash shadow-sm transition';
-                tabLoginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 transition';
-            });
-
-            photoInput.addEventListener('change', e => {
-                const f = e.target.files[0];
-                if (f) compressImage(f, url => { signupPhotoBase64 = url; photoPreview.src = url; });
-            });
+            photoInput.addEventListener('change', e => { const f = e.target.files[0]; if (f) compressImageFile(f, 180, 0.72, url => { signupPhotoBase64 = url; photoPreview.src = url; }); });
 
             window.openNavDrawer = () => document.getElementById('navDrawer').classList.remove('hidden');
-            window.openForgotPasswordModal = () => {
-                document.getElementById('resetEmailInput').value = emailEl.value.trim();
-                document.getElementById('resetMsg').textContent = '';
-                document.getElementById('forgotPasswordModal').classList.remove('hidden');
-            };
+            window.openForgotPasswordModal = () => { document.getElementById('resetEmailInput').value = emailEl.value.trim(); document.getElementById('resetMsg').textContent = ''; document.getElementById('forgotPasswordModal').classList.remove('hidden'); };
             window.openProfileModal = () => {
                 if (!currentUser) { authModal.classList.remove('hidden'); return; }
                 profileMsgEl.textContent = '';
@@ -1020,208 +819,123 @@
                 editPhotoPreview.src = editPhotoBase64 || previewFallbackSvg;
                 profileModal.classList.remove('hidden');
             };
-            window.openChangePasswordModal = () => {
-                document.getElementById('currentPassInput').value = '';
-                document.getElementById('newPassInput').value = '';
-                document.getElementById('changePassMsg').textContent = '';
-                document.getElementById('changePasswordModal').classList.remove('hidden');
-            };
+            window.openChangePasswordModal = () => { document.getElementById('currentPassInput').value = ''; document.getElementById('newPassInput').value = ''; document.getElementById('changePassMsg').textContent = ''; document.getElementById('changePasswordModal').classList.remove('hidden'); };
             window.openSettingsModal = async () => {
                 document.getElementById('settingsMsg').textContent = '';
                 document.getElementById('settingsModal').classList.remove('hidden');
                 if (!currentUser) return;
                 const snap = await db.collection('users').doc(currentUser.uid).get();
                 const contacts = (snap.exists && Array.isArray(snap.data().contacts)) ? snap.data().contacts : [];
-                document.getElementById('contactEmailList').innerHTML = contacts.map(c =>
-                    `<li class="px-3 py-2 bg-white rounded-xl border border-slate-200">${escapeHtml(c.label || 'ইমেইল')}: <b>${escapeHtml(c.email)}</b></li>`
-                ).join('');
+                document.getElementById('contactEmailList').innerHTML = contacts.map(c => `<li class="px-3 py-2 bg-white rounded-xl border border-slate-200">${escapeHtml(c.label || 'ইমেইল')}: <b>${escapeHtml(c.email)}</b></li>`).join('');
+            };
+            window.resendVerificationEmail = async () => {
+                if (!currentUser) return;
+                try {
+                    await currentUser.sendEmailVerification({ url: SHARE_URL });
+                    showToast('ভেরিফিকেশন ইমেইল পাঠানো হয়েছে (Spam চেক করুন)');
+                } catch (e) { showToast(e.message || 'পাঠানো যায়নি', '⚠️'); }
             };
 
             headerAvatarBtn.addEventListener('click', window.openProfileModal);
-
-            editPhotoInput.addEventListener('change', e => {
-                const f = e.target.files[0];
-                if (f) compressImage(f, url => { editPhotoBase64 = url; editPhotoPreview.src = url; });
-            });
-            document.getElementById('removePhotoBtn').addEventListener('click', () => {
-                editPhotoBase64 = '';
-                editPhotoPreview.src = previewFallbackSvg;
-                editPhotoInput.value = '';
-            });
+            editPhotoInput.addEventListener('change', e => { const f = e.target.files[0]; if (f) compressImageFile(f, 180, 0.72, url => { editPhotoBase64 = url; editPhotoPreview.src = url; }); });
+            document.getElementById('removePhotoBtn').addEventListener('click', () => { editPhotoBase64 = ''; editPhotoPreview.src = previewFallbackSvg; editPhotoInput.value = ''; });
 
             profileForm.addEventListener('submit', async e => {
                 e.preventDefault();
                 if (!currentUser) return;
-                const name = editNameEl.value.trim();
-                const dob = editDobEl.value || '';
+                const name = editNameEl.value.trim(); const dob = editDobEl.value || '';
                 if (!name) { profileMsgEl.textContent = 'দয়া করে নাম লিখুন।'; return; }
                 try {
-                    const nextProfile = {
-                        name, dob, photo: editPhotoBase64 || '',
-                        email: currentUser.email || '',
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                    };
+                    const nextProfile = { name, dob, photo: editPhotoBase64 || '', email: currentUser.email || '', updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
                     await db.collection('users').doc(currentUser.uid).set({ profile: nextProfile }, { merge: true });
                     await currentUser.updateProfile({ displayName: name });
-                    currentProfile = nextProfile;
-                    applyHeaderProfile(nextProfile);
-                    closeModal('profileModal');
-                    showToast('প্রোফাইল আপডেট হয়েছে!');
-                } catch (err) {
-                    profileMsgEl.textContent = err.message;
-                }
+                    currentProfile = nextProfile; applyHeaderProfile(nextProfile); closeModal('profileModal'); showToast('প্রোফাইল আপডেট হয়েছে!');
+                } catch (err) { profileMsgEl.textContent = err.message; }
             });
 
             document.getElementById('sendResetBtn').addEventListener('click', async () => {
-                const email = document.getElementById('resetEmailInput').value.trim();
-                const resetMsg = document.getElementById('resetMsg');
+                const email = document.getElementById('resetEmailInput').value.trim(); const resetMsg = document.getElementById('resetMsg');
                 if (!email) { resetMsg.textContent = 'ইমেইল লিখুন।'; return; }
-                try {
-                    await auth.sendPasswordResetEmail(email);
-                    resetMsg.className = 'text-xs text-emerald-600 min-h-[16px]';
-                    resetMsg.textContent = 'রিসেট লিংক পাঠানো হয়েছে। ইনবক্স ও স্প্যাম চেক করুন।';
-                } catch (e) {
-                    resetMsg.className = 'text-xs text-rose-600 min-h-[16px]';
-                    resetMsg.textContent = e.message;
-                }
+                try { await auth.sendPasswordResetEmail(email, { url: SHARE_URL }); resetMsg.className = 'text-xs text-emerald-600 min-h-[16px]'; resetMsg.textContent = 'রিসেট লিংক পাঠানো হয়েছে। ইনবক্স ও Spam চেক করুন।'; }
+                catch (e) { resetMsg.className = 'text-xs text-rose-600 min-h-[16px]'; resetMsg.textContent = e.message; }
             });
 
             document.getElementById('saveNewPassBtn').addEventListener('click', async () => {
-                const cur = document.getElementById('currentPassInput').value;
-                const next = document.getElementById('newPassInput').value;
-                const cpMsg = document.getElementById('changePassMsg');
-                if (!currentUser || !cur || next.length < 6) {
-                    cpMsg.textContent = 'বর্তমান পাসওয়ার্ড ও অন্তত ৬ অক্ষরের নতুন পাসওয়ার্ড দিন।';
-                    return;
-                }
+                const cur = document.getElementById('currentPassInput').value; const next = document.getElementById('newPassInput').value; const cpMsg = document.getElementById('changePassMsg');
+                if (!currentUser || !cur || next.length < 6) { cpMsg.textContent = 'বর্তমান ও নতুন পাসওয়ার্ড (৬+ অক্ষর) দিন।'; return; }
                 try {
                     const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, cur);
                     await currentUser.reauthenticateWithCredential(cred);
                     await currentUser.updatePassword(next);
-                    closeModal('changePasswordModal');
-                    showToast('পাসওয়ার্ড পরিবর্তন হয়েছে!');
-                } catch (e) {
-                    cpMsg.textContent = e.message;
-                }
+                    closeModal('changePasswordModal'); showToast('পাসওয়ার্ড পরিবর্তন হয়েছে!');
+                } catch (e) { cpMsg.textContent = e.message; }
             });
 
             document.getElementById('addContactEmailBtn').addEventListener('click', async () => {
-                const label = document.getElementById('contactLabelInput').value.trim();
-                const email = document.getElementById('contactEmailInput').value.trim();
-                const sMsg = document.getElementById('settingsMsg');
+                const label = document.getElementById('contactLabelInput').value.trim(); const email = document.getElementById('contactEmailInput').value.trim(); const sMsg = document.getElementById('settingsMsg');
                 if (!currentUser || !email) { sMsg.textContent = 'ইমেইল দিন।'; return; }
-                await db.collection('users').doc(currentUser.uid).set({
-                    contacts: firebase.firestore.FieldValue.arrayUnion({ label: label || 'কন্টাক্ট', email })
-                }, { merge: true });
-                sMsg.className = 'text-xs text-emerald-600 min-h-[16px]';
-                sMsg.textContent = 'কন্টাক্ট ইমেইল সেভ হয়েছে।';
-                window.openSettingsModal();
+                await db.collection('users').doc(currentUser.uid).set({ contacts: firebase.firestore.FieldValue.arrayUnion({ label: label || 'কন্টাক্ট', email }) }, { merge: true });
+                sMsg.className = 'text-xs text-emerald-600 min-h-[16px]'; sMsg.textContent = 'কন্টাক্ট ইমেইল সেভ হয়েছে।'; window.openSettingsModal();
             });
 
             document.getElementById('updateAuthEmailBtn').addEventListener('click', async () => {
-                const email = document.getElementById('contactEmailInput').value.trim();
-                const sMsg = document.getElementById('settingsMsg');
+                const email = document.getElementById('contactEmailInput').value.trim(); const sMsg = document.getElementById('settingsMsg');
                 if (!currentUser || !email) { sMsg.textContent = 'নতুন লগইন ইমেইল দিন।'; return; }
-                try {
-                    await currentUser.verifyBeforeUpdateEmail(email);
-                    sMsg.className = 'text-xs text-emerald-600 min-h-[16px]';
-                    sMsg.textContent = 'নতুন ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে।';
-                } catch (e) {
-                    sMsg.className = 'text-xs text-rose-600 min-h-[16px]';
-                    sMsg.textContent = e.message;
-                }
+                try { await currentUser.verifyBeforeUpdateEmail(email, { url: SHARE_URL }); sMsg.className = 'text-xs text-emerald-600 min-h-[16px]'; sMsg.textContent = 'নতুন ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে।'; }
+                catch (e) { sMsg.className = 'text-xs text-rose-600 min-h-[16px]'; sMsg.textContent = e.message; }
             });
 
             async function pushToCloud() {
                 if (!currentUser) return;
                 try {
                     setStatus('ক্লাউডে সেভ হচ্ছে...');
-                    await db.collection('users').doc(currentUser.uid).collection('backups').doc('latest').set({
-                        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        email: currentUser.email || '',
-                        data: appState
-                    }, { merge: true });
+                    await db.collection('users').doc(currentUser.uid).collection('backups').doc('latest').set({ updatedAt: firebase.firestore.FieldValue.serverTimestamp(), email: currentUser.email || '', data: appState }, { merge: true });
                     setStatus('ক্লাউডে সেভ আছে');
-                } catch {
-                    setStatus('সিঙ্ক ব্যর্থ (অফলাইন)');
-                }
+                } catch { setStatus('সিঙ্ক ব্যর্থ (অফলাইন)'); }
             }
-
-            window.fbScheduleBackup = () => {
-                if (!currentUser) return;
-                clearTimeout(syncTimer);
-                syncTimer = setTimeout(pushToCloud, 900);
-            };
+            window.fbScheduleBackup = () => { if (!currentUser) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushToCloud, 900); };
             window.fbForceBackup = pushToCloud;
             window.fbLogout = () => auth.signOut().then(() => showToast('লগআউট সম্পন্ন হয়েছে', '👋'));
 
-            fbLoginBtn.addEventListener('click', async () => {
-                msgEl.textContent = '';
-                try { await auth.signInWithEmailAndPassword(emailEl.value.trim(), passEl.value); }
-                catch (e) { msgEl.textContent = e.message || 'লগইন ব্যর্থ হয়েছে।'; }
-            });
-
+            fbLoginBtn.addEventListener('click', async () => { msgEl.textContent = ''; try { await auth.signInWithEmailAndPassword(emailEl.value.trim(), passEl.value); } catch (e) { msgEl.textContent = e.message || 'লগইন ব্যর্থ হয়েছে।'; } });
             fbSignupBtn.addEventListener('click', async () => {
                 msgEl.textContent = '';
-                const fullName = nameEl.value.trim();
-                const dob = dobEl.value;
-                const email = emailEl.value.trim();
-                const password = passEl.value;
+                const fullName = nameEl.value.trim(); const dob = dobEl.value; const email = emailEl.value.trim(); const password = passEl.value;
                 if (!fullName) { msgEl.textContent = 'দয়া করে আপনার নাম লিখুন।'; return; }
                 if (!email || password.length < 6) { msgEl.textContent = 'সঠিক ইমেইল ও অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।'; return; }
                 try {
                     const cred = await auth.createUserWithEmailAndPassword(email, password);
-                    const profileData = {
-                        name: fullName, dob: dob || '', photo: signupPhotoBase64 || '',
-                        email, createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                    };
+                    await cred.user.sendEmailVerification({ url: SHARE_URL });
+                    const profileData = { name: fullName, dob: dob || '', photo: signupPhotoBase64 || '', email, createdAt: firebase.firestore.FieldValue.serverTimestamp() };
                     await db.collection('users').doc(cred.user.uid).set({ profile: profileData }, { merge: true });
                     await cred.user.updateProfile({ displayName: fullName });
-                    currentProfile = profileData;
-                    applyHeaderProfile(profileData);
-                    showToast('অ্যাকাউন্ট ও প্রোফাইল তৈরি হয়েছে!');
-                } catch (e) {
-                    msgEl.textContent = e.message || 'অ্যাকাউন্ট তৈরি করা যায়নি।';
-                }
+                    currentProfile = profileData; applyHeaderProfile(profileData);
+                    showToast('অ্যাকাউন্ট তৈরি হয়েছে! ইমেইল ভেরিফিকেশন লিংক পাঠানো হয়েছে।');
+                } catch (e) { msgEl.textContent = e.message || 'অ্যাকাউন্ট তৈরি করা যায়নি।'; }
             });
 
             auth.onAuthStateChanged(async user => {
                 currentUser = user;
                 if (!user) {
                     currentProfile = { name: '', dob: '', photo: '', email: '' };
+                    verifyBanner.classList.add('hidden');
                     if (headerTitle) headerTitle.textContent = 'বিকাশ হিসাব খাতা';
                     if (headerAvatarBtn) headerAvatarBtn.innerHTML = defaultHeaderSvg;
-                    authModal.classList.remove('hidden');
-                    setStatus('লগইন প্রয়োজন');
-                    return;
+                    authModal.classList.remove('hidden'); setStatus('লগইন প্রয়োজন'); return;
                 }
                 authModal.classList.add('hidden');
+                verifyBanner.classList.toggle('hidden', Boolean(user.emailVerified));
                 setStatus('ডেটা লোড হচ্ছে...');
                 try {
                     const userDoc = await db.collection('users').doc(user.uid).get();
-                    if (userDoc.exists && userDoc.data().profile) {
-                        currentProfile = userDoc.data().profile;
-                        applyHeaderProfile(currentProfile);
-                    }
+                    if (userDoc.exists && userDoc.data().profile) { currentProfile = userDoc.data().profile; applyHeaderProfile(currentProfile); }
                     const snap = await db.collection('users').doc(user.uid).collection('backups').doc('latest').get();
-                    if (snap.exists && snap.data().data) {
-                        const remote = snap.data().data;
-                        if (Array.isArray(remote.customers) && Array.isArray(remote.transactions)) {
-                            appState = {
-                                customers: remote.customers,
-                                transactions: remote.transactions,
-                                isSampleData: Boolean(remote.isSampleData)
-                            };
-                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-                            refreshUI();
-                        }
-                        setStatus('ক্লাউডে সেভ আছে');
-                    } else {
-                        await pushToCloud();
-                    }
-                } catch {
-                    setStatus('অফলাইন মোড');
-                }
+                    if (snap.exists && snap.data().data && Array.isArray(snap.data().data.customers) && Array.isArray(snap.data().data.transactions)) {
+                        appState = { customers: snap.data().data.customers, transactions: snap.data().data.transactions, isSampleData: Boolean(snap.data().data.isSampleData) };
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); refreshUI();
+                    } else await pushToCloud();
+                    setStatus('ক্লাউডে সেভ আছে');
+                } catch { setStatus('অফলাইন মোড'); }
             });
         })();
     </script>

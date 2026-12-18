@@ -936,6 +936,121 @@
                     showToast('অ্যাকাউন্ট তৈরি হয়েছে! ইমেইল ভেরিফিকেশন লিংক পাঠানো হয়েছে।');
                 } catch (e) { msgEl.textContent = e.message || 'অ্যাকাউন্ট তৈরি করা যায়নি।'; }
             });
+            
+                        const googleBtn = document.getElementById('fbGoogleBtn');
+            const phoneInput = document.getElementById('fbPhoneInput');
+            const sendOtpBtn = document.getElementById('fbSendOtpBtn');
+            const otpStep = document.getElementById('fbOtpStep');
+            const otpInput = document.getElementById('fbOtpInput');
+            const verifyOtpBtn = document.getElementById('fbVerifyOtpBtn');
+
+            let confirmationResult = null;
+            let recaptchaVerifier = null;
+
+            function normalizePhoneE164(raw) {
+                const cleaned = (raw || '').trim().replace(/[^\d+]/g, '');
+                if (cleaned.startsWith('+')) return cleaned;
+                if (/^01\d{9}$/.test(cleaned)) return '+88' + cleaned;
+                if (/^05\d{8}$/.test(cleaned)) return '+966' + cleaned.slice(1);
+                return cleaned;
+            }
+
+            function ensureRecaptcha() {
+                if (!recaptchaVerifier) {
+                    recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
+                        size: 'invisible',
+                        callback: () => {}
+                    });
+                }
+                return recaptchaVerifier;
+            }
+
+            async function ensureUserProfileDoc(user) {
+                const ref = db.collection('users').doc(user.uid);
+                const snap = await ref.get();
+                const existing = snap.exists && snap.data().profile ? snap.data().profile : {};
+                const mergedProfile = {
+                    name: existing.name || user.displayName || 'বিকাশ হিসাব ব্যবহারকারী',
+                    dob: existing.dob || '',
+                    photo: existing.photo || user.photoURL || '',
+                    email: user.email || existing.email || '',
+                    phone: user.phoneNumber || existing.phone || '',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                await ref.set({ profile: mergedProfile }, { merge: true });
+                currentProfile = mergedProfile;
+                applyHeaderProfile(mergedProfile);
+            }
+
+            if (googleBtn) {
+                googleBtn.addEventListener('click', async () => {
+                    msgEl.textContent = '';
+                    const provider = new firebase.auth.GoogleAuthProvider();
+                    provider.setCustomParameters({ prompt: 'select_account' });
+                    try {
+                        const res = await auth.signInWithPopup(provider);
+                        await ensureUserProfileDoc(res.user);
+                        showToast('Google দিয়ে লগইন সফল হয়েছে!');
+                    } catch (e) {
+                        if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
+                            await auth.signInWithRedirect(provider);
+                            return;
+                        }
+                        msgEl.textContent = e.message || 'Google লগইন ব্যর্থ হয়েছে।';
+                    }
+                });
+            }
+
+            if (sendOtpBtn) {
+                sendOtpBtn.addEventListener('click', async () => {
+                    msgEl.textContent = '';
+                    const phone = normalizePhoneE164(phoneInput ? phoneInput.value : '');
+                    if (!/^\+\d{10,15}$/.test(phone)) {
+                        msgEl.textContent = 'দেশের কোডসহ সঠিক নম্বর দিন (যেমন: +88017... বা +9665...)।';
+                        return;
+                    }
+                    try {
+                        sendOtpBtn.disabled = true;
+                        setStatus('OTP পাঠানো হচ্ছে...');
+                        const verifier = ensureRecaptcha();
+                        confirmationResult = await auth.signInWithPhoneNumber(phone, verifier);
+                        otpStep.classList.remove('hidden');
+                        showToast('ফোনে ৬ ডিজিটের OTP পাঠানো হয়েছে।');
+                    } catch (e) {
+                        msgEl.textContent = e.message || 'OTP পাঠানো যায়নি।';
+                        if (recaptchaVerifier) {
+                            recaptchaVerifier.clear();
+                            recaptchaVerifier = null;
+                        }
+                    } finally {
+                        sendOtpBtn.disabled = false;
+                    }
+                });
+            }
+
+            if (verifyOtpBtn) {
+                verifyOtpBtn.addEventListener('click', async () => {
+                    msgEl.textContent = '';
+                    const code = (otpInput ? otpInput.value : '').trim();
+                    if (!confirmationResult || code.length < 6) {
+                        msgEl.textContent = 'সঠিক ৬ ডিজিটের OTP কোড লিখুন।';
+                        return;
+                    }
+                    try {
+                        verifyOtpBtn.disabled = true;
+                        const res = await confirmationResult.confirm(code);
+                        await ensureUserProfileDoc(res.user);
+                        otpStep.classList.add('hidden');
+                        otpInput.value = '';
+                        showToast('ফোন ভেরিফিকেশন সফল হয়েছে!');
+                    } catch (e) {
+                        msgEl.textContent = e.message || 'OTP যাচাই ব্যর্থ হয়েছে।';
+                    } finally {
+                        verifyOtpBtn.disabled = false;
+                    }
+                });
+            }
+
 
             auth.onAuthStateChanged(async user => {
                 currentUser = user;

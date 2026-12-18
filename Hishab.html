@@ -80,14 +80,19 @@
                 </div>
                 <div>
                     <h1 class="text-lg font-bold leading-tight tracking-tight">বিকাশ হিসাব খাতা</h1>
-                    <p class="text-xs text-pink-100">সাপ্তাহিক কাস্টমার ও বাকি ম্যানেজার</p>
+                    <p id="cloudSyncStatus" class="text-[11px] text-pink-100">ক্লাউড সিঙ্ক প্রস্তুত হচ্ছে...</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
                 <button onclick="openBackupModal()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="ব্যাকআপ ও রিপোর্ট">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                </button>
+                <button onclick="fbLogout()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="লগআউট">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                     </svg>
                 </button>
             </div>
@@ -405,7 +410,7 @@
 
             <div class="space-y-4 mt-4">
                 <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-100 text-xs text-sky-900 leading-relaxed">
-                    আপনার সব হিসাব ফোনের ব্রাউজারে নিরাপদে সংরক্ষিত থাকে। ফোন পরিবর্তন করলে বা ব্রাউজারের ডেটা মুছে ফেলার আগে নিচের বাটন থেকে ব্যাকআপ ডাউনলোড করে রাখুন।
+                    আপনার সব হিসাব ফোনের পাশাপাশি Firebase ক্লাউডেও স্বয়ংক্রিয়ভাবে সেভ থাকে। চাইলে নিচ থেকে আলাদা ব্যাকআপ ফাইলও রাখতে পারেন।
                 </div>
 
                 <!-- Export CSV -->
@@ -443,7 +448,6 @@
 
     <!-- ========================================== -->
     <!-- MODAL 5: CUSTOM CONFIRMATION DIALOG        -->
-    <!-- (Replaces native confirm() per guidelines) -->
     <!-- ========================================== -->
     <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl">
@@ -457,6 +461,23 @@
                     হ্যাঁ, মুছুন
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 6: FIREBASE AUTH LOGIN / SIGNUP      -->
+    <!-- ========================================== -->
+    <div id="fbAuthModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl">
+            <h3 class="text-xl font-bold text-bkash mb-1">বিকাশ হিসাব খাতা — লগইন</h3>
+            <p class="text-xs text-slate-500 mb-4 leading-relaxed">ক্লাউডে অটো-ব্যাকআপ চালু রাখতে আপনার ইমেইল ও পাসওয়ার্ড দিয়ে লগইন করুন।</p>
+            <input id="fbEmail" type="email" placeholder="ইমেইল ঠিকানা" class="w-full px-4 py-3 mb-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
+            <input id="fbPassword" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" class="w-full px-4 py-3 mb-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-bkash focus:bg-white">
+            <div class="flex gap-2.5">
+                <button id="fbLoginBtn" type="button" class="flex-1 py-3 rounded-xl bg-bkash hover:bg-bkash-dark text-white text-sm font-bold shadow-md shadow-pink-500/20 transition">লগইন</button>
+                <button id="fbSignupBtn" type="button" class="flex-1 py-3 rounded-xl border border-bkash text-bkash hover:bg-pink-50 text-sm font-bold transition">নতুন অ্যাকাউন্ট</button>
+            </div>
+            <p id="fbAuthMsg" class="mt-3 text-xs text-rose-600 min-h-[16px] leading-relaxed"></p>
         </div>
     </div>
 
@@ -606,6 +627,9 @@
         function saveState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                if (typeof window.fbScheduleBackup === 'function') {
+                    window.fbScheduleBackup();
+                }
             } catch (e) {
                 showToast('মেমোরিতে সেভ করতে সমস্যা হয়েছে!', '⚠️');
             }
@@ -1122,6 +1146,9 @@
                         isSampleData: false
                     };
                     saveState();
+                    if (typeof window.fbForceBackup === 'function') {
+                        window.fbForceBackup();
+                    }
                     refreshUI();
                     closeModal('backupModal');
                     showToast('ব্যাকআপ সফলভাবে রিস্টোর হয়েছে!');
@@ -1208,12 +1235,133 @@
         // Initialize on load
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    });
-  }
-</script>
+
+    <!-- Firebase Compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        (function () {
+            const firebaseConfig = {
+                apiKey: "AIzaSyBFC6FG8W0WR_O5Z9ndv3w7ypZywb5lLpM",
+                authDomain: "bkash-hishab.firebaseapp.com",
+                projectId: "bkash-hishab",
+                storageBucket: "bkash-hishab.firebasestorage.app",
+                messagingSenderId: "455665663784",
+                appId: "1:455665663784:web:b387dcb4ace4e8160b1a1d",
+                measurementId: "G-HCWWM4QQ07"
+            };
+
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            const auth = firebase.auth();
+            const db = firebase.firestore();
+
+            const statusEl = document.getElementById('cloudSyncStatus');
+            const modal = document.getElementById('fbAuthModal');
+            const emailEl = document.getElementById('fbEmail');
+            const passEl = document.getElementById('fbPassword');
+            const msgEl = document.getElementById('fbAuthMsg');
+
+            let currentUser = null;
+            let syncTimer = null;
+
+            function setStatus(text) {
+                if (statusEl) statusEl.textContent = text;
+            }
+
+            async function pushToCloud() {
+                if (!currentUser) return;
+                try {
+                    setStatus('ক্লাউডে সেভ হচ্ছে...');
+                    const docRef = db.collection('users').doc(currentUser.uid).collection('backups').doc('latest');
+                    await docRef.set({
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        email: currentUser.email || '',
+                        data: appState
+                    }, { merge: true });
+                    setStatus('ক্লাউডে সেভ আছে');
+                } catch (err) {
+                    console.warn('Firestore backup error:', err);
+                    setStatus('সিঙ্ক ব্যর্থ (অফলাইন)');
+                }
+            }
+
+            window.fbScheduleBackup = function () {
+                if (!currentUser) return;
+                clearTimeout(syncTimer);
+                syncTimer = setTimeout(pushToCloud, 900);
+            };
+
+            window.fbForceBackup = pushToCloud;
+            window.fbLogout = function () {
+                auth.signOut().then(() => {
+                    showToast('লগআউট সম্পন্ন হয়েছে', '👋');
+                });
+            };
+
+            document.getElementById('fbLoginBtn').addEventListener('click', async () => {
+                msgEl.textContent = '';
+                try {
+                    await auth.signInWithEmailAndPassword(emailEl.value.trim(), passEl.value);
+                } catch (e) {
+                    msgEl.textContent = e.message || 'লগইন ব্যর্থ হয়েছে।';
+                }
+            });
+
+            document.getElementById('fbSignupBtn').addEventListener('click', async () => {
+                msgEl.textContent = '';
+                try {
+                    await auth.createUserWithEmailAndPassword(emailEl.value.trim(), passEl.value);
+                } catch (e) {
+                    msgEl.textContent = e.message || 'অ্যাকাউন্ট তৈরি করা যায়নি।';
+                }
+            });
+
+            auth.onAuthStateChanged(async (user) => {
+                currentUser = user;
+                if (!user) {
+                    modal.classList.remove('hidden');
+                    setStatus('লগইন প্রয়োজন');
+                    return;
+                }
+                modal.classList.add('hidden');
+                setStatus('ডেটা লোড হচ্ছে...');
+
+                try {
+                    const docRef = db.collection('users').doc(user.uid).collection('backups').doc('latest');
+                    const snap = await docRef.get();
+                    if (snap.exists && snap.data().data) {
+                        const remote = snap.data().data;
+                        if (Array.isArray(remote.customers) && Array.isArray(remote.transactions)) {
+                            appState = {
+                                customers: remote.customers,
+                                transactions: remote.transactions,
+                                isSampleData: Boolean(remote.isSampleData)
+                            };
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                            refreshUI();
+                        }
+                        setStatus('ক্লাউডে সেভ আছে');
+                    } else {
+                        await pushToCloud();
+                    }
+                } catch (err) {
+                    console.warn('Firestore load error:', err);
+                    setStatus('অফলাইন মোড');
+                }
+            });
+        })();
+    </script>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        });
+      }
+    </script>
 </body>
 </html>

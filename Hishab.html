@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>হিসাব খাতা - সাপ্তাহিক কাস্টমার ও বাকি হিসাব</title>
+    <title>বিকাশ হিসাব খাতা - ৩-পক্ষীয় রেমিট্যান্স ও বাকি হিসাব</title>
     <link rel="manifest" href="manifest.json">
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -33,6 +33,7 @@
         .modal-sheet { animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .grecaptcha-badge { z-index: 60 !important; }
     </style>
 </head>
 <body class="min-h-screen pb-24 select-none">
@@ -53,17 +54,20 @@
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-                <button type="button" onclick="shareApp()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="শেয়ার (WhatsApp / Bluetooth)">
+                <button type="button" onclick="openRateModal()" class="px-2 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold shrink-0" title="রিয়াল রেট">
+                    রেট: <span id="headerRateVal">33.20</span>৳
+                </button>
+                <button type="button" onclick="shareApp()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="শেয়ার (WhatsApp)">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
                     </svg>
                 </button>
-                <button type="button" onclick="openBackupModal()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="ব্যাকআপ ও রিপোর্ট">
+                <button type="button" onclick="openBackupModal()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="ব্যাকআপ ও রিপোর্ট">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                     </svg>
                 </button>
-                <button type="button" onclick="openNavDrawer()" class="p-2.5 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="মেনু">
+                <button type="button" onclick="openNavDrawer()" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition" title="মেনু">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
@@ -73,7 +77,7 @@
     </header>
 
     <!-- Main -->
-    <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
+    <main class="max-w-lg mx-auto px-4 pt-3 space-y-3.5">
         <div id="verifyBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-2 shadow-sm">
             <div class="text-xs text-amber-900 leading-relaxed">
                 <span class="font-bold block">ইমেইল ভেরিফাই করা হয়নি</span>
@@ -90,49 +94,139 @@
             <button type="button" onclick="clearSampleData()" class="shrink-0 px-3 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold rounded-xl shadow-sm active:scale-95 transition">নমুনা মুছুন</button>
         </div>
 
-        <section class="grid grid-cols-2 gap-3">
-            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট পাওনা / বাকি</span><span class="w-2 h-2 rounded-full bg-rose-500"></span></div>
-                <div id="statTotalDue" class="text-xl font-bold text-rose-600 tracking-tight">৳ ০</div>
-                <p class="text-[11px] text-slate-400 mt-0.5">কাস্টমারদের কাছে মোট পাওনা</p>
-            </div>
-            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">এই সপ্তাহের আদায়</span><span class="w-2 h-2 rounded-full bg-emerald-500"></span></div>
-                <div id="statWeeklyPaid" class="text-xl font-bold text-emerald-600 tracking-tight">৳ ০</div>
-                <p class="text-[11px] text-slate-400 mt-0.5">গত ৭ দিনে জমা হয়েছে</p>
-            </div>
-            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট লেনদেন (দেওয়া)</span><span class="w-2 h-2 rounded-full bg-bkash"></span></div>
-                <div id="statTotalSent" class="text-lg font-bold text-slate-800 tracking-tight">৳ ০</div>
-            </div>
-            <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
-                <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট কাস্টমার</span><span class="w-2 h-2 rounded-full bg-sky-500"></span></div>
-                <div id="statCustomerCount" class="text-lg font-bold text-slate-800 tracking-tight">০ জন</div>
-            </div>
-        </section>
+        <!-- Navigation Tabs -->
+        <nav class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl border border-slate-200 shadow-sm text-[11px] font-bold">
+            <button type="button" data-main-tab="khata" onclick="switchMainTab('khata')" class="main-tab-btn py-2.5 rounded-xl bg-bkash text-white transition">পুরোনো খাতা</button>
+            <button type="button" data-main-tab="orders" onclick="switchMainTab('orders')" class="main-tab-btn py-2.5 rounded-xl text-slate-600 transition">অর্ডার বক্স</button>
+            <button type="button" data-main-tab="brother" onclick="switchMainTab('brother')" class="main-tab-btn py-2.5 rounded-xl text-slate-600 transition">ভাই/জমা</button>
+            <button type="button" data-main-tab="contacts" onclick="switchMainTab('contacts')" class="main-tab-btn py-2.5 rounded-xl text-slate-600 transition">কন্ট্যাক্ট</button>
+        </nav>
 
-        <section class="grid grid-cols-2 gap-3">
-            <button type="button" onclick="openTransactionModal()" class="flex items-center justify-center gap-2 bg-bkash hover:bg-bkash-dark text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md shadow-pink-500/20 active:scale-[0.98] transition">
-                <span>+ লেনদেন লিখুন</span>
-            </button>
-            <button type="button" onclick="openCustomerModal()" class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-3.5 px-4 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition">
-                <span class="text-bkash font-bold">+</span><span>নতুন কাস্টমার</span>
-            </button>
-        </section>
+        <!-- TAB 1: ORIGINAL KHATA (100% PRESERVED) -->
+        <div id="main-tab-khata" class="space-y-4">
+            <section class="grid grid-cols-2 gap-3">
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট পাওনা / বাকি</span><span class="w-2 h-2 rounded-full bg-rose-500"></span></div>
+                    <div id="statTotalDue" class="text-xl font-bold text-rose-600 tracking-tight">৳ ০</div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">কাস্টমারদের কাছে মোট পাওনা</p>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">এই সপ্তাহের আদায়</span><span class="w-2 h-2 rounded-full bg-emerald-500"></span></div>
+                    <div id="statWeeklyPaid" class="text-xl font-bold text-emerald-600 tracking-tight">৳ ০</div>
+                    <p class="text-[11px] text-slate-400 mt-0.5">গত ৭ দিনে জমা হয়েছে</p>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট লেনদেন (দেওয়া)</span><span class="w-2 h-2 rounded-full bg-bkash"></span></div>
+                    <div id="statTotalSent" class="text-lg font-bold text-slate-800 tracking-tight">৳ ০</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
+                    <div class="flex items-center justify-between mb-1"><span class="text-xs font-medium text-slate-500">মোট কাস্টমার</span><span class="w-2 h-2 rounded-full bg-sky-500"></span></div>
+                    <div id="statCustomerCount" class="text-lg font-bold text-slate-800 tracking-tight">০ জন</div>
+                </div>
+            </section>
 
-        <section class="space-y-2.5 pt-1">
-            <div class="relative">
-                <input type="text" id="searchInput" oninput="renderCustomers()" placeholder="নাম বা WhatsApp নম্বর দিয়ে খুঁজুন..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-bkash focus:ring-2 focus:ring-pink-500/15 transition">
-                <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-            </div>
-            <div class="flex gap-2 overflow-x-auto pb-1">
-                <button type="button" onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition">সব কাস্টমার (<span id="count-all">0</span>)</button>
-                <button type="button" onclick="setFilter('due')" id="filter-due" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">বাকি আছে (<span id="count-due">0</span>)</button>
-                <button type="button" onclick="setFilter('paid')" id="filter-paid" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">পরিশোধিত (<span id="count-paid">0</span>)</button>
-            </div>
-        </section>
+            <section class="grid grid-cols-2 gap-3">
+                <button type="button" onclick="openTransactionModal()" class="flex items-center justify-center gap-2 bg-bkash hover:bg-bkash-dark text-white font-semibold py-3.5 px-4 rounded-2xl shadow-md shadow-pink-500/20 active:scale-[0.98] transition">
+                    <span>+ লেনদেন লিখুন</span>
+                </button>
+                <button type="button" onclick="openCustomerModal()" class="flex items-center justify-center gap-2 bg-white hover:bg-slate-50 text-slate-800 font-semibold py-3.5 px-4 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition">
+                    <span class="text-bkash font-bold">+</span><span>নতুন কাস্টমার</span>
+                </button>
+            </section>
 
-        <section id="customerList" class="space-y-3"></section>
+            <section class="space-y-2.5 pt-1">
+                <div class="relative">
+                    <input type="text" id="searchInput" oninput="renderCustomers()" placeholder="নাম বা WhatsApp নম্বর দিয়ে খুঁজুন..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-bkash focus:ring-2 focus:ring-pink-500/15 transition">
+                    <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <div class="flex gap-2 overflow-x-auto pb-1">
+                    <button type="button" onclick="setFilter('all')" id="filter-all" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 text-white transition">সব কাস্টমার (<span id="count-all">0</span>)</button>
+                    <button type="button" onclick="setFilter('due')" id="filter-due" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">বাকি আছে (<span id="count-due">0</span>)</button>
+                    <button type="button" onclick="setFilter('paid')" id="filter-paid" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 transition">পরিশোধিত (<span id="count-paid">0</span>)</button>
+                </div>
+            </section>
+
+            <section id="customerList" class="space-y-3"></section>
+        </div>
+
+        <!-- TAB 2: 3-PARTY ORDERS -->
+        <div id="main-tab-orders" class="hidden space-y-3">
+            <!-- Role Switcher -->
+            <div class="bg-white rounded-2xl p-2.5 border border-slate-200 flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-600 pl-1">ভিউ রোল: <b id="activeRoleText" class="text-bkash">এজেন্ট (আপনি)</b></span>
+                <div class="flex gap-1">
+                    <button type="button" onclick="setActiveRole('customer')" class="role-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700" data-role="customer">কাস্টমার</button>
+                    <button type="button" onclick="setActiveRole('agent')" class="role-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-bkash text-white" data-role="agent">এজেন্ট</button>
+                    <button type="button" onclick="setActiveRole('brother')" class="role-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700" data-role="brother">ভাই (BD)</button>
+                </div>
+            </div>
+
+            <!-- Totals for Mobile Banking vs Bank/Cash -->
+            <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs">
+                    <div class="text-[11px] text-slate-500">বিকাশ/নগদ/রকেট মোট</div>
+                    <div id="ordSumMobile" class="text-lg font-bold text-bkash">৳ ০</div>
+                </div>
+                <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs">
+                    <div class="text-[11px] text-slate-500">ব্যাংক / ক্যাশ মোট</div>
+                    <div id="ordSumBankCash" class="text-lg font-bold text-slate-900">৳ ০</div>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex gap-1.5 overflow-x-auto">
+                    <button type="button" onclick="setOrderFilter('all')" id="ord-filter-all" class="ord-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white">সব</button>
+                    <button type="button" onclick="setOrderFilter('mobile_banking')" id="ord-filter-mobile_banking" class="ord-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600">বিকাশ/নগদ/রকেট</button>
+                    <button type="button" onclick="setOrderFilter('bank_cash')" id="ord-filter-bank_cash" class="ord-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600">ব্যাংক/ক্যাশ</button>
+                </div>
+                <button type="button" onclick="openOrderModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-bkash text-white text-xs font-bold shadow-sm">+ অর্ডার করুন</button>
+            </div>
+
+            <div id="ordersList" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB 3: BROTHER SETTLEMENT & HOUSEHOLD EXPENSES -->
+        <div id="main-tab-brother" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-1">
+                <span class="text-xs font-medium text-slate-500">ভাইয়ের সাথে নিট হিসাব (অর্ডার − জমা + সংসারের খরচ)</span>
+                <div id="brotherNetBalance" class="text-2xl font-bold text-slate-900">৳ ০</div>
+                <p id="brotherNetHint" class="text-[11px] text-slate-500">কনফার্মড অর্ডার পেইড করতে ভাইয়ের প্রয়োজনীয় টাকা</p>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                <h3 class="text-sm font-bold text-slate-900">জমা রিকোয়েস্ট (আপনি → ভাই)</h3>
+                <div class="flex gap-2">
+                    <input id="settlementAmtInput" type="number" min="1" placeholder="টাকার পরিমাণ (যেমন: 5000)" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <input id="settlementNoteInput" type="text" placeholder="নোট" class="w-28 px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <button type="button" onclick="sendSettlementRequest()" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">জমা রিকোয়েস্ট পাঠান</button>
+                <div id="settlementsList" class="space-y-2 pt-1"></div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                <h3 class="text-sm font-bold text-slate-900">সংসারের খরচ (ভাই → ক্যাশ/ব্যাংক পাওনায় যুক্ত)</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <input id="expenseCatInput" type="text" placeholder="কোন খাতে খরচ (যেমন: বাজার)" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <input id="expenseAmtInput" type="number" min="1" placeholder="টাকার পরিমাণ" class="px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                </div>
+                <button type="button" onclick="addHouseholdExpense()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">সংসারের খরচ যুক্ত করুন</button>
+                <div id="expensesList" class="space-y-2 pt-1"></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: CONTACTS (WhatsApp / imo style) -->
+        <div id="main-tab-contacts" class="hidden space-y-3">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                <h3 class="text-sm font-bold text-slate-900">নম্বর দিয়ে হিসাব খাতা অ্যাকাউন্ট অ্যাড করুন</h3>
+                <p class="text-[11px] text-slate-500">ইমু/WhatsApp-এর মতো ফোন নম্বর সেভ করলে সেই নম্বর অনুযায়ী অ্যাকাউন্ট যুক্ত হবে।</p>
+                <input id="dirNameInput" type="text" placeholder="নাম (ঐচ্ছিক)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <div class="flex gap-2">
+                    <input id="dirPhoneInput" type="tel" placeholder="+9665... বা +88017..." class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    <button type="button" onclick="addDirectoryContact()" class="px-4 py-2.5 rounded-xl bg-bkash text-white text-xs font-bold">অ্যাড</button>
+                </div>
+            </div>
+            <div id="dirContactsList" class="space-y-2"></div>
+        </div>
     </main>
 
     <!-- Toast -->
@@ -268,14 +362,151 @@
         </div>
     </div>
 
-    <!-- MODAL 5: CONFIRM -->
-    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex items-center justify-center p-4">
+    <!-- MODAL 5: YES/NO PERMISSION CONFIRM -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-xl">
             <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">নিশ্চিত করুন</h3>
             <p id="confirmMessage" class="text-sm text-slate-600 mt-1.5"></p>
             <div class="flex gap-3 mt-5">
-                <button type="button" onclick="closeConfirm(false)" class="flex-1 py-3 rounded-xl font-semibold text-slate-600 bg-slate-100">না</button>
-                <button type="button" onclick="closeConfirm(true)" class="flex-1 py-3 rounded-xl font-semibold text-white bg-rose-600">হ্যাঁ, মুছুন</button>
+                <button type="button" onclick="closeConfirm(false)" class="flex-1 py-3 rounded-xl font-semibold text-slate-600 bg-slate-100">No (বাতিল)</button>
+                <button type="button" onclick="closeConfirm(true)" class="flex-1 py-3 rounded-xl font-semibold text-white bg-bkash">Yes (কনফার্ম)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ORDER REQUEST (CUSTOMER PLAN) -->
+    <div id="orderModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-end sm:items-center justify-center p-2">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 id="orderModalTitle" class="text-lg font-bold text-bkash">টাকা পাঠানোর রিকোয়েস্ট</h3>
+                <button type="button" onclick="closeModal('orderModal')" class="p-2 rounded-xl bg-slate-100">✕</button>
+            </div>
+            <input type="hidden" id="editOrderId">
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">ক. লেনদেনের ধরন *</label>
+                <select id="ordChannel" onchange="onOrderChannelChange()" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                    <option value="bkash">বিকাশ</option>
+                    <option value="nagad">নগদ</option>
+                    <option value="rocket">রকেট</option>
+                    <option value="bank">ব্যাংক</option>
+                    <option value="cash">ক্যাশ</option>
+                </select>
+            </div>
+
+            <div id="ordMobileBox">
+                <label class="block text-xs font-bold text-slate-700 mb-1">খ. মোবাইল ব্যাংকিং নম্বর *</label>
+                <input id="ordNumber" type="tel" placeholder="017XXXXXXXX" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            </div>
+
+            <div id="ordCashBox" class="hidden space-y-2">
+                <label class="block text-xs font-bold text-slate-700">খ. ক্যাশ গ্রহীতার তথ্য (সব বাধ্যতামূলক) *</label>
+                <input id="ordCashName" type="text" placeholder="গ্রহীতার নাম" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input id="ordCashAddress" type="text" placeholder="ঠিকানা" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input id="ordCashPhone" type="tel" placeholder="মোবাইল নম্বর" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+            </div>
+
+            <div id="ordBankBox" class="hidden space-y-2">
+                <label class="block text-xs font-bold text-slate-700">খ. ব্যাংক একাউন্ট তথ্য ও চেক/কার্ডের ছবি</label>
+                <input id="ordBankInfo" type="text" placeholder="ব্যাংকের নাম ও একাউন্ট নম্বর" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <input id="ordBankPhoto" type="file" accept="image/*" class="block w-full text-xs">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">গ. কারেন্সি *</label>
+                    <select id="ordCurrency" onchange="recalcOrderAmounts()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold">
+                        <option value="SAR">রিয়াল (SAR)</option>
+                        <option value="BDT">টাকা (BDT)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">রিয়াল রেট (শুধু এজেন্ট এডিট)</label>
+                    <input id="ordRateReadonly" type="text" readonly class="w-full px-3 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm font-bold text-slate-700">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ঘ. অ্যামাউন্ট *</label>
+                    <input id="ordAmountInput" type="number" step="any" min="1" oninput="recalcOrderAmounts()" placeholder="0" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">ঙ. রিয়াল / টাকা হিসাব</label>
+                    <input id="ordConvertedReadonly" type="text" readonly class="w-full px-3 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">চ. জমা (রিয়ালে ম্যানুয়ালি)</label>
+                    <input id="ordPaidSarInput" type="number" step="any" min="0" oninput="recalcOrderAmounts()" placeholder="0" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">বাকি / অগ্রিম</label>
+                    <input id="ordBalanceReadonly" type="text" readonly class="w-full px-3 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold">
+                </div>
+            </div>
+
+            <button type="button" onclick="submitOrderRequest()" class="w-full py-3.5 rounded-xl bg-bkash text-white text-sm font-bold shadow-md">ছ. টাকা পাঠানোর রিকোয়েস্ট পাঠান</button>
+        </div>
+    </div>
+
+    <!-- MODAL: RATE EDIT (AGENT ONLY) -->
+    <div id="rateModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 shadow-2xl">
+            <h3 class="text-base font-bold text-slate-900">রিয়াল রেট (শুধু এজেন্ট)</h3>
+            <p class="text-xs text-slate-500">১ রিয়াল সমান কত টাকা?</p>
+            <input id="rateEditInput" type="number" step="0.01" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('rateModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">বাতিল</button>
+                <button type="button" onclick="saveGlobalRate()" class="flex-1 py-2.5 rounded-xl bg-bkash text-white text-xs font-bold">সেভ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: AGENT RENT CONDITION -->
+    <div id="rentConditionModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-3xl p-5 space-y-3 shadow-2xl text-center">
+            <h3 class="text-base font-bold text-slate-900">ভাড়ার কন্ডিশন</h3>
+            <p class="text-xs text-slate-500">কনফার্ম করার আগে ভাড়া পেয়েছেন কি না নির্বাচন করুন:</p>
+            <input type="hidden" id="rentOrderId">
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" onclick="finalizeAgentConfirm('received')" class="py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold">১. পেয়েছি</button>
+                <button type="button" onclick="finalizeAgentConfirm('not_received')" class="py-3 rounded-xl bg-rose-600 text-white text-xs font-bold">২. পাইনি</button>
+            </div>
+            <button type="button" onclick="closeModal('rentConditionModal')" class="w-full py-2 rounded-xl bg-slate-100 text-xs font-semibold">বাতিল</button>
+        </div>
+    </div>
+
+    <!-- MODAL: BROTHER PAID POPUP -->
+    <div id="brotherPaidModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
+            <h3 class="text-base font-bold text-emerald-700">Paid তথ্য দিন</h3>
+            <input type="hidden" id="paidOrderId">
+            <input id="brotherPaidAmt" type="number" min="1" placeholder="কত টাকা পে করেছেন?" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold">
+            <div class="grid grid-cols-2 gap-2">
+                <label class="cursor-pointer"><input type="radio" name="rentKept" value="yes" class="peer sr-only"><div class="p-2.5 rounded-xl border text-center text-xs font-bold peer-checked:bg-emerald-50 peer-checked:border-emerald-500">ভাড়া রেখেছি</div></label>
+                <label class="cursor-pointer"><input type="radio" name="rentKept" value="no" checked class="peer sr-only"><div class="p-2.5 rounded-xl border text-center text-xs font-bold peer-checked:bg-slate-100 peer-checked:border-slate-500">রাখিনি</div></label>
+            </div>
+            <input id="brotherProofFile" type="file" accept="image/*" class="block w-full text-xs">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('brotherPaidModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">বাতিল</button>
+                <button type="button" onclick="submitBrotherPaid()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">কনফার্ম করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BROTHER ISSUE REPORT -->
+    <div id="brotherIssueModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
+            <h3 class="text-base font-bold text-rose-700">লেনদেনে সমস্যা জানান</h3>
+            <input type="hidden" id="issueOrderId">
+            <textarea id="issueText" rows="3" placeholder="সমস্যার বিবরণ লিখুন..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+            <input id="issueAttachment" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.txt" class="block w-full text-xs">
+            <div class="flex gap-2">
+                <button type="button" onclick="closeModal('brotherIssueModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">বাতিল</button>
+                <button type="button" onclick="submitBrotherIssue()" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">পাঠান</button>
             </div>
         </div>
     </div>
@@ -397,6 +628,7 @@
             <div class="space-y-2">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100"><span class="font-bold text-slate-900">মেনু</span><button type="button" onclick="closeModal('navDrawer')" class="p-2 rounded-xl bg-slate-100">✕</button></div>
                 <button type="button" onclick="closeModal('navDrawer'); openProfileModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">প্রোফাইল এডিট</button>
+                <button type="button" onclick="closeModal('navDrawer'); openRateModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">রিয়াল রেট এডিট (এজেন্ট)</button>
                 <button type="button" onclick="closeModal('navDrawer'); openChangePasswordModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">পাসওয়ার্ড চেঞ্জ</button>
                 <button type="button" onclick="closeModal('navDrawer'); openSettingsModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">সেটিংস</button>
                 <button type="button" onclick="closeModal('navDrawer'); shareApp();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 font-semibold text-sm">শেয়ার (WhatsApp / Bluetooth)</button>
@@ -458,14 +690,28 @@
 
     <script>
         const STORAGE_KEY = 'bkash_weekly_khata_v1';
+        const EXT_STORAGE_KEY = 'bkash_3party_ext_v1';
         const SHARE_URL = 'https://jahangir31p.github.io/bkash-hisab/Hishab.html';
         const custAvatarFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
 
+        // Legacy untouched data
         let appState = { customers: [], transactions: [], isSampleData: false };
+        // New 3-party extended state (saved separately so old data is never overwritten)
+        let extState = {
+            role: 'agent',
+            sarRate: 33.20,
+            orderFilter: 'all',
+            orders: [],
+            settlements: [],
+            expenses: [],
+            dirContacts: []
+        };
+
         let currentFilter = 'all';
         let activeLedgerCustomerId = null;
         let confirmCallback = null;
         let currentCustPhoto = '';
+        let pendingBankPhotoData = '';
 
         const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
         function toBnNumber(num) {
@@ -515,6 +761,10 @@
                 document.getElementById('custPhotoPreview').src = url;
             });
         });
+        document.getElementById('ordBankPhoto').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (f) compressImageFile(f, 320, 0.7, url => { pendingBankPhotoData = url; });
+        });
 
         function triggerDownload(blob, filename) {
             const url = URL.createObjectURL(blob);
@@ -540,7 +790,443 @@
             window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         }
 
+        function saveExtState() {
+            try { localStorage.setItem(EXT_STORAGE_KEY, JSON.stringify(extState)); } catch {}
+        }
+
+        function loadExtState() {
+            try {
+                const raw = localStorage.getItem(EXT_STORAGE_KEY);
+                if (raw) {
+                    const p = JSON.parse(raw);
+                    extState.role = p.role || 'agent';
+                    extState.sarRate = Number(p.sarRate) || 33.20;
+                    extState.orders = Array.isArray(p.orders) ? p.orders : [];
+                    extState.settlements = Array.isArray(p.settlements) ? p.settlements : [];
+                    extState.expenses = Array.isArray(p.expenses) ? p.expenses : [];
+                    extState.dirContacts = Array.isArray(p.dirContacts) ? p.dirContacts : [];
+                }
+            } catch {}
+        }
+
+        function switchMainTab(tab) {
+            ['khata', 'orders', 'brother', 'contacts'].forEach(t => {
+                document.getElementById('main-tab-' + t).classList.toggle('hidden', t !== tab);
+            });
+            document.querySelectorAll('.main-tab-btn').forEach(btn => {
+                const active = btn.dataset.mainTab === tab;
+                btn.className = 'main-tab-btn py-2.5 rounded-xl transition ' + (active ? 'bg-bkash text-white' : 'text-slate-600');
+            });
+            if (tab === 'orders') renderOrders();
+            if (tab === 'brother') renderBrotherSection();
+            if (tab === 'contacts') renderDirectoryContacts();
+        }
+
+        function setActiveRole(role) {
+            extState.role = role;
+            saveExtState();
+            const names = { customer: 'কাস্টমার', agent: 'এজেন্ট (আপনি)', brother: 'ভাই (BD)' };
+            document.getElementById('activeRoleText').textContent = names[role];
+            document.querySelectorAll('.role-btn').forEach(b => {
+                const act = b.dataset.role === role;
+                b.className = 'role-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (act ? 'bg-bkash text-white' : 'bg-slate-100 text-slate-700');
+            });
+            renderOrders();
+            renderBrotherSection();
+        }
+
+        function openRateModal() {
+            if (extState.role !== 'agent') { showToast('শুধু এজেন্ট রেট পরিবর্তন করতে পারবেন', '🔒'); return; }
+            document.getElementById('rateEditInput').value = extState.sarRate;
+            document.getElementById('rateModal').classList.remove('hidden');
+        }
+
+        function saveGlobalRate() {
+            const val = parseFloat(document.getElementById('rateEditInput').value);
+            if (!val || val <= 0) return;
+            showConfirm('রিয়াল রেট বদলাবেন?', `নতুন রেট ১ রিয়াল = ${val.toFixed(2)} টাকা সেভ করতে চান?`, () => {
+                extState.sarRate = val;
+                saveExtState();
+                document.getElementById('headerRateVal').textContent = val.toFixed(2);
+                closeModal('rateModal');
+                showToast('রিয়াল রেট আপডেট হয়েছে');
+            });
+        }
+
+        function onOrderChannelChange() {
+            const ch = document.getElementById('ordChannel').value;
+            document.getElementById('ordMobileBox').classList.toggle('hidden', !['bkash', 'nagad', 'rocket'].includes(ch));
+            document.getElementById('ordCashBox').classList.toggle('hidden', ch !== 'cash');
+            document.getElementById('ordBankBox').classList.toggle('hidden', ch !== 'bank');
+        }
+
+        function recalcOrderAmounts() {
+            const cur = document.getElementById('ordCurrency').value;
+            const amt = parseFloat(document.getElementById('ordAmountInput').value) || 0;
+            const paidSar = parseFloat(document.getElementById('ordPaidSarInput').value) || 0;
+            const rate = extState.sarRate || 33.20;
+            const sar = cur === 'SAR' ? amt : (amt / rate);
+            const bdt = cur === 'BDT' ? amt : (amt * rate);
+            document.getElementById('ordConvertedReadonly').value = `${sar.toFixed(2)} রিয়াল = ৳ ${Math.round(bdt)}`;
+            const diff = sar - paidSar;
+            document.getElementById('ordBalanceReadonly').value = diff > 0
+                ? `বাকি ${diff.toFixed(2)} রিয়াল`
+                : diff < 0
+                    ? `অগ্রিম ${Math.abs(diff).toFixed(2)} রিয়াল`
+                    : 'সমান / পরিশোধিত';
+        }
+
+        function openOrderModal(orderId = null) {
+            pendingBankPhotoData = '';
+            document.getElementById('editOrderId').value = orderId || '';
+            document.getElementById('ordRateReadonly').value = `1 রিয়াল = ${extState.sarRate.toFixed(2)} টাকা`;
+            if (orderId) {
+                const o = extState.orders.find(x => x.id === orderId);
+                if (!o || o.lockedByAgent) { showToast('কনফার্ম হওয়ার পর এডিট করা যাবে না', '🔒'); return; }
+                document.getElementById('orderModalTitle').textContent = 'অর্ডার এডিট করুন';
+                document.getElementById('ordChannel').value = o.channel;
+                document.getElementById('ordNumber').value = o.number || '';
+                document.getElementById('ordCashName').value = (o.cashInfo && o.cashInfo.name) || '';
+                document.getElementById('ordCashAddress').value = (o.cashInfo && o.cashInfo.address) || '';
+                document.getElementById('ordCashPhone').value = (o.cashInfo && o.cashInfo.phone) || '';
+                document.getElementById('ordBankInfo').value = o.bankInfo || '';
+                document.getElementById('ordCurrency').value = o.currency || 'SAR';
+                document.getElementById('ordAmountInput').value = o.currency === 'BDT' ? o.amountBdt : o.amountSar;
+                document.getElementById('ordPaidSarInput').value = o.paidSar || 0;
+                pendingBankPhotoData = o.bankPhoto || '';
+            } else {
+                document.getElementById('orderModalTitle').textContent = 'টাকা পাঠানোর রিকোয়েস্ট';
+                document.getElementById('ordNumber').value = '';
+                document.getElementById('ordCashName').value = '';
+                document.getElementById('ordCashAddress').value = '';
+                document.getElementById('ordCashPhone').value = '';
+                document.getElementById('ordBankInfo').value = '';
+                document.getElementById('ordAmountInput').value = '';
+                document.getElementById('ordPaidSarInput').value = '';
+                document.getElementById('ordBankPhoto').value = '';
+            }
+            onOrderChannelChange();
+            recalcOrderAmounts();
+            document.getElementById('orderModal').classList.remove('hidden');
+        }
+
+        function submitOrderRequest() {
+            const ch = document.getElementById('ordChannel').value;
+            const cur = document.getElementById('ordCurrency').value;
+            const amt = parseFloat(document.getElementById('ordAmountInput').value) || 0;
+            const paidSar = parseFloat(document.getElementById('ordPaidSarInput').value) || 0;
+            if (amt <= 0) { showToast('সঠিক অ্যামাউন্ট লিখুন', '⚠️'); return; }
+            if (['bkash', 'nagad', 'rocket'].includes(ch) && !document.getElementById('ordNumber').value.trim()) {
+                showToast('নম্বর বাধ্যতামূলক', '⚠️'); return;
+            }
+            if (ch === 'cash' && (!document.getElementById('ordCashName').value.trim() || !document.getElementById('ordCashAddress').value.trim() || !document.getElementById('ordCashPhone').value.trim())) {
+                showToast('ক্যাশের ক্ষেত্রে নাম, ঠিকানা ও ফোন বাধ্যতামূলক', '⚠️'); return;
+            }
+
+            const rate = extState.sarRate || 33.20;
+            const amountSar = cur === 'SAR' ? amt : (amt / rate);
+            const amountBdt = cur === 'BDT' ? amt : (amt * rate);
+            const channelGroup = ['bkash', 'nagad', 'rocket'].includes(ch) ? 'mobile_banking' : 'bank_cash';
+            const editId = document.getElementById('editOrderId').value;
+
+            const doSave = () => {
+                if (editId) {
+                    const o = extState.orders.find(x => x.id === editId);
+                    if (o && !o.lockedByAgent) {
+                        Object.assign(o, {
+                            channel: ch, channelGroup, currency: cur, rateSnapshot: rate,
+                            amountSar, amountBdt, paidSar,
+                            number: document.getElementById('ordNumber').value.trim(),
+                            cashInfo: {
+                                name: document.getElementById('ordCashName').value.trim(),
+                                address: document.getElementById('ordCashAddress').value.trim(),
+                                phone: document.getElementById('ordCashPhone').value.trim()
+                            },
+                            bankInfo: document.getElementById('ordBankInfo').value.trim(),
+                            bankPhoto: pendingBankPhotoData || o.bankPhoto || ''
+                        });
+                    }
+                    showToast('অর্ডার আপডেট হয়েছে');
+                } else {
+                    extState.orders.unshift({
+                        id: generateId('ord'),
+                        date: getTodayISO(),
+                        channel: ch,
+                        channelGroup,
+                        currency: cur,
+                        rateSnapshot: rate,
+                        amountSar,
+                        amountBdt,
+                        paidSar,
+                        number: document.getElementById('ordNumber').value.trim(),
+                        cashInfo: {
+                            name: document.getElementById('ordCashName').value.trim(),
+                            address: document.getElementById('ordCashAddress').value.trim(),
+                            phone: document.getElementById('ordCashPhone').value.trim()
+                        },
+                        bankInfo: document.getElementById('ordBankInfo').value.trim(),
+                        bankPhoto: pendingBankPhotoData,
+                        status: 'pending_agent',
+                        lockedByAgent: false,
+                        rentCondition: null,
+                        brotherPaid: null,
+                        issueReport: null
+                    });
+                    showToast('রিকোয়েস্ট পাঠানো হয়েছে! এজেন্টের কনফার্মেশনের জন্য অপেক্ষা করুন।');
+                }
+                saveExtState();
+                closeModal('orderModal');
+                renderOrders();
+                renderBrotherSection();
+            };
+
+            if (editId) showConfirm('অর্ডার এডিট করবেন?', 'পরিবর্তিত তথ্য সেভ করতে চান?', doSave);
+            else doSave();
+        }
+
+        function setOrderFilter(f) {
+            extState.orderFilter = f;
+            document.querySelectorAll('.ord-filter-btn').forEach(b => {
+                b.className = 'ord-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-slate-200 text-slate-600';
+            });
+            document.getElementById('ord-filter-' + f).className = 'ord-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-white';
+            renderOrders();
+        }
+
+        function openRentConditionModal(orderId) {
+            showConfirm('রিকোয়েস্ট কনফার্ম করবেন?', 'কনফার্ম করলে কাস্টমারের এডিট বন্ধ হবে এবং ভাড়ার কন্ডিশন সেট হবে।', () => {
+                document.getElementById('rentOrderId').value = orderId;
+                document.getElementById('rentConditionModal').classList.remove('hidden');
+            });
+        }
+
+        function finalizeAgentConfirm(cond) {
+            const id = document.getElementById('rentOrderId').value;
+            const o = extState.orders.find(x => x.id === id);
+            if (!o) return;
+            o.status = 'confirmed_by_agent';
+            o.lockedByAgent = true;
+            o.rentCondition = cond;
+            saveExtState();
+            closeModal('rentConditionModal');
+            renderOrders();
+            renderBrotherSection();
+            showToast('কনফার্ম হয়েছে! কাস্টমার ও ভাইকে নোটিফিকেশন পাঠানো হয়েছে।');
+        }
+
+        function cancelOrderByAgent(orderId) {
+            showConfirm('রিকোয়েস্ট ক্যান্সেল করবেন?', 'কাস্টমারকে জানানো হবে: কোনো সমস্যা হয়েছে আবার চেষ্টা করুন।', () => {
+                const o = extState.orders.find(x => x.id === orderId);
+                if (!o) return;
+                o.status = 'cancelled';
+                saveExtState();
+                renderOrders();
+                renderBrotherSection();
+                showToast('রিকোয়েস্ট ক্যান্সেল হয়েছে', '⚠️');
+            });
+        }
+
+        function openBrotherPaidModal(orderId) {
+            const o = extState.orders.find(x => x.id === orderId);
+            if (!o) return;
+            document.getElementById('paidOrderId').value = orderId;
+            document.getElementById('brotherPaidAmt').value = (o.brotherPaid && o.brotherPaid.amount) ? o.brotherPaid.amount : Math.round(o.amountBdt);
+            document.getElementById('brotherProofFile').value = '';
+            document.getElementById('brotherPaidModal').classList.remove('hidden');
+        }
+
+        function submitBrotherPaid() {
+            const id = document.getElementById('paidOrderId').value;
+            const amt = parseFloat(document.getElementById('brotherPaidAmt').value) || 0;
+            const rentKept = document.querySelector('input[name="rentKept"]:checked').value === 'yes';
+            if (amt <= 0) { showToast('টাকার পরিমাণ লিখুন', '⚠️'); return; }
+            showConfirm('Paid কনফার্ম করবেন?', 'এই তথ্য এজেন্ট ও কাস্টমারের কাছে পাঠানো হবে।', () => {
+                const o = extState.orders.find(x => x.id === id);
+                if (!o) return;
+                o.status = 'paid_by_brother';
+                o.brotherPaid = { amount: amt, rentKept, updatedAt: getTodayISO() };
+                saveExtState();
+                closeModal('brotherPaidModal');
+                renderOrders();
+                renderBrotherSection();
+                showToast('Paid রিপোর্ট পাঠানো হয়েছে!');
+            });
+        }
+
+        function openBrotherIssueModal(orderId) {
+            const o = extState.orders.find(x => x.id === orderId);
+            if (!o) return;
+            document.getElementById('issueOrderId').value = orderId;
+            document.getElementById('issueText').value = (o.issueReport && o.issueReport.text) || '';
+            document.getElementById('issueAttachment').value = '';
+            document.getElementById('brotherIssueModal').classList.remove('hidden');
+        }
+
+        function submitBrotherIssue() {
+            const id = document.getElementById('issueOrderId').value;
+            const text = document.getElementById('issueText').value.trim();
+            if (!text) { showToast('সমস্যার বিবরণ লিখুন', '⚠️'); return; }
+            showConfirm('সমস্যা রিপোর্ট পাঠাবেন?', 'এটি এজেন্ট ও কাস্টমারের কাছে যাবে।', () => {
+                const o = extState.orders.find(x => x.id === id);
+                if (!o) return;
+                o.status = 'issue_reported';
+                o.issueReport = { text, updatedAt: getTodayISO() };
+                saveExtState();
+                closeModal('brotherIssueModal');
+                renderOrders();
+                showToast('সমস্যা রিপোর্ট পাঠানো হয়েছে', '📩');
+            });
+        }
+
+        function renderOrders() {
+            const mobileSum = extState.orders.filter(o => o.channelGroup === 'mobile_banking' && o.status !== 'cancelled').reduce((s, o) => s + (o.amountBdt || 0), 0);
+            const bankCashSum = extState.orders.filter(o => o.channelGroup === 'bank_cash' && o.status !== 'cancelled').reduce((s, o) => s + (o.amountBdt || 0), 0);
+            document.getElementById('ordSumMobile').textContent = `৳ ${toBnNumber(mobileSum)}`;
+            document.getElementById('ordSumBankCash').textContent = `৳ ${toBnNumber(bankCashSum)}`;
+
+            const list = document.getElementById('ordersList');
+            const items = extState.orders.filter(o => extState.orderFilter === 'all' || o.channelGroup === extState.orderFilter);
+            if (!items.length) {
+                list.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">কোনো অর্ডার রিকোয়েস্ট নেই। উপরে "+ অর্ডার করুন" চাপুন।</div>`;
+                return;
+            }
+            const statusLabels = {
+                pending_agent: 'অপেক্ষমাণ (এজেন্ট)',
+                confirmed_by_agent: 'কনফার্মড (ভাইয়ের কাছে গেছে)',
+                paid_by_brother: 'Paid সম্পন্ন',
+                issue_reported: 'সমস্যা জানানো হয়েছে',
+                cancelled: 'ক্যান্সেলড'
+            };
+            list.innerHTML = items.map(o => {
+                const diffSar = (o.amountSar || 0) - (o.paidSar || 0);
+                const rentBadge = o.rentCondition === 'received'
+                    ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">ভাড়া রাখবেন না</span>`
+                    : o.rentCondition === 'not_received'
+                        ? `<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-bold">ভাড়া রাখবেন</span>`
+                        : '';
+                const recipientText = o.channel === 'cash'
+                    ? `${escapeHtml((o.cashInfo && o.cashInfo.name) || '')} • ${escapeHtml((o.cashInfo && o.cashInfo.phone) || '')}`
+                    : o.channel === 'bank'
+                        ? `${escapeHtml(o.bankInfo || 'ব্যাংক তথ্য')}`
+                        : `📱 ${escapeHtml(o.number || '')}`;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-lg bg-pink-50 text-bkash text-[11px] font-bold uppercase">${escapeHtml(o.channel)}</span>
+                                ${rentBadge}
+                            </div>
+                            <span class="text-[11px] font-semibold text-slate-600">${statusLabels[o.status] || o.status}</span>
+                        </div>
+                        <div class="text-base font-bold text-slate-900">${o.amountSar.toFixed(2)} রিয়াল = ৳ ${toBnNumber(o.amountBdt)}</div>
+                        <div class="text-xs text-slate-600">${recipientText}</div>
+                        <div class="text-[11px] text-slate-500">জমা: ${o.paidSar || 0} রিয়াল • ${diffSar > 0 ? `বাকি ${diffSar.toFixed(2)}` : diffSar < 0 ? `অগ্রিম ${Math.abs(diffSar).toFixed(2)}` : 'সমান'}</div>
+                        ${o.bankPhoto ? `<a href="${o.bankPhoto}" download="bank_check_${o.id}.jpg" class="inline-block text-[11px] font-bold text-sky-600 hover:underline">চেক/কার্ড ফটো ডাউনলোড ↓</a>` : ''}
+                        ${o.brotherPaid ? `<div class="p-2 rounded-xl bg-emerald-50 text-[11px] text-emerald-800 font-semibold">ভাই পেইড করেছেন: ৳ ${toBnNumber(o.brotherPaid.amount)} (${o.brotherPaid.rentKept ? 'ভাড়া রেখেছেন' : 'ভাড়া রাখেননি'})</div>` : ''}
+                        ${o.issueReport ? `<div class="p-2 rounded-xl bg-rose-50 text-[11px] text-rose-800 font-semibold">সমস্যা: ${escapeHtml(o.issueReport.text)}</div>` : ''}
+                        <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
+                            ${extState.role === 'customer' && !o.lockedByAgent ? `<button type="button" onclick="openOrderModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">এডিট</button>` : ''}
+                            ${extState.role === 'agent' && o.status === 'pending_agent' ? `
+                                <button type="button" onclick="openRentConditionModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">১. কনফার্ম</button>
+                                <button type="button" onclick="cancelOrderByAgent('${o.id}')" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold">২. ক্যান্সেল</button>
+                            ` : ''}
+                            ${extState.role === 'brother' && o.status !== 'cancelled' ? `
+                                <button type="button" onclick="openBrotherPaidModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Paid / এডিট</button>
+                                <button type="button" onclick="openBrotherIssueModal('${o.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">সমস্যা জানান</button>
+                            ` : ''}
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function sendSettlementRequest() {
+            const amt = parseFloat(document.getElementById('settlementAmtInput').value) || 0;
+            const note = document.getElementById('settlementNoteInput').value.trim();
+            if (amt <= 0) return;
+            showConfirm('জমা রিকোয়েস্ট পাঠাবেন?', `ভাইয়ের কাছে ৳ ${toBnNumber(amt)} জমার রিকোয়েস্ট পাঠাতে চান?`, () => {
+                extState.settlements.unshift({ id: generateId('set'), amount: amt, note, date: getTodayISO(), status: 'pending' });
+                document.getElementById('settlementAmtInput').value = '';
+                document.getElementById('settlementNoteInput').value = '';
+                saveExtState();
+                renderBrotherSection();
+                showToast('জমা রিকোয়েস্ট পাঠানো হয়েছে');
+            });
+        }
+
+        function confirmSettlementByBrother(id) {
+            showConfirm('জমা কনফার্ম করবেন?', 'টাকা বুঝে পেয়েছেন কি না নিশ্চিত করুন।', () => {
+                const s = extState.settlements.find(x => x.id === id);
+                if (s) s.status = 'confirmed';
+                saveExtState();
+                renderBrotherSection();
+                showToast('জমা কনফার্ম হয়েছে!');
+            });
+        }
+
+        function addHouseholdExpense() {
+            const cat = document.getElementById('expenseCatInput').value.trim() || 'সংসারের খরচ';
+            const amt = parseFloat(document.getElementById('expenseAmtInput').value) || 0;
+            if (amt <= 0) return;
+            showConfirm('সংসারের খরচ যুক্ত করবেন?', `${cat}: ৳ ${toBnNumber(amt)} ক্যাশ/ব্যাংক পাওনায় যুক্ত হবে।`, () => {
+                extState.expenses.unshift({ id: generateId('exp'), category: cat, amount: amt, date: getTodayISO() });
+                document.getElementById('expenseCatInput').value = '';
+                document.getElementById('expenseAmtInput').value = '';
+                saveExtState();
+                renderBrotherSection();
+                showToast('সংসারের খরচ যুক্ত হয়েছে');
+            });
+        }
+
+        function renderBrotherSection() {
+            const orderTotal = extState.orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + (o.amountBdt || 0), 0);
+            const settledTotal = extState.settlements.filter(s => s.status === 'confirmed').reduce((s, x) => s + (x.amount || 0), 0);
+            const expTotal = extState.expenses.reduce((s, e) => s + (e.amount || 0), 0);
+            const net = orderTotal - settledTotal + expTotal;
+            const balEl = document.getElementById('brotherNetBalance');
+            balEl.textContent = net >= 0 ? `৳ ${toBnNumber(net)} (পাবে)` : `৳ ${toBnNumber(Math.abs(net))} (বেশি দেওয়া)`;
+            balEl.className = net >= 0 ? 'text-2xl font-bold text-rose-600' : 'text-2xl font-bold text-emerald-600';
+
+            document.getElementById('settlementsList').innerHTML = extState.settlements.map(s => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                    <span><b>৳ ${toBnNumber(s.amount)}</b> ${s.note ? `• ${escapeHtml(s.note)}` : ''} (${s.status === 'confirmed' ? 'কনফার্মড' : 'অপেক্ষমাণ'})</span>
+                    ${s.status === 'pending' ? `<button type="button" onclick="confirmSettlementByBrother('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">কনফার্ম</button>` : ''}
+                </div>`).join('');
+
+            document.getElementById('expensesList').innerHTML = extState.expenses.map(e => `
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                    <span>${escapeHtml(e.category)} (${formatDateBn(e.date)})</span>
+                    <b>৳ ${toBnNumber(e.amount)}</b>
+                </div>`).join('');
+        }
+
+        function addDirectoryContact() {
+            const name = document.getElementById('dirNameInput').value.trim() || 'হিসাব খাতা অ্যাকাউন্ট';
+            const phone = document.getElementById('dirPhoneInput').value.trim();
+            if (!phone) return;
+            extState.dirContacts.unshift({ id: generateId('dir'), name, phone });
+            document.getElementById('dirNameInput').value = '';
+            document.getElementById('dirPhoneInput').value = '';
+            saveExtState();
+            renderDirectoryContacts();
+            showToast('কন্ট্যাক্ট যুক্ত হয়েছে');
+        }
+
+        function renderDirectoryContacts() {
+            const box = document.getElementById('dirContactsList');
+            if (!extState.dirContacts.length) {
+                box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">কোনো সেভ করা অ্যাকাউন্ট নেই।</div>`;
+                return;
+            }
+            box.innerHTML = extState.dirContacts.map(c => `
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between text-xs">
+                    <div><div class="font-bold text-slate-900">${escapeHtml(c.name)}</div><div class="text-slate-500">📱 ${escapeHtml(c.phone)}</div></div>
+                    <button type="button" onclick="switchMainTab('orders'); openOrderModal();" class="px-3 py-1.5 rounded-xl bg-pink-50 text-bkash font-bold">অর্ডার করুন</button>
+                </div>`).join('');
+        }
+
         function initApp() {
+            loadExtState();
+            document.getElementById('headerRateVal').textContent = (extState.sarRate || 33.20).toFixed(2);
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
@@ -551,6 +1237,9 @@
                 } else seedSampleData();
             } catch { seedSampleData(); }
             refreshUI();
+            renderOrders();
+            renderBrotherSection();
+            renderDirectoryContacts();
         }
         function seedSampleData() {
             const today = getTodayISO();
@@ -709,16 +1398,17 @@
             if (!name || !phone) return;
             appState.isSampleData = false;
             if (editId) {
-                const idx = appState.customers.findIndex(c => c.id === editId);
-                if (idx !== -1) Object.assign(appState.customers[idx], { name, phone, note, photo: currentCustPhoto });
-                showToast('কাস্টমারের তথ্য আপডেট হয়েছে');
+                showConfirm('কাস্টমার এডিট করবেন?', 'পরিবর্তিত তথ্য সেভ করতে চান?', () => {
+                    const idx = appState.customers.findIndex(c => c.id === editId);
+                    if (idx !== -1) Object.assign(appState.customers[idx], { name, phone, note, photo: currentCustPhoto });
+                    saveState(); closeModal('customerModal'); refreshUI(); showToast('কাস্টমারের তথ্য আপডেট হয়েছে');
+                });
             } else {
                 const newId = generateId('cust');
                 appState.customers.push({ id: newId, name, phone, note, photo: currentCustPhoto, createdAt: getTodayISO() });
                 if (openingDue > 0) appState.transactions.push({ id: generateId('tx'), customerId: newId, type: 'sent', amount: openingDue, targetNumber: phone, date: getTodayISO(), note: 'পূর্বের বকেয়া হিসাব' });
-                showToast('নতুন কাস্টমার যোগ হয়েছে');
+                saveState(); closeModal('customerModal'); refreshUI(); showToast('নতুন কাস্টমার যোগ হয়েছে');
             }
-            saveState(); closeModal('customerModal'); refreshUI();
         }
         function openTransactionModal(preselectCustId = null, preselectType = 'sent') {
             if (!appState.customers.length) { showToast('আগে একজন কাস্টমার যোগ করুন', 'ℹ️'); openCustomerModal(); return; }
@@ -819,7 +1509,7 @@
 
         document.addEventListener('keydown', e => {
             if (e.key === 'Escape') {
-                ['customerModal', 'transactionModal', 'ledgerModal', 'backupModal', 'confirmModal', 'emailAuthPopup', 'phoneAuthPopup', 'profileModal', 'navDrawer', 'forgotPasswordModal', 'changePasswordModal', 'settingsModal'].forEach(id => {
+                ['customerModal', 'transactionModal', 'ledgerModal', 'backupModal', 'confirmModal', 'orderModal', 'rateModal', 'rentConditionModal', 'brotherPaidModal', 'brotherIssueModal', 'emailAuthPopup', 'phoneAuthPopup', 'profileModal', 'navDrawer', 'forgotPasswordModal', 'changePasswordModal', 'settingsModal'].forEach(id => {
                     const el = document.getElementById(id);
                     if (el && !el.classList.contains('hidden')) closeModal(id);
                 });
@@ -1111,19 +1801,28 @@
                         phoneMsgEl.textContent = 'দেশের কোডসহ সঠিক নম্বর দিন (যেমন: +966560589897 বা +88017...)।';
                         return;
                     }
+                    const originalText = sendOtpBtn.textContent;
+                    let timer = null;
                     try {
                         sendOtpBtn.disabled = true;
+                        sendOtpBtn.textContent = 'পাঠানো হচ্ছে...';
                         setStatus('OTP পাঠানো হচ্ছে...');
                         const verifier = ensureRecaptcha();
-                        confirmationResult = await auth.signInWithPhoneNumber(phone, verifier);
+                        const otpPromise = auth.signInWithPhoneNumber(phone, verifier);
+                        const timeoutPromise = new Promise((_, reject) => {
+                            timer = setTimeout(() => reject(new Error('সময় শেষ হয়েছে (reCAPTCHA/নেটওয়ার্ক ব্লক হতে পারে)।')), 15000);
+                        });
+                        confirmationResult = await Promise.race([otpPromise, timeoutPromise]);
                         otpStep.classList.remove('hidden');
                         showToast('ফোনে ৬ ডিজিটের OTP পাঠানো হয়েছে।');
                     } catch (e) {
                         const code = e && e.code ? ` (${e.code})` : '';
-                        phoneMsgEl.textContent = (e.message || 'OTP পাঠানো যায়নি।') + code;
+                        phoneMsgEl.textContent = (e && e.message ? e.message : 'OTP পাঠানো যায়নি।') + code;
                         resetRecaptcha();
                     } finally {
+                        clearTimeout(timer);
                         sendOtpBtn.disabled = false;
+                        sendOtpBtn.textContent = originalText;
                     }
                 });
             }

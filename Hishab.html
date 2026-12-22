@@ -102,7 +102,7 @@
             <button type="button" data-main-tab="contacts" onclick="switchMainTab('contacts')" class="main-tab-btn py-2.5 rounded-xl text-slate-600 transition">কন্ট্যাক্ট</button>
         </nav>
 
-        <!-- TAB 1: ORIGINAL KHATA (100% PRESERVED) -->
+        <!-- TAB 1: ORIGINAL KHATA -->
         <div id="main-tab-khata" class="space-y-4">
             <section class="grid grid-cols-2 gap-3">
                 <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-sm">
@@ -151,17 +151,11 @@
 
         <!-- TAB 2: 3-PARTY ORDERS -->
         <div id="main-tab-orders" class="hidden space-y-3">
-            <!-- Role Switcher -->
             <div class="bg-white rounded-2xl p-2.5 border border-slate-200 flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-slate-600 pl-1">ভিউ রোল: <b id="activeRoleText" class="text-bkash">এজেন্ট (আপনি)</b></span>
-                <div class="flex gap-1">
-                    <button type="button" onclick="setActiveRole('customer')" class="role-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-700" data-role="customer">কাস্টমার</button>
-                    <button type="button" onclick="setActiveRole('agent')" class="role-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-bkash text-white" data-role="agent">এজেন্ট</button>
-                    <button type="button" onclick="setActiveRole('brother')" class="role-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700" data-role="brother">ভাই (BD)</button>
-                </div>
+                <span class="text-xs font-semibold text-slate-600 pl-1">রোল: <b id="activeRoleText" class="text-bkash">এজেন্ট (আপনি)</b></span>
+                <span id="roleSourceBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Firestore সিঙ্ক</span>
             </div>
 
-            <!-- Totals for Mobile Banking vs Bank/Cash -->
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs">
                     <div class="text-[11px] text-slate-500">বিকাশ/নগদ/রকেট মোট</div>
@@ -374,7 +368,7 @@
         </div>
     </div>
 
-    <!-- MODAL: ORDER REQUEST (CUSTOMER PLAN) -->
+    <!-- MODAL: ORDER REQUEST -->
     <div id="orderModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-end sm:items-center justify-center p-2">
         <div class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -511,7 +505,7 @@
         </div>
     </div>
 
-    <!-- MODAL 6: AUTH LAUNCHER (ফ্রি Google / Email ফ্লো) -->
+    <!-- MODAL 6: AUTH LAUNCHER -->
     <div id="fbAuthModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-3">
             <div class="text-center pb-2">
@@ -669,7 +663,7 @@
 
         let appState = { customers: [], transactions: [], isSampleData: false };
         let extState = {
-            role: 'agent',
+            role: 'customer',
             sarRate: 33.20,
             orderFilter: 'all',
             orders: [],
@@ -777,7 +771,7 @@
                 const raw = localStorage.getItem(EXT_STORAGE_KEY);
                 if (raw) {
                     const p = JSON.parse(raw);
-                    extState.role = p.role || 'agent';
+                    extState.role = p.role || 'customer';
                     extState.sarRate = Number(p.sarRate) || 33.20;
                     extState.orders = Array.isArray(p.orders) ? p.orders : [];
                     extState.settlements = Array.isArray(p.settlements) ? p.settlements : [];
@@ -819,18 +813,15 @@
             if (tab === 'contacts') renderDirectoryContacts();
         }
 
-        function setActiveRole(role) {
-            extState.role = role;
+        function applyUserRole(role) {
+            const validRole = ['agent', 'brother', 'customer'].includes(role) ? role : 'customer';
+            extState.role = validRole;
             saveExtState();
             const names = { customer: 'কাস্টমার', agent: 'এজেন্ট (আপনি)', brother: 'ভাই (BD)' };
-            document.getElementById('activeRoleText').textContent = names[role];
-            document.querySelectorAll('.role-btn').forEach(b => {
-                const act = b.dataset.role === role;
-                b.className = 'role-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ' + (act ? 'bg-bkash text-white' : 'bg-slate-100 text-slate-700');
-            });
+            document.getElementById('activeRoleText').textContent = names[validRole];
             syncTabVisibilityByRole();
             renderOrders();
-            if (role !== 'customer') renderBrotherSection();
+            if (validRole !== 'customer') renderBrotherSection();
         }
 
         function openRateModal() {
@@ -839,13 +830,15 @@
             document.getElementById('rateModal').classList.remove('hidden');
         }
 
-        function saveGlobalRate() {
+        async function saveGlobalRate() {
+            if (extState.role !== 'agent') { showToast('শুধু এজেন্ট রেট পরিবর্তন করতে পারবেন', '🔒'); return; }
             const val = parseFloat(document.getElementById('rateEditInput').value);
             if (!val || val <= 0) return;
-            showConfirm('রিয়াল রেট বদলাবেন?', `নতুন রেট ১ রিয়াল = ${val.toFixed(2)} টাকা সেভ করতে চান?`, () => {
+            showConfirm('রিয়াল রেট বদলাবেন?', `নতুন রেট ১ রিয়াল = ${val.toFixed(2)} টাকা সেভ করতে চান?`, async () => {
                 extState.sarRate = val;
                 saveExtState();
                 document.getElementById('headerRateVal').textContent = val.toFixed(2);
+                if (typeof window.fbSaveGlobalRate === 'function') await window.fbSaveGlobalRate(val);
                 closeModal('rateModal');
                 showToast('রিয়াল রেট আপডেট হয়েছে');
             });
@@ -927,12 +920,12 @@
             const channelGroup = ['bkash', 'nagad', 'rocket'].includes(ch) ? 'mobile_banking' : 'bank_cash';
             const editId = document.getElementById('editOrderId').value;
 
-            const doSave = () => {
+            const doSave = async () => {
                 if (editId) {
                     const o = extState.orders.find(x => x.id === editId);
                     if (o && !o.lockedByAgent) {
-                        Object.assign(o, {
-                            channel: ch, channelGroup, currency: cur, rateSnapshot: rate,
+                        const patch = {
+                            channel: ch, channelGroup, currency: cur,
                             amountSar, amountBdt, paidSar,
                             number: document.getElementById('ordNumber').value.trim(),
                             cashInfo: {
@@ -942,11 +935,13 @@
                             },
                             bankInfo: document.getElementById('ordBankInfo').value.trim(),
                             bankPhoto: pendingBankPhotoData || o.bankPhoto || ''
-                        });
+                        };
+                        Object.assign(o, patch);
+                        if (typeof window.fbUpsertOrder === 'function') await window.fbUpsertOrder(o, true);
                     }
                     showToast('অর্ডার আপডেট হয়েছে');
                 } else {
-                    extState.orders.unshift({
+                    const newOrder = {
                         id: generateId('ord'),
                         date: getTodayISO(),
                         channel: ch,
@@ -969,13 +964,14 @@
                         rentCondition: null,
                         brotherPaid: null,
                         issueReport: null
-                    });
-                    showToast('রিকোয়েস্ট পাঠানো হয়েছে! এজেন্টের কনফার্মেশনের জন্য অপেক্ষা করুন।');
+                    };
+                    extState.orders.unshift(newOrder);
+                    if (typeof window.fbUpsertOrder === 'function') await window.fbUpsertOrder(newOrder, false);
+                    showToast('রিকোয়েস্ট পাঠানো হয়েছে! এজেন্টের বক্সে সিঙ্ক হচ্ছে।');
                 }
                 saveExtState();
                 closeModal('orderModal');
                 renderOrders();
-                if (extState.role !== 'customer') renderBrotherSection();
             };
 
             if (editId) showConfirm('অর্ডার এডিট করবেন?', 'পরিবর্তিত তথ্য সেভ করতে চান?', doSave);
@@ -992,13 +988,15 @@
         }
 
         function openRentConditionModal(orderId) {
+            if (extState.role !== 'agent') { showToast('শুধু এজেন্ট কনফার্ম করতে পারবেন', '🔒'); return; }
             showConfirm('রিকোয়েস্ট কনফার্ম করবেন?', 'কনফার্ম করলে কাস্টমারের এডিট বন্ধ হবে এবং ভাড়ার কন্ডিশন সেট হবে।', () => {
                 document.getElementById('rentOrderId').value = orderId;
                 document.getElementById('rentConditionModal').classList.remove('hidden');
             });
         }
 
-        function finalizeAgentConfirm(cond) {
+        async function finalizeAgentConfirm(cond) {
+            if (extState.role !== 'agent') return;
             const id = document.getElementById('rentOrderId').value;
             const o = extState.orders.find(x => x.id === id);
             if (!o) return;
@@ -1006,25 +1004,27 @@
             o.lockedByAgent = true;
             o.rentCondition = cond;
             saveExtState();
+            if (typeof window.fbUpdateOrder === 'function') await window.fbUpdateOrder(id, { status: o.status, lockedByAgent: true, rentCondition: cond });
             closeModal('rentConditionModal');
             renderOrders();
-            if (extState.role !== 'customer') renderBrotherSection();
-            showToast('কনফার্ম হয়েছে! কাস্টমার ও ভাইকে নোটিফিকেশন পাঠানো হয়েছে।');
+            showToast('কনফার্ম হয়েছে! ভাইয়ের কাছে পাঠানো হয়েছে।');
         }
 
         function cancelOrderByAgent(orderId) {
-            showConfirm('রিকোয়েস্ট ক্যান্সেল করবেন?', 'কাস্টমারকে জানানো হবে: কোনো সমস্যা হয়েছে আবার চেষ্টা করুন।', () => {
+            if (extState.role !== 'agent') return;
+            showConfirm('রিকোয়েস্ট ক্যান্সেল করবেন?', 'কাস্টমারকে জানানো হবে: কোনো সমস্যা হয়েছে আবার চেষ্টা করুন।', async () => {
                 const o = extState.orders.find(x => x.id === orderId);
                 if (!o) return;
                 o.status = 'cancelled';
                 saveExtState();
+                if (typeof window.fbUpdateOrder === 'function') await window.fbUpdateOrder(orderId, { status: 'cancelled' });
                 renderOrders();
-                if (extState.role !== 'customer') renderBrotherSection();
                 showToast('রিকোয়েস্ট ক্যান্সেল হয়েছে', '⚠️');
             });
         }
 
         function openBrotherPaidModal(orderId) {
+            if (extState.role !== 'brother') { showToast('শুধু ভাই Paid রিপোর্ট দিতে পারবেন', '🔒'); return; }
             const o = extState.orders.find(x => x.id === orderId);
             if (!o) return;
             document.getElementById('paidOrderId').value = orderId;
@@ -1034,24 +1034,27 @@
         }
 
         function submitBrotherPaid() {
+            if (extState.role !== 'brother') return;
             const id = document.getElementById('paidOrderId').value;
             const amt = parseFloat(document.getElementById('brotherPaidAmt').value) || 0;
             const rentKept = document.querySelector('input[name="rentKept"]:checked').value === 'yes';
             if (amt <= 0) { showToast('টাকার পরিমাণ লিখুন', '⚠️'); return; }
-            showConfirm('Paid কনফার্ম করবেন?', 'এই তথ্য এজেন্ট ও কাস্টমারের কাছে পাঠানো হবে।', () => {
+            showConfirm('Paid কনফার্ম করবেন?', 'এই তথ্য এজেন্ট ও কাস্টমারের কাছে পাঠানো হবে।', async () => {
                 const o = extState.orders.find(x => x.id === id);
                 if (!o) return;
+                const brotherPaid = { amount: amt, rentKept, updatedAt: getTodayISO() };
                 o.status = 'paid_by_brother';
-                o.brotherPaid = { amount: amt, rentKept, updatedAt: getTodayISO() };
+                o.brotherPaid = brotherPaid;
                 saveExtState();
+                if (typeof window.fbUpdateOrder === 'function') await window.fbUpdateOrder(id, { status: 'paid_by_brother', brotherPaid });
                 closeModal('brotherPaidModal');
                 renderOrders();
-                if (extState.role !== 'customer') renderBrotherSection();
                 showToast('Paid রিপোর্ট পাঠানো হয়েছে!');
             });
         }
 
         function openBrotherIssueModal(orderId) {
+            if (extState.role !== 'brother') { showToast('শুধু ভাই সমস্যা জানাতে পারবেন', '🔒'); return; }
             const o = extState.orders.find(x => x.id === orderId);
             if (!o) return;
             document.getElementById('issueOrderId').value = orderId;
@@ -1061,15 +1064,18 @@
         }
 
         function submitBrotherIssue() {
+            if (extState.role !== 'brother') return;
             const id = document.getElementById('issueOrderId').value;
             const text = document.getElementById('issueText').value.trim();
             if (!text) { showToast('সমস্যার বিবরণ লিখুন', '⚠️'); return; }
-            showConfirm('সমস্যা রিপোর্ট পাঠাবেন?', 'এটি এজেন্ট ও কাস্টমারের কাছে যাবে।', () => {
+            showConfirm('সমস্যা রিপোর্ট পাঠাবেন?', 'এটি এজেন্ট ও কাস্টমারের কাছে যাবে।', async () => {
                 const o = extState.orders.find(x => x.id === id);
                 if (!o) return;
+                const issueReport = { text, updatedAt: getTodayISO() };
                 o.status = 'issue_reported';
-                o.issueReport = { text, updatedAt: getTodayISO() };
+                o.issueReport = issueReport;
                 saveExtState();
+                if (typeof window.fbUpdateOrder === 'function') await window.fbUpdateOrder(id, { status: 'issue_reported', issueReport });
                 closeModal('brotherIssueModal');
                 renderOrders();
                 showToast('সমস্যা রিপোর্ট পাঠানো হয়েছে', '📩');
@@ -1110,13 +1116,14 @@
                 return `
                     <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex items-center gap-1.5 flex-wrap">
                                 <span class="px-2 py-0.5 rounded-lg bg-pink-50 text-bkash text-[11px] font-bold uppercase">${escapeHtml(o.channel)}</span>
                                 ${extState.role !== 'customer' ? rentBadge : ''}
+                                ${o.customerEmail ? `<span class="text-[10px] text-slate-400 truncate max-w-[140px]">${escapeHtml(o.customerEmail)}</span>` : ''}
                             </div>
                             <span class="text-[11px] font-semibold text-slate-600">${statusLabels[o.status] || o.status}</span>
                         </div>
-                        <div class="text-base font-bold text-slate-900">${o.amountSar.toFixed(2)} রিয়াল = ৳ ${toBnNumber(o.amountBdt)}</div>
+                        <div class="text-base font-bold text-slate-900">${Number(o.amountSar || 0).toFixed(2)} রিয়াল = ৳ ${toBnNumber(o.amountBdt)}</div>
                         <div class="text-xs text-slate-600">${recipientText}</div>
                         <div class="text-[11px] text-slate-500">জমা: ${o.paidSar || 0} রিয়াল • ${diffSar > 0 ? `বাকি ${diffSar.toFixed(2)}` : diffSar < 0 ? `অগ্রিম ${Math.abs(diffSar).toFixed(2)}` : 'সমান'}</div>
                         ${o.bankPhoto ? `<a href="${o.bankPhoto}" download="bank_check_${o.id}.jpg" class="inline-block text-[11px] font-bold text-sky-600 hover:underline">চেক/কার্ড ফটো ডাউনলোড ↓</a>` : ''}
@@ -1138,15 +1145,17 @@
         }
 
         function sendSettlementRequest() {
-            if (extState.role === 'customer') return;
+            if (extState.role !== 'agent') { showToast('শুধু এজেন্ট জমা রিকোয়েস্ট পাঠাতে পারবেন', '🔒'); return; }
             const amt = parseFloat(document.getElementById('settlementAmtInput').value) || 0;
             const note = document.getElementById('settlementNoteInput').value.trim();
             if (amt <= 0) return;
-            showConfirm('জমা রিকোয়েস্ট পাঠাবেন?', `ভাইয়ের কাছে ৳ ${toBnNumber(amt)} জমার রিকোয়েস্ট পাঠাতে চান?`, () => {
-                extState.settlements.unshift({ id: generateId('set'), amount: amt, note, date: getTodayISO(), status: 'pending' });
+            showConfirm('জমা রিকোয়েস্ট পাঠাবেন?', `ভাইয়ের কাছে ৳ ${toBnNumber(amt)} জমার রিকোয়েস্ট পাঠাতে চান?`, async () => {
+                const item = { id: generateId('set'), amount: amt, note, date: getTodayISO(), status: 'pending' };
+                extState.settlements.unshift(item);
                 document.getElementById('settlementAmtInput').value = '';
                 document.getElementById('settlementNoteInput').value = '';
                 saveExtState();
+                if (typeof window.fbSaveSettlement === 'function') await window.fbSaveSettlement(item);
                 renderBrotherSection();
                 showToast('জমা রিকোয়েস্ট পাঠানো হয়েছে');
             });
@@ -1154,10 +1163,11 @@
 
         function confirmSettlementByBrother(id) {
             if (extState.role === 'customer') return;
-            showConfirm('জমা কনফার্ম করবেন?', 'টাকা বুঝে পেয়েছেন কি না নিশ্চিত করুন।', () => {
+            showConfirm('জমা কনফার্ম করবেন?', 'টাকা বুঝে পেয়েছেন কি না নিশ্চিত করুন।', async () => {
                 const s = extState.settlements.find(x => x.id === id);
                 if (s) s.status = 'confirmed';
                 saveExtState();
+                if (typeof window.fbConfirmSettlement === 'function') await window.fbConfirmSettlement(id);
                 renderBrotherSection();
                 showToast('জমা কনফার্ম হয়েছে!');
             });
@@ -1168,11 +1178,13 @@
             const cat = document.getElementById('expenseCatInput').value.trim() || 'সংসারের খরচ';
             const amt = parseFloat(document.getElementById('expenseAmtInput').value) || 0;
             if (amt <= 0) return;
-            showConfirm('সংসারের খরচ যুক্ত করবেন?', `${cat}: ৳ ${toBnNumber(amt)} ক্যাশ/ব্যাংক পাওনায় যুক্ত হবে।`, () => {
-                extState.expenses.unshift({ id: generateId('exp'), category: cat, amount: amt, date: getTodayISO() });
+            showConfirm('সংসারের খরচ যুক্ত করবেন?', `${cat}: ৳ ${toBnNumber(amt)} ক্যাশ/ব্যাংক পাওনায় যুক্ত হবে।`, async () => {
+                const item = { id: generateId('exp'), category: cat, amount: amt, date: getTodayISO() };
+                extState.expenses.unshift(item);
                 document.getElementById('expenseCatInput').value = '';
                 document.getElementById('expenseAmtInput').value = '';
                 saveExtState();
+                if (typeof window.fbSaveExpense === 'function') await window.fbSaveExpense(item);
                 renderBrotherSection();
                 showToast('সংসারের খরচ যুক্ত হয়েছে');
             });
@@ -1191,7 +1203,7 @@
             document.getElementById('settlementsList').innerHTML = extState.settlements.map(s => `
                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
                     <span><b>৳ ${toBnNumber(s.amount)}</b> ${s.note ? `• ${escapeHtml(s.note)}` : ''} (${s.status === 'confirmed' ? 'কনফার্মড' : 'অপেক্ষমাণ'})</span>
-                    ${s.status === 'pending' ? `<button type="button" onclick="confirmSettlementByBrother('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">কনফার্ম</button>` : ''}
+                    ${s.status === 'pending' && extState.role === 'brother' ? `<button type="button" onclick="confirmSettlementByBrother('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">কনফার্ম</button>` : ''}
                 </div>`).join('');
 
             document.getElementById('expensesList').innerHTML = extState.expenses.map(e => `
@@ -1276,7 +1288,7 @@
         function initApp() {
             loadExtState();
             document.getElementById('headerRateVal').textContent = (extState.sarRate || 33.20).toFixed(2);
-            setActiveRole(extState.role || 'agent');
+            applyUserRole(extState.role || 'customer');
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
                 if (raw) {
@@ -1625,12 +1637,23 @@
             let signupPhotoBase64 = '';
             let editPhotoBase64 = '';
             let syncTimer = null;
+            let unsubOrders = null;
+            let unsubRate = null;
+            let unsubSettlements = null;
+            let unsubExpenses = null;
 
             function setStatus(text) { if (statusEl) statusEl.textContent = text; }
             function applyHeaderProfile(profile) {
                 if (!profile) return;
                 if (profile.name && headerTitle) headerTitle.textContent = profile.name;
                 if (headerAvatarBtn) headerAvatarBtn.innerHTML = profile.photo ? `<img src="${profile.photo}" class="w-full h-full object-cover" alt="Profile">` : defaultHeaderSvg;
+            }
+
+            function cleanupListeners() {
+                if (unsubOrders) { unsubOrders(); unsubOrders = null; }
+                if (unsubRate) { unsubRate(); unsubRate = null; }
+                if (unsubSettlements) { unsubSettlements(); unsubSettlements = null; }
+                if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
             }
 
             window.openAuthPopup = function (type) {
@@ -1656,6 +1679,124 @@
                     }
                 } catch {}
             };
+
+            window.fbSaveGlobalRate = async function (val) {
+                if (!currentUser) return;
+                await db.collection('config').doc('rate').set({
+                    sarRate: val,
+                    updatedBy: currentUser.uid,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            };
+
+            window.fbUpsertOrder = async function (order, isUpdate) {
+                if (!currentUser) return;
+                const ref = db.collection('orders').doc(order.id);
+                if (isUpdate) {
+                    await ref.set({
+                        channel: order.channel,
+                        channelGroup: order.channelGroup,
+                        currency: order.currency,
+                        amountSar: order.amountSar,
+                        amountBdt: order.amountBdt,
+                        paidSar: order.paidSar,
+                        number: order.number || '',
+                        cashInfo: order.cashInfo || null,
+                        bankInfo: order.bankInfo || '',
+                        bankPhoto: order.bankPhoto || '',
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+                } else {
+                    await ref.set({
+                        ...order,
+                        customerUid: currentUser.uid,
+                        customerEmail: normalizeEmail(currentUser.email || ''),
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+            };
+
+            window.fbUpdateOrder = async function (orderId, patch) {
+                if (!currentUser) return;
+                await db.collection('orders').doc(orderId).set({
+                    ...patch,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            };
+
+            window.fbSaveSettlement = async function (item) {
+                if (!currentUser) return;
+                await db.collection('settlements').doc(item.id).set({
+                    ...item,
+                    agentUid: currentUser.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            };
+
+            window.fbConfirmSettlement = async function (id) {
+                if (!currentUser) return;
+                await db.collection('settlements').doc(id).set({
+                    status: 'confirmed',
+                    confirmedBy: currentUser.uid,
+                    confirmedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+            };
+
+            window.fbSaveExpense = async function (item) {
+                if (!currentUser) return;
+                await db.collection('expenses').doc(item.id).set({
+                    ...item,
+                    createdBy: currentUser.uid,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+            };
+
+            function startRealtimeListeners(user, role) {
+                cleanupListeners();
+
+                unsubRate = db.collection('config').doc('rate').onSnapshot(snap => {
+                    if (snap.exists && Number(snap.data().sarRate) > 0) {
+                        extState.sarRate = Number(snap.data().sarRate);
+                        saveExtState();
+                        document.getElementById('headerRateVal').textContent = extState.sarRate.toFixed(2);
+                    }
+                }, () => {});
+
+                let ordersQuery = db.collection('orders').where('customerUid', '==', user.uid);
+                if (role === 'agent' || role === 'brother') {
+                    ordersQuery = db.collection('orders');
+                }
+                unsubOrders = ordersQuery.onSnapshot(snap => {
+                    const rows = [];
+                    snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+                    rows.sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+                    extState.orders = rows;
+                    saveExtState();
+                    renderOrders();
+                    if (role !== 'customer') renderBrotherSection();
+                }, () => {});
+
+                if (role === 'agent' || role === 'brother') {
+                    unsubSettlements = db.collection('settlements').onSnapshot(snap => {
+                        const rows = [];
+                        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+                        rows.sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+                        extState.settlements = rows;
+                        saveExtState();
+                        renderBrotherSection();
+                    }, () => {});
+
+                    unsubExpenses = db.collection('expenses').onSnapshot(snap => {
+                        const rows = [];
+                        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+                        rows.sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+                        extState.expenses = rows;
+                        saveExtState();
+                        renderBrotherSection();
+                    }, () => {});
+                }
+            }
 
             tabLoginBtn.addEventListener('click', () => { emailMsgEl.textContent = ''; signupExtra.classList.add('hidden'); fbLoginBtn.classList.remove('hidden'); fbSignupBtn.classList.add('hidden'); tabLoginBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-bkash shadow-sm'; tabSignupBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600'; });
             tabSignupBtn.addEventListener('click', () => { emailMsgEl.textContent = ''; signupExtra.classList.remove('hidden'); fbLoginBtn.classList.add('hidden'); fbSignupBtn.classList.remove('hidden'); tabSignupBtn.className = 'py-2 rounded-lg text-xs font-bold bg-white text-bkash shadow-sm'; tabLoginBtn.className = 'py-2 rounded-lg text-xs font-bold text-slate-600'; });
@@ -1759,7 +1900,7 @@
             }
             window.fbScheduleBackup = () => { if (!currentUser) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushToCloud, 900); };
             window.fbForceBackup = pushToCloud;
-            window.fbLogout = () => auth.signOut().then(() => showToast('লগআউট সম্পন্ন হয়েছে', '👋'));
+            window.fbLogout = () => { cleanupListeners(); auth.signOut().then(() => showToast('লগআউট সম্পন্ন হয়েছে', '👋')); };
 
             fbLoginBtn.addEventListener('click', async () => {
                 emailMsgEl.textContent = '';
@@ -1776,6 +1917,7 @@
                     await cred.user.sendEmailVerification({ url: SHARE_URL });
                     const profileData = { name: fullName, dob: dob || '', photo: signupPhotoBase64 || '', email, emailVerified: false };
                     await db.collection('users').doc(cred.user.uid).set({
+                        role: 'customer',
                         emailVerified: false,
                         profile: { ...profileData, createdAt: firebase.firestore.FieldValue.serverTimestamp() }
                     }, { merge: true });
@@ -1791,7 +1933,9 @@
                 const emailLower = normalizeEmail(user.email || '');
                 const ref = db.collection('users').doc(user.uid);
                 const snap = await ref.get();
-                const existing = snap.exists && snap.data().profile ? snap.data().profile : {};
+                const docData = snap.exists ? snap.data() : {};
+                const existing = docData.profile ? docData.profile : {};
+                const role = ['agent', 'brother', 'customer'].includes(docData.role) ? docData.role : 'customer';
                 const isVerified = Boolean(user.emailVerified);
                 const mergedProfile = {
                     name: existing.name || user.displayName || 'বিকাশ হিসাব ব্যবহারকারী',
@@ -1801,13 +1945,16 @@
                     emailVerified: isVerified
                 };
                 await ref.set({
+                    role: docData.role || 'customer',
                     emailVerified: isVerified,
                     profile: { ...mergedProfile, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
                 }, { merge: true });
                 if (emailLower) verifiedEmailMap[emailLower] = isVerified;
                 currentProfile = mergedProfile;
                 applyHeaderProfile(mergedProfile);
+                applyUserRole(role);
                 renderDirectoryContacts();
+                return role;
             }
 
             if (googleBtn) {
@@ -1817,7 +1964,8 @@
                     provider.setCustomParameters({ prompt: 'select_account' });
                     try {
                         const res = await auth.signInWithPopup(provider);
-                        await ensureUserProfileDoc(res.user);
+                        const role = await ensureUserProfileDoc(res.user);
+                        startRealtimeListeners(res.user, role);
                         showToast('Google দিয়ে লগইন সফল হয়েছে!');
                     } catch (e) {
                         if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) {
@@ -1832,6 +1980,7 @@
             auth.onAuthStateChanged(async user => {
                 currentUser = user;
                 if (!user) {
+                    cleanupListeners();
                     currentProfile = { name: '', dob: '', photo: '', email: '' };
                     verifyBanner.classList.add('hidden');
                     if (headerTitle) headerTitle.textContent = 'বিকাশ হিসাব খাতা';
@@ -1845,12 +1994,9 @@
                 if (myEmail) verifiedEmailMap[myEmail] = Boolean(user.emailVerified);
                 setStatus('ডেটা লোড হচ্ছে...');
                 try {
-                    const userDoc = await db.collection('users').doc(user.uid).get();
-                    if (userDoc.exists && userDoc.data().profile) {
-                        currentProfile = userDoc.data().profile;
-                        applyHeaderProfile(currentProfile);
-                    }
-                    await ensureUserProfileDoc(user);
+                    const role = await ensureUserProfileDoc(user);
+                    startRealtimeListeners(user, role);
+
                     const snap = await db.collection('users').doc(user.uid).collection('backups').doc('latest').get();
                     const cloudData = (snap.exists && snap.data().data && Array.isArray(snap.data().data.customers) && Array.isArray(snap.data().data.transactions))
                         ? snap.data().data

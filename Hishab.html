@@ -1992,11 +1992,22 @@
                 verifyBanner.classList.toggle('hidden', Boolean(user.emailVerified) || !user.email);
                 const myEmail = normalizeEmail(user.email || '');
                 if (myEmail) verifiedEmailMap[myEmail] = Boolean(user.emailVerified);
-                setStatus('ডেটা লোড হচ্ছে...');
+                                setStatus('ডেটা লোড হচ্ছে...');
+                let role = 'customer';
                 try {
-                    const role = await ensureUserProfileDoc(user);
-                    startRealtimeListeners(user, role);
+                    role = await ensureUserProfileDoc(user);
+                } catch (e) {
+                    setStatus('প্রোফাইল এরর: ' + (e && e.code ? e.code : 'denied'));
+                    return;
+                }
 
+                try {
+                    startRealtimeListeners(user, role);
+                } catch (e) {
+                    setStatus('লিসেনার এরর: ' + (e && e.code ? e.code : 'error'));
+                }
+
+                try {
                     const snap = await db.collection('users').doc(user.uid).collection('backups').doc('latest').get();
                     const cloudData = (snap.exists && snap.data().data && Array.isArray(snap.data().data.customers) && Array.isArray(snap.data().data.transactions))
                         ? snap.data().data
@@ -2027,8 +2038,9 @@
                         await pushToCloud();
                     }
                     setStatus('ক্লাউডে সেভ আছে');
-} catch (err) { setStatus('অফলাইন: ' + (err && (err.code || err.message) ? (err.code || err.message) : 'error')); }
-            });
+                } catch (err) {
+                    setStatus('ব্যাকআপ এরর: ' + (err && (err.code || err.message) ? (err.code || err.message) : 'error'));
+                }
         })();
     </script>
 

@@ -941,37 +941,43 @@
                     }
                     showToast('অর্ডার আপডেট হয়েছে');
                 } else {
-                    const newOrder = {
-                        id: generateId('ord'),
-                        date: getTodayISO(),
-                        channel: ch,
-                        channelGroup,
-                        currency: cur,
-                        rateSnapshot: rate,
-                        amountSar,
-                        amountBdt,
-                        paidSar,
-                        number: document.getElementById('ordNumber').value.trim(),
-                        cashInfo: {
-                            name: document.getElementById('ordCashName').value.trim(),
-                            address: document.getElementById('ordCashAddress').value.trim(),
-                            phone: document.getElementById('ordCashPhone').value.trim()
-                        },
-                        bankInfo: document.getElementById('ordBankInfo').value.trim(),
-                        bankPhoto: pendingBankPhotoData,
-                        status: 'pending_agent',
-                        lockedByAgent: false,
-                        rentCondition: null,
-                        brotherPaid: null,
-                        issueReport: null
-                    };
-                    extState.orders.unshift(newOrder);
-                    if (typeof window.fbUpsertOrder === 'function') await window.fbUpsertOrder(newOrder, false);
-                    showToast('রিকোয়েস্ট পাঠানো হয়েছে! এজেন্টের বক্সে সিঙ্ক হচ্ছে।');
-                }
-                saveExtState();
-                closeModal('orderModal');
-                renderOrders();
+                            const newOrder = {
+          id: generateId('ord'),
+          customerUid: (auth && auth.currentUser) ? auth.currentUser.uid : (extState.uid || ''),
+          date: getTodayISO(),
+          channel: ch,
+          channelGroup,
+          currency: cur,
+          rateSnapshot: rate,
+          amountSar,
+          amountBdt,
+          paidSar,
+          number: document.getElementById('ordNumber').value.trim(),
+          cashInfo: {
+            name: document.getElementById('ordCashName').value.trim(),
+            address: document.getElementById('ordCashAddress').value.trim(),
+            phone: document.getElementById('ordCashPhone').value.trim()
+          },
+          bankInfo: document.getElementById('ordBankInfo').value.trim(),
+          bankPhoto: pendingBankPhotoData,
+          status: 'pending_agent',
+          lockedByAgent: false,
+          rentCondition: null,
+          brotherPaid: null,
+          issueReport: null
+        };
+        extState.orders.unshift(newOrder);
+        try {
+          if (typeof window.fbUpsertOrder === 'function') {
+            await window.fbUpsertOrder(newOrder, false);
+          }
+          showToast('অর্ডার রিকোয়েস্ট পাঠানো হয়েছে (Firestore সিঙ্ক হচ্ছে)');
+        } catch (err) {
+          showToast('Firestore এরর: ' + (err && (err.code || err.message) || 'অর্ডার সেভ হয়নি'), '⚠️');
+        }
+        saveExtState();
+        closeModal('orderModal');
+        renderOrders();
             };
 
             if (editId) showConfirm('অর্ডার এডিট করবেন?', 'পরিবর্তিত তথ্য সেভ করতে চান?', doSave);

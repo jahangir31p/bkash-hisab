@@ -141,7 +141,7 @@
 
             <section class="space-y-2.5 pt-1">
                 <div class="relative">
-                    <input type="text" id="searchInput" oninput="renderCustomers()" placeholder="নাম বা WhatsApp নম্বর দিয়ে খুঁজুন..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-bkash focus:ring-2 focus:ring-pink-500/15 transition">
+                    <input type="text" id="searchInput" oninput="renderCustomers()" placeholder="নাম, ইমেইল বা WhatsApp নম্বর দিয়ে খুঁজুন..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-bkash focus:ring-2 focus:ring-pink-500/15 transition">
                     <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </div>
                 <div class="flex gap-2 overflow-x-auto pb-1">
@@ -213,12 +213,12 @@
             </div>
         </div>
 
-        <!-- TAB 4: CONTACTS (Verified Email Directory) -->
+        <!-- TAB 4: CONTACTS (Imo/WhatsApp style Verified Email Directory -> Old Khata) -->
         <div id="main-tab-contacts" class="hidden space-y-3">
             <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
-                <h3 class="text-sm font-bold text-slate-900">ভেরিফাইড ইমেইল দিয়ে অ্যাকাউন্ট অ্যাড করুন</h3>
-                <p class="text-[11px] text-slate-500">SMS OTP খরচ ছাড়াই অ্যাপে ভেরিফাইড ইমেইল দিয়ে কন্ট্যাক্ট লিংক ও যাচাই করা যাবে।</p>
-                <input id="dirNameInput" type="text" placeholder="নাম / পরিচয় (যেমন: ভাই বা এজেন্ট)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                <h3 class="text-sm font-bold text-slate-900">কন্ট্যাক্ট অ্যাড করুন (নাম ও ফটোসহ পুরোনো খাতায় যুক্ত হবে)</h3>
+                <p class="text-[11px] text-slate-500">অ্যাকাউন্ট থাকলে তার নাম ও প্রোফাইল ফটো স্বয়ংক্রিয়ভাবে আসবে এবং পুরোনো খাতায় যুক্ত হবে।</p>
+                <input id="dirNameInput" type="text" placeholder="নাম / পরিচয় (ঐচ্ছিক, অ্যাকাউন্ট থেকে অটো আসবে)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                 <div class="flex gap-2">
                     <input id="dirEmailInput" type="email" placeholder="verified-account@gmail.com" class="flex-1 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
                     <button type="button" onclick="addDirectoryContact()" class="px-4 py-2.5 rounded-xl bg-bkash text-white text-xs font-bold">অ্যাড</button>
@@ -258,8 +258,8 @@
                     <input type="text" id="custName" required placeholder="যেমন: মোঃ জাহাঙ্গীর আলম" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-slate-700 mb-1">WhatsApp / বিকাশ নম্বর *</label>
-                    <input type="tel" id="custPhone" required placeholder="যেমন: 017XXXXXXXX বা +9665XXXXXXXX" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
+                    <label class="block text-sm font-semibold text-slate-700 mb-1">WhatsApp / বিকাশ নম্বর বা ইমেইল *</label>
+                    <input type="text" id="custPhone" required placeholder="যেমন: 017XXXXXXXX বা user@gmail.com" class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:border-bkash focus:bg-white">
                 </div>
                 <div id="openingDueContainer">
                     <label class="block text-sm font-semibold text-slate-700 mb-1">আগের বকেয়া যদি থাকে (ঐচ্ছিক)</label>
@@ -549,7 +549,7 @@
                 <div class="flex items-center gap-3 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
                     <img id="fbPhotoPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23cbd5e1'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E" class="w-12 h-12 rounded-full object-cover border border-slate-200 bg-white shrink-0" alt="Profile">
                     <div class="flex-1 min-w-0">
-                        <label for="fbPhotoInput" class="inline-block px-3 py-1.5 bg-pink-50 text-bkash text-xs font-bold rounded-lg cursor-pointer">ফটো নির্বাচন করুন</label>
+                        <label for="fbPhotoInput" class="inline-block px-3 py-1.5 bg-pink-50 text-bkash text-xs font-bold rounded-lg cursor-pointer">প্রোফাইল ফটো নির্বাচন</label>
                         <input id="fbPhotoInput" type="file" accept="image/*" class="hidden">
                     </div>
                 </div>
@@ -644,8 +644,19 @@
                 <h3 class="text-lg font-bold text-slate-900">সেটিংস</h3>
                 <button type="button" onclick="closeModal('settingsModal')" class="p-2 rounded-xl bg-slate-100">✕</button>
             </div>
+
+            <!-- Name Add / Change -->
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <p class="text-sm font-bold text-slate-800">নাম অ্যাড / পরিবর্তন</p>
+                <div class="flex gap-2">
+                    <input id="settingsNameInput" type="text" placeholder="আপনার পূর্ণ নাম" class="flex-1 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
+                    <button type="button" id="saveSettingsNameBtn" class="px-4 py-2.5 rounded-xl bg-bkash text-white text-xs font-bold shrink-0">সেভ</button>
+                </div>
+            </div>
+
             <button type="button" onclick="closeModal('settingsModal'); openChangePasswordModal();" class="w-full py-3 px-4 rounded-xl bg-slate-100 text-left text-sm font-bold text-slate-800">পাসওয়ার্ড চেঞ্জ করুন →</button>
             <button type="button" onclick="resendVerificationEmail()" class="w-full py-3 px-4 rounded-xl bg-amber-50 border border-amber-200 text-left text-sm font-bold text-amber-900">ভেরিফিকেশন ইমেইল আবার পাঠান</button>
+
             <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <p class="text-sm font-bold text-slate-800">কন্টাক্ট / নতুন ইমেইল অ্যাড</p>
                 <input id="contactLabelInput" type="text" placeholder="লেবেল (যেমন: রিকভারি ইমেইল)" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-sm">
@@ -1234,8 +1245,36 @@
                 </div>`).join('');
         }
 
+        function syncContactToOldKhata(contact) {
+            const emailKey = window.normalizeEmail(contact.email);
+            if (!emailKey) return;
+            appState.isSampleData = false;
+            const existingIdx = appState.customers.findIndex(c => window.normalizeEmail(c.email || c.phone) === emailKey);
+            if (existingIdx !== -1) {
+                const cur = appState.customers[existingIdx];
+                appState.customers[existingIdx] = {
+                    ...cur,
+                    name: contact.name || cur.name,
+                    photo: contact.photo || cur.photo || '',
+                    email: emailKey
+                };
+            } else {
+                appState.customers.push({
+                    id: 'cust_dir_' + emailKey.replace(/[^a-z0-9]/g, '_'),
+                    name: contact.name || emailKey,
+                    phone: emailKey,
+                    email: emailKey,
+                    photo: contact.photo || '',
+                    note: 'কন্ট্যাক্ট থেকে যুক্ত অ্যাকাউন্ট',
+                    createdAt: getTodayISO()
+                });
+            }
+            saveState();
+            refreshUI();
+        }
+
         function addDirectoryContact() {
-            const name = document.getElementById('dirNameInput').value.trim() || 'ভেরিফাইড অ্যাকাউন্ট';
+            const typedName = document.getElementById('dirNameInput').value.trim();
             const emailLower = window.normalizeEmail(document.getElementById('dirEmailInput').value);
             if (!isValidEmail(emailLower)) {
                 showToast('সঠিক ইমেইল ঠিকানা দিন', '⚠️');
@@ -1248,22 +1287,25 @@
             }
             const isVerified = Boolean(verifiedEmailMap[emailLower]);
             showConfirm(
-                'ভেরিফাইড ইমেইল অ্যাড করবেন?',
-                `${emailLower} কন্ট্যাক্ট তালিকায় যুক্ত করতে চান? (${isVerified ? 'Verified' : 'Pending Verification'})`,
+                'কন্ট্যাক্ট অ্যাড করবেন?',
+                `${emailLower} কন্ট্যাক্টে ও পুরোনো খাতায় যুক্ত করতে চান?`,
                 () => {
-                    extState.dirContacts.unshift({
+                    const newContact = {
                         id: generateId('dir'),
-                        name,
+                        name: typedName || emailLower,
                         email: emailLower,
+                        photo: '',
                         emailVerified: isVerified,
                         addedAt: getTodayISO()
-                    });
+                    };
+                    extState.dirContacts.unshift(newContact);
                     document.getElementById('dirNameInput').value = '';
                     document.getElementById('dirEmailInput').value = '';
                     saveExtState();
+                    syncContactToOldKhata(newContact);
                     renderDirectoryContacts();
                     if (typeof window.fbLookupContactEmail === 'function') window.fbLookupContactEmail(emailLower);
-                    showToast('ইমেইল কন্ট্যাক্ট যুক্ত হয়েছে');
+                    showToast('কন্ট্যাক্ট ও পুরোনো খাতায় যুক্ত হয়েছে');
                 }
             );
         }
@@ -1280,7 +1322,7 @@
         function renderDirectoryContacts() {
             const box = document.getElementById('dirContactsList');
             if (!extState.dirContacts.length) {
-                box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">কোনো সেভ করা ভেরিফাইড ইমেইল নেই।</div>`;
+                box.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border border-slate-200">কোনো সেভ করা কন্ট্যাক্ট নেই।</div>`;
                 return;
             }
             box.innerHTML = extState.dirContacts.map(c => {
@@ -1290,16 +1332,20 @@
                     ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Verified</span>`
                     : `<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">Pending</span>`;
                 return `
-                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-2 text-xs">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-1.5">
-                                <span class="font-bold text-slate-900 truncate">${escapeHtml(c.name)}</span>
-                                ${badge}
+                    <div class="bg-white rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between gap-2.5 text-xs">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${c.photo || custAvatarFallback}" class="w-11 h-11 rounded-full object-cover border border-slate-200 bg-slate-100 shrink-0" alt="${escapeHtml(c.name)}">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="font-bold text-slate-900 truncate">${escapeHtml(c.name || emailKey)}</span>
+                                    ${badge}
+                                </div>
+                                <div class="text-slate-500 truncate">✉️ ${escapeHtml(emailKey)}</div>
                             </div>
-                            <div class="text-slate-500 truncate">✉️ ${escapeHtml(emailKey)}</div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" onclick="switchMainTab('orders'); openOrderModal();" class="px-3 py-1.5 rounded-xl bg-pink-50 text-bkash font-bold">অর্ডার</button>
+                            <button type="button" onclick="switchMainTab('khata')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 font-bold">খাতা</button>
+                            <button type="button" onclick="switchMainTab('orders'); openOrderModal();" class="px-2.5 py-1.5 rounded-xl bg-pink-50 text-bkash font-bold">অর্ডার</button>
                             <button type="button" onclick="removeDirectoryContact('${c.id}')" class="px-2 py-1.5 rounded-xl bg-slate-100 text-rose-600 font-bold">🗑</button>
                         </div>
                     </div>`;
@@ -1409,7 +1455,7 @@
             document.getElementById('count-paid').textContent = toBnNumber(countPaid);
             enriched.sort((a, b) => b.stats.due - a.stats.due);
             const filtered = enriched.filter(c => {
-                const matchesQuery = c.name.toLowerCase().includes(query) || (c.phone && c.phone.includes(query));
+                const matchesQuery = c.name.toLowerCase().includes(query) || (c.phone && c.phone.toLowerCase().includes(query)) || (c.email && c.email.toLowerCase().includes(query));
                 if (!matchesQuery) return false;
                 if (currentFilter === 'due') return c.stats.due > 0;
                 if (currentFilter === 'paid') return c.stats.due <= 0;
@@ -1433,7 +1479,7 @@
                                 <img src="${c.photo || custAvatarFallback}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0" alt="${escapeHtml(c.name)}">
                                 <div class="min-w-0 flex-1">
                                     <h3 class="font-bold text-base text-slate-900 truncate">${escapeHtml(c.name)}</h3>
-                                    <p class="text-xs text-slate-500 font-medium mt-0.5">📱 ${escapeHtml(c.phone)} ${c.stats.lastTxDate ? `• ${formatDateBn(c.stats.lastTxDate)}` : ''}</p>
+                                    <p class="text-xs text-slate-500 font-medium mt-0.5">${c.email ? '✉️' : '📱'} ${escapeHtml(c.phone)} ${c.stats.lastTxDate ? `• ${formatDateBn(c.stats.lastTxDate)}` : ''}</p>
                                     ${c.note ? `<p class="text-xs text-slate-400 mt-1 truncate">${escapeHtml(c.note)}</p>` : ''}
                                 </div>
                             </div>
@@ -1535,7 +1581,7 @@
             const stats = getCustomerStats(customerId);
             document.getElementById('ledgerCustPhoto').src = cust.photo || custAvatarFallback;
             document.getElementById('ledgerCustName').textContent = cust.name;
-            document.getElementById('ledgerCustPhone').textContent = `📱 ${cust.phone}`;
+            document.getElementById('ledgerCustPhone').textContent = `${cust.email ? '✉️' : '📱'} ${cust.phone}`;
             document.getElementById('ledgerCustNote').textContent = cust.note || '';
             const dueEl = document.getElementById('ledgerDueAmount');
             dueEl.textContent = stats.due > 0 ? `৳ ${toBnNumber(stats.due)}` : stats.due < 0 ? `৳ ${toBnNumber(Math.abs(stats.due))} (অগ্রিম)` : '৳ ০ (পরিশোধিত)';
@@ -1692,13 +1738,30 @@
                     const snap = await db.collection('users').where('profile.email', '==', emailLower).limit(1).get();
                     if (!snap.empty) {
                         const docData = snap.docs[0].data() || {};
-                        const isVer = Boolean(docData.emailVerified || (docData.profile && docData.profile.emailVerified));
+                        const profile = docData.profile || {};
+                        const isVer = Boolean(docData.emailVerified || profile.emailVerified);
+                        const fetchedName = profile.name || '';
+                        const fetchedPhoto = profile.photo || '';
                         verifiedEmailMap[emailLower] = isVer;
-                        extState.dirContacts = extState.dirContacts.map(c =>
-                            window.normalizeEmail(c.email) === emailLower ? { ...c, emailVerified: isVer, linkedUid: snap.docs[0].id } : c
-                        );
+
+                        let updatedContact = null;
+                        extState.dirContacts = extState.dirContacts.map(c => {
+                            if (window.normalizeEmail(c.email) !== emailLower) return c;
+                            const next = {
+                                ...c,
+                                name: fetchedName || c.name || emailLower,
+                                photo: fetchedPhoto || c.photo || '',
+                                emailVerified: isVer,
+                                linkedUid: snap.docs[0].id
+                            };
+                            updatedContact = next;
+                            return next;
+                        });
                         saveExtState();
                         renderDirectoryContacts();
+                        if (updatedContact && typeof syncContactToOldKhata === 'function') {
+                            syncContactToOldKhata(updatedContact);
+                        }
                     }
                 } catch {}
             };
@@ -1840,6 +1903,7 @@
             window.openChangePasswordModal = () => { document.getElementById('currentPassInput').value = ''; document.getElementById('newPassInput').value = ''; document.getElementById('changePassMsg').textContent = ''; document.getElementById('changePasswordModal').classList.remove('hidden'); };
             window.openSettingsModal = async () => {
                 document.getElementById('settingsMsg').textContent = '';
+                document.getElementById('settingsNameInput').value = currentProfile.name || (currentUser && currentUser.displayName) || '';
                 document.getElementById('settingsModal').classList.remove('hidden');
                 if (!currentUser) return;
                 try {
@@ -1855,6 +1919,36 @@
                     showToast('ভেরিফিকেশন ইমেইল পাঠানো হয়েছে (Spam চেক করুন)');
                 } catch (e) { showToast(e.message || 'পাঠানো যায়নি', '⚠️'); }
             };
+
+            document.getElementById('saveSettingsNameBtn').addEventListener('click', async () => {
+                const sMsg = document.getElementById('settingsMsg');
+                const nextName = document.getElementById('settingsNameInput').value.trim();
+                if (!currentUser) { sMsg.textContent = 'আগে লগইন করুন।'; return; }
+                if (!nextName) { sMsg.textContent = 'নাম লিখুন।'; return; }
+                try {
+                    const emailLower = window.normalizeEmail(currentUser.email || '');
+                    const profileForState = {
+                        name: nextName,
+                        dob: currentProfile.dob || '',
+                        photo: currentProfile.photo || '',
+                        email: emailLower,
+                        emailVerified: Boolean(currentUser.emailVerified)
+                    };
+                    await db.collection('users').doc(currentUser.uid).set({
+                        emailVerified: Boolean(currentUser.emailVerified),
+                        profile: { ...profileForState, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
+                    }, { merge: true });
+                    await currentUser.updateProfile({ displayName: nextName });
+                    currentProfile = profileForState;
+                    applyHeaderProfile(profileForState);
+                    sMsg.className = 'text-xs text-emerald-600 min-h-[16px]';
+                    sMsg.textContent = 'নাম আপডেট হয়েছে।';
+                    showToast('নাম পরিবর্তন হয়েছে!');
+                } catch (e) {
+                    sMsg.className = 'text-xs text-rose-600 min-h-[16px]';
+                    sMsg.textContent = e.message || 'নাম সেভ করা যায়নি।';
+                }
+            });
 
             headerAvatarBtn.addEventListener('click', window.openProfileModal);
             editPhotoInput.addEventListener('change', e => { const f = e.target.files[0]; if (f) compressImageFile(f, 180, 0.72, url => { editPhotoBase64 = url; editPhotoPreview.src = url; }); });
@@ -1928,15 +2022,13 @@
             fbLoginBtn.addEventListener('click', async () => {
                 emailMsgEl.textContent = '';
                 try {
-                    const res = await auth.signInWithEmailAndPassword(window.normalizeEmail(emailEl.value), passEl.value);
-                    const role = await ensureUserProfileDoc(res.user);
-                    startRealtimeListeners(res.user, role);
+                    await auth.signInWithEmailAndPassword(window.normalizeEmail(emailEl.value), passEl.value);
                 } catch (e) { emailMsgEl.textContent = e.message || 'লগইন ব্যর্থ হয়েছে।'; }
             });
             fbSignupBtn.addEventListener('click', async () => {
                 emailMsgEl.textContent = '';
                 const fullName = nameEl.value.trim(); const dob = dobEl.value; const email = window.normalizeEmail(emailEl.value); const password = passEl.value;
-                if (!fullName) { emailMsgEl.textContent = 'দয়া করে আপনার নাম লিখুন।'; return; }
+                if (!fullName) { emailMsgEl.textContent = 'দয়া করে আপনার পূর্ণ নাম লিখুন।'; return; }
                 if (!email || password.length < 6) { emailMsgEl.textContent = 'সঠিক ইমেইল ও অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।'; return; }
                 try {
                     const cred = await auth.createUserWithEmailAndPassword(email, password);
@@ -2020,6 +2112,8 @@
                 }
                 authModal.classList.add('hidden');
                 emailPopup.classList.add('hidden');
+                refreshUI();
+                renderOrders();
                 verifyBanner.classList.toggle('hidden', Boolean(user.emailVerified) || !user.email);
                 const myEmail = window.normalizeEmail(user.email || '');
                 if (myEmail) verifiedEmailMap[myEmail] = Boolean(user.emailVerified);

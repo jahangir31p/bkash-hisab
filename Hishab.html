@@ -12,6 +12,12 @@
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
+          window.normalizeEmail = window.normalizeEmail || function (v) {
+    return String(v || '').trim().toLowerCase();
+  };
+  if (typeof normalizeEmail !== 'function') {
+    var normalizeEmail = window.normalizeEmail;
+  }
         tailwind.config = {
             theme: {
                 extend: {

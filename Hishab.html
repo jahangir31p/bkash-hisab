@@ -1226,6 +1226,9 @@
                     <b>৳ ${toBnNumber(e.amount)}</b>
                 </div>`).join('');
         }
+            function normalizeEmail(v) {
+  return String(v || '').trim().toLowerCase();
+            }
 
         function addDirectoryContact() {
             const name = document.getElementById('dirNameInput').value.trim() || 'ভেরিফাইড অ্যাকাউন্ট';

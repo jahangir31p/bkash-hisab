@@ -1929,11 +1929,15 @@
 
             const googleBtn = document.getElementById('fbGoogleBtn');
 
-            async function ensureUserProfileDoc(user) {
+                        async function ensureUserProfileDoc(user) {
                 const emailLower = normalizeEmail(user.email || '');
                 const ref = db.collection('users').doc(user.uid);
-                const snap = await ref.get();
-                const docData = snap.exists ? snap.data() : {};
+                let docData = {};
+                try {
+                    const snap = await ref.get();
+                    if (snap.exists) docData = snap.data() || {};
+                } catch {}
+
                 const existing = docData.profile ? docData.profile : {};
                 const role = ['agent', 'brother', 'customer'].includes(docData.role) ? docData.role : 'customer';
                 const isVerified = Boolean(user.emailVerified);
@@ -1944,18 +1948,19 @@
                     email: emailLower || existing.email || '',
                     emailVerified: isVerified
                 };
+
                 await ref.set({
-                    role: docData.role || 'customer',
                     emailVerified: isVerified,
                     profile: { ...mergedProfile, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }
                 }, { merge: true });
+
                 if (emailLower) verifiedEmailMap[emailLower] = isVerified;
                 currentProfile = mergedProfile;
                 applyHeaderProfile(mergedProfile);
                 applyUserRole(role);
                 renderDirectoryContacts();
                 return role;
-            }
+                        }
 
             if (googleBtn) {
                 googleBtn.addEventListener('click', async () => {

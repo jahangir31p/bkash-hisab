@@ -12,12 +12,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <script>
-          window.normalizeEmail = window.normalizeEmail || function (v) {
-    return String(v || '').trim().toLowerCase();
-  };
-  if (typeof normalizeEmail !== 'function') {
-    var normalizeEmail = window.normalizeEmail;
-  }
+        window.normalizeEmail = function (v) {
+            return String(v || '').trim().toLowerCase();
+        };
+        var normalizeEmail = window.normalizeEmail;
+
         tailwind.config = {
             theme: {
                 extend: {
@@ -27,7 +26,7 @@
                     }
                 }
             }
-        }
+        };
     </script>
 
     <style>
@@ -704,11 +703,8 @@
         function generateId(prefix = 'id') {
             return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
         }
-        function normalizeEmail(raw) {
-            return (raw || '').trim().toLowerCase();
-        }
         function isValidEmail(raw) {
-            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(raw));
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(window.normalizeEmail(raw));
         }
         function compressImageFile(file, maxSize, quality, cb) {
             const reader = new FileReader();
@@ -945,45 +941,50 @@
                         Object.assign(o, patch);
                         if (typeof window.fbUpsertOrder === 'function') await window.fbUpsertOrder(o, true);
                     }
+                    saveExtState();
+                    closeModal('orderModal');
+                    renderOrders();
                     showToast('অর্ডার আপডেট হয়েছে');
                 } else {
-                            const newOrder = {
-          id: generateId('ord'),
-          customerUid: (auth && auth.currentUser) ? auth.currentUser.uid : (extState.uid || ''),
-          date: getTodayISO(),
-          channel: ch,
-          channelGroup,
-          currency: cur,
-          rateSnapshot: rate,
-          amountSar,
-          amountBdt,
-          paidSar,
-          number: document.getElementById('ordNumber').value.trim(),
-          cashInfo: {
-            name: document.getElementById('ordCashName').value.trim(),
-            address: document.getElementById('ordCashAddress').value.trim(),
-            phone: document.getElementById('ordCashPhone').value.trim()
-          },
-          bankInfo: document.getElementById('ordBankInfo').value.trim(),
-          bankPhoto: pendingBankPhotoData,
-          status: 'pending_agent',
-          lockedByAgent: false,
-          rentCondition: null,
-          brotherPaid: null,
-          issueReport: null
-        };
-        extState.orders.unshift(newOrder);
-        try {
-          if (typeof window.fbUpsertOrder === 'function') {
-            await window.fbUpsertOrder(newOrder, false);
-          }
-          showToast('অর্ডার রিকোয়েস্ট পাঠানো হয়েছে (Firestore সিঙ্ক হচ্ছে)');
-        } catch (err) {
-          showToast('Firestore এরর: ' + (err && (err.code || err.message) || 'অর্ডার সেভ হয়নি'), '⚠️');
-        }
-        saveExtState();
-        closeModal('orderModal');
-        renderOrders();
+                    const uid = (typeof window.fbGetCurrentUid === 'function') ? window.fbGetCurrentUid() : '';
+                    const newOrder = {
+                        id: generateId('ord'),
+                        customerUid: uid,
+                        date: getTodayISO(),
+                        channel: ch,
+                        channelGroup,
+                        currency: cur,
+                        rateSnapshot: rate,
+                        amountSar,
+                        amountBdt,
+                        paidSar,
+                        number: document.getElementById('ordNumber').value.trim(),
+                        cashInfo: {
+                            name: document.getElementById('ordCashName').value.trim(),
+                            address: document.getElementById('ordCashAddress').value.trim(),
+                            phone: document.getElementById('ordCashPhone').value.trim()
+                        },
+                        bankInfo: document.getElementById('ordBankInfo').value.trim(),
+                        bankPhoto: pendingBankPhotoData,
+                        status: 'pending_agent',
+                        lockedByAgent: false,
+                        rentCondition: null,
+                        brotherPaid: null,
+                        issueReport: null
+                    };
+                    extState.orders.unshift(newOrder);
+                    try {
+                        if (typeof window.fbUpsertOrder === 'function') {
+                            await window.fbUpsertOrder(newOrder, false);
+                        }
+                        showToast('অর্ডার রিকোয়েস্ট পাঠানো হয়েছে (Firestore সিঙ্ক হচ্ছে)');
+                    } catch (err) {
+                        showToast('Firestore এরর: ' + (err && (err.code || err.message) || 'অর্ডার সেভ হয়নি'), '⚠️');
+                    }
+                    saveExtState();
+                    closeModal('orderModal');
+                    renderOrders();
+                }
             };
 
             if (editId) showConfirm('অর্ডার এডিট করবেন?', 'পরিবর্তিত তথ্য সেভ করতে চান?', doSave);
@@ -1023,24 +1024,24 @@
         }
 
         function cancelOrderByAgent(orderId) {
-  if (extState.role !== 'agent') return;
-  showConfirm('রিকোয়েস্ট ক্যান্সেল করবেন?', 'ক্যান্সেল করলে কাস্টমার আর এডিট করতে পারবে না।', async () => {
-    const o = extState.orders.find(x => x.id === orderId);
-    if (!o) return;
-    o.status = 'cancelled';
-    o.lockedByAgent = true;
-    saveExtState();
-    try {
-      if (typeof window.fbUpdateOrder === 'function') {
-        await window.fbUpdateOrder(orderId, { status: 'cancelled', lockedByAgent: true });
-      }
-      renderOrders();
-      showToast('রিকোয়েস্ট ক্যান্সেল হয়েছে।', '⚠️');
-    } catch (err) {
-      renderOrders();
-      showToast('ক্যান্সেল সিঙ্ক এরর: ' + (err && (err.code || err.message) || ''), '⚠️');
-    }
-  });
+            if (extState.role !== 'agent') return;
+            showConfirm('রিকোয়েস্ট ক্যান্সেল করবেন?', 'ক্যান্সেল করলে কাস্টমার আর এডিট করতে পারবে না।', async () => {
+                const o = extState.orders.find(x => x.id === orderId);
+                if (!o) return;
+                o.status = 'cancelled';
+                o.lockedByAgent = true;
+                saveExtState();
+                try {
+                    if (typeof window.fbUpdateOrder === 'function') {
+                        await window.fbUpdateOrder(orderId, { status: 'cancelled', lockedByAgent: true });
+                    }
+                    renderOrders();
+                    showToast('রিকোয়েস্ট ক্যান্সেল হয়েছে।', '⚠️');
+                } catch (err) {
+                    renderOrders();
+                    showToast('ক্যান্সেল সিঙ্ক এরর: ' + (err && (err.code || err.message) || ''), '⚠️');
+                }
+            });
         }
 
         function openBrotherPaidModal(orderId) {
@@ -1232,18 +1233,15 @@
                     <b>৳ ${toBnNumber(e.amount)}</b>
                 </div>`).join('');
         }
-            function normalizeEmail(v) {
-  return String(v || '').trim().toLowerCase();
-            }
 
         function addDirectoryContact() {
             const name = document.getElementById('dirNameInput').value.trim() || 'ভেরিফাইড অ্যাকাউন্ট';
-            const emailLower = normalizeEmail(document.getElementById('dirEmailInput').value);
+            const emailLower = window.normalizeEmail(document.getElementById('dirEmailInput').value);
             if (!isValidEmail(emailLower)) {
                 showToast('সঠিক ইমেইল ঠিকানা দিন', '⚠️');
                 return;
             }
-            const exists = extState.dirContacts.some(c => normalizeEmail(c.email) === emailLower);
+            const exists = extState.dirContacts.some(c => window.normalizeEmail(c.email) === emailLower);
             if (exists) {
                 showToast('এই ইমেইলটি আগেই কন্ট্যাক্টে আছে', 'ℹ️');
                 return;
@@ -1286,7 +1284,7 @@
                 return;
             }
             box.innerHTML = extState.dirContacts.map(c => {
-                const emailKey = normalizeEmail(c.email);
+                const emailKey = window.normalizeEmail(c.email);
                 const verified = Boolean(c.emailVerified || verifiedEmailMap[emailKey]);
                 const badge = verified
                     ? `<span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">Verified</span>`
@@ -1679,6 +1677,8 @@
                 if (unsubExpenses) { unsubExpenses(); unsubExpenses = null; }
             }
 
+            window.fbGetCurrentUid = () => (currentUser ? currentUser.uid : '');
+
             window.openAuthPopup = function (type) {
                 authMsgEl.textContent = '';
                 if (type === 'email') {
@@ -1695,7 +1695,7 @@
                         const isVer = Boolean(docData.emailVerified || (docData.profile && docData.profile.emailVerified));
                         verifiedEmailMap[emailLower] = isVer;
                         extState.dirContacts = extState.dirContacts.map(c =>
-                            normalizeEmail(c.email) === emailLower ? { ...c, emailVerified: isVer, linkedUid: snap.docs[0].id } : c
+                            window.normalizeEmail(c.email) === emailLower ? { ...c, emailVerified: isVer, linkedUid: snap.docs[0].id } : c
                         );
                         saveExtState();
                         renderDirectoryContacts();
@@ -1733,7 +1733,7 @@
                     await ref.set({
                         ...order,
                         customerUid: currentUser.uid,
-                        customerEmail: normalizeEmail(currentUser.email || ''),
+                        customerEmail: window.normalizeEmail(currentUser.email || ''),
                         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
@@ -1866,7 +1866,7 @@
                 const name = editNameEl.value.trim(); const dob = editDobEl.value || '';
                 if (!name) { profileMsgEl.textContent = 'দয়া করে নাম লিখুন।'; return; }
                 try {
-                    const emailLower = normalizeEmail(currentUser.email || '');
+                    const emailLower = window.normalizeEmail(currentUser.email || '');
                     const profileForState = { name, dob, photo: editPhotoBase64 || '', email: emailLower, emailVerified: Boolean(currentUser.emailVerified) };
                     await db.collection('users').doc(currentUser.uid).set({
                         emailVerified: Boolean(currentUser.emailVerified),
@@ -1878,7 +1878,7 @@
             });
 
             document.getElementById('sendResetBtn').addEventListener('click', async () => {
-                const email = normalizeEmail(document.getElementById('resetEmailInput').value); const resetMsg = document.getElementById('resetMsg');
+                const email = window.normalizeEmail(document.getElementById('resetEmailInput').value); const resetMsg = document.getElementById('resetMsg');
                 if (!email) { resetMsg.textContent = 'ইমেইল লিখুন।'; return; }
                 try { await auth.sendPasswordResetEmail(email, { url: SHARE_URL }); resetMsg.className = 'text-xs text-emerald-600 min-h-[16px]'; resetMsg.textContent = 'রিসেট লিংক পাঠানো হয়েছে। ইনবক্স ও Spam চেক করুন।'; }
                 catch (e) { resetMsg.className = 'text-xs text-rose-600 min-h-[16px]'; resetMsg.textContent = e.message; }
@@ -1896,14 +1896,14 @@
             });
 
             document.getElementById('addContactEmailBtn').addEventListener('click', async () => {
-                const label = document.getElementById('contactLabelInput').value.trim(); const email = normalizeEmail(document.getElementById('contactEmailInput').value); const sMsg = document.getElementById('settingsMsg');
+                const label = document.getElementById('contactLabelInput').value.trim(); const email = window.normalizeEmail(document.getElementById('contactEmailInput').value); const sMsg = document.getElementById('settingsMsg');
                 if (!currentUser || !email) { sMsg.textContent = 'ইমেইল দিন।'; return; }
                 await db.collection('users').doc(currentUser.uid).set({ contacts: firebase.firestore.FieldValue.arrayUnion({ label: label || 'কন্টাক্ট', email }) }, { merge: true });
                 sMsg.className = 'text-xs text-emerald-600 min-h-[16px]'; sMsg.textContent = 'কন্টাক্ট ইমেইল সেভ হয়েছে।'; window.openSettingsModal();
             });
 
             document.getElementById('updateAuthEmailBtn').addEventListener('click', async () => {
-                const email = normalizeEmail(document.getElementById('contactEmailInput').value); const sMsg = document.getElementById('settingsMsg');
+                const email = window.normalizeEmail(document.getElementById('contactEmailInput').value); const sMsg = document.getElementById('settingsMsg');
                 if (!currentUser || !email) { sMsg.textContent = 'নতুন লগইন ইমেইল দিন।'; return; }
                 try { await currentUser.verifyBeforeUpdateEmail(email, { url: SHARE_URL }); sMsg.className = 'text-xs text-emerald-600 min-h-[16px]'; sMsg.textContent = 'নতুন ইমেইলে ভেরিফিকেশন লিংক পাঠানো হয়েছে।'; }
                 catch (e) { sMsg.className = 'text-xs text-rose-600 min-h-[16px]'; sMsg.textContent = e.message; }
@@ -1915,7 +1915,7 @@
                     setStatus('ক্লাউডে সেভ হচ্ছে...');
                     await db.collection('users').doc(currentUser.uid).collection('backups').doc('latest').set({
                         updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-                        email: normalizeEmail(currentUser.email || ''),
+                        email: window.normalizeEmail(currentUser.email || ''),
                         data: appState
                     }, { merge: true });
                     setStatus('ক্লাউডে সেভ আছে');
@@ -1927,12 +1927,15 @@
 
             fbLoginBtn.addEventListener('click', async () => {
                 emailMsgEl.textContent = '';
-                try { await auth.signInWithEmailAndPassword(normalizeEmail(emailEl.value), passEl.value); }
-                catch (e) { emailMsgEl.textContent = e.message || 'লগইন ব্যর্থ হয়েছে।'; }
+                try {
+                    const res = await auth.signInWithEmailAndPassword(window.normalizeEmail(emailEl.value), passEl.value);
+                    const role = await ensureUserProfileDoc(res.user);
+                    startRealtimeListeners(res.user, role);
+                } catch (e) { emailMsgEl.textContent = e.message || 'লগইন ব্যর্থ হয়েছে।'; }
             });
             fbSignupBtn.addEventListener('click', async () => {
                 emailMsgEl.textContent = '';
-                const fullName = nameEl.value.trim(); const dob = dobEl.value; const email = normalizeEmail(emailEl.value); const password = passEl.value;
+                const fullName = nameEl.value.trim(); const dob = dobEl.value; const email = window.normalizeEmail(emailEl.value); const password = passEl.value;
                 if (!fullName) { emailMsgEl.textContent = 'দয়া করে আপনার নাম লিখুন।'; return; }
                 if (!email || password.length < 6) { emailMsgEl.textContent = 'সঠিক ইমেইল ও অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।'; return; }
                 try {
@@ -1952,8 +1955,8 @@
 
             const googleBtn = document.getElementById('fbGoogleBtn');
 
-                        async function ensureUserProfileDoc(user) {
-                const emailLower = normalizeEmail(user.email || '');
+            async function ensureUserProfileDoc(user) {
+                const emailLower = window.normalizeEmail(user.email || '');
                 const ref = db.collection('users').doc(user.uid);
                 let docData = {};
                 try {
@@ -1983,7 +1986,7 @@
                 applyUserRole(role);
                 renderDirectoryContacts();
                 return role;
-                        }
+            }
 
             if (googleBtn) {
                 googleBtn.addEventListener('click', async () => {
@@ -2018,9 +2021,9 @@
                 authModal.classList.add('hidden');
                 emailPopup.classList.add('hidden');
                 verifyBanner.classList.toggle('hidden', Boolean(user.emailVerified) || !user.email);
-                const myEmail = normalizeEmail(user.email || '');
+                const myEmail = window.normalizeEmail(user.email || '');
                 if (myEmail) verifiedEmailMap[myEmail] = Boolean(user.emailVerified);
-                                setStatus('ডেটা লোড হচ্ছে...');
+                setStatus('ডেটা লোড হচ্ছে...');
                 let role = 'customer';
                 try {
                     role = await ensureUserProfileDoc(user);
@@ -2069,7 +2072,7 @@
                 } catch (err) {
                     setStatus('ব্যাকআপ এরর: ' + (err && (err.code || err.message) ? (err.code || err.message) : 'error'));
                 }
-                            });
+            });
         })();
     </script>
 

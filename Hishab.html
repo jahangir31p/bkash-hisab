@@ -1017,16 +1017,24 @@
         }
 
         function cancelOrderByAgent(orderId) {
-            if (extState.role !== 'agent') return;
-            showConfirm('রিকোয়েস্ট ক্যান্সেল করবেন?', 'কাস্টমারকে জানানো হবে: কোনো সমস্যা হয়েছে আবার চেষ্টা করুন।', async () => {
-                const o = extState.orders.find(x => x.id === orderId);
-                if (!o) return;
-                o.status = 'cancelled';
-                saveExtState();
-                if (typeof window.fbUpdateOrder === 'function') await window.fbUpdateOrder(orderId, { status: 'cancelled' });
-                renderOrders();
-                showToast('রিকোয়েস্ট ক্যান্সেল হয়েছে', '⚠️');
-            });
+  if (extState.role !== 'agent') return;
+  showConfirm('রিকোয়েস্ট ক্যান্সেল করবেন?', 'ক্যান্সেল করলে কাস্টমার আর এডিট করতে পারবে না।', async () => {
+    const o = extState.orders.find(x => x.id === orderId);
+    if (!o) return;
+    o.status = 'cancelled';
+    o.lockedByAgent = true;
+    saveExtState();
+    try {
+      if (typeof window.fbUpdateOrder === 'function') {
+        await window.fbUpdateOrder(orderId, { status: 'cancelled', lockedByAgent: true });
+      }
+      renderOrders();
+      showToast('রিকোয়েস্ট ক্যান্সেল হয়েছে।', '⚠️');
+    } catch (err) {
+      renderOrders();
+      showToast('ক্যান্সেল সিঙ্ক এরর: ' + (err && (err.code || err.message) || ''), '⚠️');
+    }
+  });
         }
 
         function openBrotherPaidModal(orderId) {

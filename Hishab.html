@@ -2027,7 +2027,7 @@
                         await pushToCloud();
                     }
                     setStatus('ক্লাউডে সেভ আছে');
-                } catch { setStatus('অফলাইন মোড'); }
+} catch (err) { setStatus('অফলাইন: ' + (err && (err.code || err.message) ? (err.code || err.message) : 'error')); }
             });
         })();
     </script>

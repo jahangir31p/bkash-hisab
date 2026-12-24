@@ -66,14 +66,14 @@
         </div>
 
         <div id="sampleBanner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between gap-3">
-            <div class="text-xs text-amber-900"><span class="font-bold block text-sm">নমুনা হিসাব</span>৩টি নমুনা কাস্টমার আছে।</div>
+            <div class="text-xs text-amber-900"><span class="font-bold block text-sm">নমুনা হিসাব</span>কাস্টমার ও লেনদেন আছে।</div>
             <button type="button" onclick="clearSampleData()" class="px-3 py-2 bg-amber-600 text-white text-xs font-semibold rounded-xl">মুছুন</button>
         </div>
 
         <!-- Role & Business Bar -->
         <div class="bg-white rounded-2xl p-2.5 border border-slate-200 flex items-center justify-between gap-2 text-xs">
             <span>রোল: <b id="activeRoleText" class="text-bkash">কাস্টমার</b></span>
-            <span id="roleBadge" class="px-2 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">SAR / BDT</span>
+            <span id="roleBadge" class="px-2 py-0.5 rounded-full bg-slate-100 font-bold text-slate-700">SAR খাতা</span>
         </div>
 
         <!-- Nav -->
@@ -218,7 +218,7 @@
         </div>
     </div>
 
-    <!-- ORDER MODAL (with Mobile Recharge & Operator Validation) -->
+    <!-- ORDER MODAL -->
     <div id="orderModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-end sm:items-center justify-center p-2">
         <div class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl space-y-3 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
@@ -307,7 +307,7 @@
         </div>
     </div>
 
-    <!-- DELIVERY COMPLETE MODAL (Rent ONLY for Bank/Cash; Mandatory amount for Mobile Banking & Recharge) -->
+    <!-- DELIVERY COMPLETE MODAL -->
     <div id="deliveryCompleteModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
             <h3 class="text-base font-bold text-emerald-700">ডেলিভারি সম্পন্ন করুন</h3>
@@ -340,7 +340,7 @@
         </div>
     </div>
 
-    <!-- AUTH MODAL (with Role Selection on Signup) -->
+    <!-- AUTH MODAL -->
     <div id="fbAuthModal" class="fixed inset-0 z-50 hidden bg-slate-900/75 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl space-y-3">
             <h3 class="text-xl font-bold text-bkash text-center">হিসাব খাতা</h3>
@@ -377,11 +377,18 @@
         </div>
     </div>
 
-    <!-- Minimal modals for Customer / Tx / Ledger / Rate / Drawer / Backup -->
+    <!-- CUSTOMER MODAL (with photo upload) -->
     <div id="customerModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-3">
-            <h3 class="text-lg font-bold">নতুন / এডিট কাস্টমার</h3>
+            <h3 id="customerModalTitle" class="text-lg font-bold">নতুন / এডিট কাস্টমার</h3>
             <input type="hidden" id="editCustomerId">
+            <div class="flex items-center gap-3">
+                <img id="custPhotoPreview" src="" alt="কাস্টমার ছবি" class="w-14 h-14 rounded-2xl object-cover border border-slate-200 bg-slate-100 shrink-0">
+                <div class="flex-1 space-y-1.5">
+                    <input id="custPhotoInput" type="file" accept="image/*" class="block w-full text-xs">
+                    <button type="button" onclick="clearCustomerPhoto()" class="text-[11px] font-bold text-rose-600">ছবি মুছুন</button>
+                </div>
+            </div>
             <input id="custName" type="text" placeholder="নাম *" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
             <input id="custPhone" type="text" placeholder="ফোন বা ইমেইল *" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
             <input id="custNote" type="text" placeholder="নোট" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
@@ -400,6 +407,7 @@
                 <option value="sent">টাকা পাঠানো / বাকি (+)</option>
                 <option value="paid">পেমেন্ট জমা (-)</option>
             </select>
+            <input id="txTargetNumber" type="tel" placeholder="টার্গেট নম্বর (ঐচ্ছিক)" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
             <input id="txAmount" type="number" min="1" placeholder="টাকা" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm font-bold">
             <input id="txNote" type="text" placeholder="নোট" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm">
             <div class="flex gap-2">
@@ -412,12 +420,21 @@
     <div id="ledgerModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-lg rounded-3xl p-5 space-y-3 max-h-[88vh] flex flex-col">
             <div class="flex justify-between items-center border-b pb-2">
-                <div><h3 id="ledgerCustName" class="text-lg font-bold"></h3><p id="ledgerCustPhone" class="text-xs text-slate-500"></p></div>
-                <button type="button" onclick="closeModal('ledgerModal')" class="p-2 rounded-xl bg-slate-100">✕</button>
+                <div class="flex items-center gap-3 min-w-0">
+                    <img id="ledgerCustPhoto" src="" alt="ছবি" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
+                    <div class="min-w-0">
+                        <h3 id="ledgerCustName" class="text-lg font-bold truncate"></h3>
+                        <p id="ledgerCustPhone" class="text-xs text-slate-500 truncate"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('ledgerModal')" class="p-2 rounded-xl bg-slate-100 shrink-0">✕</button>
             </div>
             <div class="flex justify-between items-center bg-slate-50 p-3 rounded-2xl">
                 <span id="ledgerDueAmount" class="text-lg font-bold text-rose-600"></span>
-                <button type="button" id="ledgerDeleteCustBtn" class="text-xs font-bold text-rose-600">মুছুন</button>
+                <div class="flex items-center gap-3">
+                    <button type="button" id="ledgerEditCustBtn" class="text-xs font-bold text-sky-600">এডিট</button>
+                    <button type="button" id="ledgerDeleteCustBtn" class="text-xs font-bold text-rose-600">মুছুন</button>
+                </div>
             </div>
             <div id="ledgerTxList" class="overflow-y-auto space-y-2 flex-1"></div>
         </div>
@@ -434,6 +451,56 @@
         </div>
     </div>
 
+    <!-- PROFILE MODAL -->
+    <div id="profileModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="text-base font-bold">প্রোফাইল এডিট</h3>
+                <button type="button" onclick="closeModal('profileModal')" class="p-1.5 rounded-xl bg-slate-100">✕</button>
+            </div>
+            <div class="flex items-center gap-3">
+                <img id="editProfilePhotoPreview" src="" alt="প্রোফাইল" class="w-14 h-14 rounded-2xl object-cover border bg-slate-100 shrink-0">
+                <div class="space-y-1">
+                    <input id="editProfilePhotoInput" type="file" accept="image/*" class="block w-full text-xs">
+                    <button type="button" onclick="clearProfilePhoto()" class="text-[11px] font-bold text-rose-600">ছবি মুছুন</button>
+                </div>
+            </div>
+            <input id="editProfileNameInput" type="text" placeholder="পূর্ণ নাম" class="w-full px-3.5 py-2.5 bg-slate-50 border rounded-xl text-sm">
+            <p id="profileSaveMsg" class="text-xs text-rose-600 min-h-[16px]"></p>
+            <button type="button" onclick="saveProfileDetails()" class="w-full py-3 rounded-xl bg-bkash text-white text-xs font-bold">প্রোফাইল সেভ করুন</button>
+        </div>
+    </div>
+
+    <!-- CHANGE PASSWORD MODAL -->
+    <div id="changePasswordModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="text-base font-bold">পাসওয়ার্ড পরিবর্তন</h3>
+                <button type="button" onclick="closeModal('changePasswordModal')" class="p-1.5 rounded-xl bg-slate-100">✕</button>
+            </div>
+            <input id="currentPassInput" type="password" placeholder="বর্তমান পাসওয়ার্ড" class="w-full px-3.5 py-2.5 bg-slate-50 border rounded-xl text-sm">
+            <input id="newPassInput" type="password" placeholder="নতুন পাসওয়ার্ড (৬+ অক্ষর)" class="w-full px-3.5 py-2.5 bg-slate-50 border rounded-xl text-sm">
+            <p id="changePassMsg" class="text-xs text-rose-600 min-h-[16px]"></p>
+            <button type="button" onclick="changeAccountPassword()" class="w-full py-3 rounded-xl bg-bkash text-white text-xs font-bold">পাসওয়ার্ড আপডেট করুন</button>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3">
+            <div class="flex justify-between items-center border-b pb-2">
+                <h3 class="text-base font-bold">অ্যাকাউন্ট সেটিংস</h3>
+                <button type="button" onclick="closeModal('settingsModal')" class="p-1.5 rounded-xl bg-slate-100">✕</button>
+            </div>
+            <div class="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-2xl border">
+                <div>ইমেইল: <b id="settingsEmailText">-</b></div>
+                <div>বিজনেস ID: <b id="settingsBizText">-</b></div>
+            </div>
+            <button type="button" onclick="resendVerificationEmail()" class="w-full py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">ভেরিফিকেশন ইমেইল পাঠান</button>
+            <button type="button" onclick="sendPasswordReset()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">পাসওয়ার্ড রিসেট লিংক পাঠান</button>
+        </div>
+    </div>
+
     <div id="backupModal" class="fixed inset-0 z-40 hidden bg-slate-900/60 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-2.5">
             <div class="flex justify-between items-center pb-2 border-b"><h3 class="font-bold">ব্যাকআপ</h3><button type="button" onclick="closeModal('backupModal')" class="p-2 rounded-xl bg-slate-100">✕</button></div>
@@ -443,13 +510,17 @@
     </div>
 
     <div id="navDrawer" class="fixed inset-0 z-50 hidden bg-slate-900/60 flex justify-end">
-        <div class="bg-white w-72 h-full p-5 flex flex-col justify-between">
+        <div class="bg-white w-72 h-full p-5 flex flex-col justify-between overflow-y-auto">
             <div class="space-y-2">
                 <div class="flex justify-between items-center pb-3 border-b"><span class="font-bold">মেনু</span><button type="button" onclick="closeModal('navDrawer')" class="p-2 rounded-xl bg-slate-100">✕</button></div>
+                <button type="button" onclick="closeModal('navDrawer'); openProfileModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">প্রোফাইল এডিট</button>
+                <button type="button" onclick="closeModal('navDrawer'); openChangePasswordModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">পাসওয়ার্ড পরিবর্তন</button>
+                <button type="button" onclick="closeModal('navDrawer'); openSettingsModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">সেটিংস ও ভেরিফিকেশন</button>
                 <button type="button" onclick="closeModal('navDrawer'); openRateModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">রিয়াল রেট</button>
-                <button type="button" onclick="closeModal('navDrawer'); openBackupModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">ব্যাকআপ</button>
+                <button type="button" onclick="closeModal('navDrawer'); openBackupModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">ব্যাকআপ (JSON / CSV)</button>
+                <button type="button" onclick="closeModal('navDrawer'); shareApp();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">অ্যাপ শেয়ার করুন</button>
             </div>
-            <button type="button" onclick="closeModal('navDrawer'); fbLogout();" class="w-full py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm">লগআউট</button>
+            <button type="button" onclick="closeModal('navDrawer'); fbLogout();" class="w-full py-3 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm mt-4">লগআউট</button>
         </div>
     </div>
 
@@ -457,6 +528,7 @@
         const STORAGE_KEY = 'hisab_khata_v2';
         const EXT_STORAGE_KEY = 'hisab_ext_v2';
         const SHARE_URL = 'https://jahangir31p.github.io/bkash-hisab/Hishab.html';
+        const custAvatarFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
         const OPERATOR_PREFIX = {
             gp: ['017', '013'],
             bl: ['019', '014'],
@@ -484,12 +556,41 @@
         let passwordVerifyCallback = null;
         let activeReceiptText = '';
         let activeReceiptId = '';
+        let pendingCustPhotoData = '';
+        let pendingProfilePhotoData = '';
 
         function toBnNumber(n) { return Math.round(Number(n) || 0).toLocaleString('en-US').replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
+        function formatDateBn(dateStr) {
+            if (!dateStr) return '';
+            const months = ['জানু', 'ফেব্রু', 'মার্চ', 'এপ্রিল', 'মে', 'জুন', 'জুলাই', 'আগস্ট', 'সেপ্টে', 'অক্টো', 'নভে', 'ডিসে'];
+            const parts = String(dateStr).split('-');
+            if (parts.length !== 3) return dateStr;
+            return `${toBnNumber(parseInt(parts[2], 10))} ${months[parseInt(parts[1], 10) - 1] || parts[1]}, ${toBnNumber(parseInt(parts[0], 10))}`;
+        }
         function nowStamp() { return new Date().toLocaleString('bn-BD', { dateStyle: 'medium', timeStyle: 'short' }); }
         function getTodayISO() { return new Date().toISOString().split('T')[0]; }
         function generateTxId() { return 'TX-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase(); }
         function escapeHtml(s) { return s ? String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])) : ''; }
+
+        function readImageAsDataUrl(file, cb) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const max = 240;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+                    else if (h > max) { w = Math.round(w * max / h); h = max; }
+                    canvas.width = w; canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    cb(canvas.toDataURL('image/jpeg', 0.72));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
 
         function playTone(freq = 660, duration = 0.18) {
             try {
@@ -557,7 +658,6 @@
             if (tab === 'contacts') renderDirectoryContacts();
         }
 
-        // Two-step security: Confirm -> Password
         function runProtectedAction(title, message, onVerified) {
             showConfirm(title, message, () => {
                 passwordVerifyCallback = onVerified;
@@ -712,13 +812,10 @@
                 }
                 const txId = generateTxId();
                 const order = {
-                    id: txId,
-                    txId,
-                    businessId: extState.businessId,
+                    id: txId, txId, businessId: extState.businessId,
                     customerUid: window.fbGetCurrentUid ? window.fbGetCurrentUid() : '',
                     customerEmail: window.fbGetCurrentEmail ? window.fbGetCurrentEmail() : '',
-                    date: getTodayISO(),
-                    channel: ch,
+                    date: getTodayISO(), channel: ch,
                     rechargeOperator: ch === 'mobile_recharge' ? op : '',
                     rechargeNumber: ch === 'mobile_recharge' ? recNum : '',
                     number: document.getElementById('ordNumber').value.trim(),
@@ -728,15 +825,9 @@
                         phone: document.getElementById('ordCashPhone').value.trim()
                     },
                     bankInfo: document.getElementById('ordBankInfo').value.trim(),
-                    currency: cur,
-                    rateSnapshot: rate,
-                    amountSar,
-                    amountBdt,
-                    paidSar,
-                    status: 'pending_manager',
-                    lockedByManager: false,
-                    timestamps: { created: nowStamp() },
-                    deliveryPaid: null
+                    currency: cur, rateSnapshot: rate, amountSar, amountBdt, paidSar,
+                    status: 'pending_manager', lockedByManager: false,
+                    timestamps: { created: nowStamp() }, deliveryPaid: null
                 };
                 extState.orders.unshift(order);
                 saveExtState();
@@ -762,8 +853,7 @@
             runProtectedAction('অর্ডার কনফার্ম করবেন?', 'কনফার্ম করলে ডেলিভারি পার্সনের কাছে যাবে।', async () => {
                 const o = extState.orders.find(x => x.id === id);
                 if (!o) return;
-                o.status = 'confirmed_by_manager';
-                o.lockedByManager = true;
+                o.status = 'confirmed_by_manager'; o.lockedByManager = true;
                 o.timestamps = { ...(o.timestamps || {}), confirmed: nowStamp() };
                 saveExtState();
                 if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: o.status, lockedByManager: true, timestamps: o.timestamps });
@@ -777,8 +867,7 @@
             runProtectedAction('অর্ডার ক্যান্সেল করবেন?', 'কাস্টমার নোটিফিকেশন পাবে।', async () => {
                 const o = extState.orders.find(x => x.id === id);
                 if (!o) return;
-                o.status = 'cancelled';
-                o.lockedByManager = true;
+                o.status = 'cancelled'; o.lockedByManager = true;
                 o.timestamps = { ...(o.timestamps || {}), cancelled: nowStamp() };
                 saveExtState();
                 if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: 'cancelled', lockedByManager: true, timestamps: o.timestamps });
@@ -827,8 +916,7 @@
                 const targetAmt = Number(o.amountBdt) || 0;
                 const savings = (o.channel === 'mobile_recharge' && actualAmt < targetAmt) ? (targetAmt - actualAmt) : 0;
                 const deliveryPaid = { amount: actualAmt, rentAmt, savings, deliveredAt: nowStamp() };
-                o.status = 'delivered';
-                o.deliveryPaid = deliveryPaid;
+                o.status = 'delivered'; o.deliveryPaid = deliveryPaid;
                 o.timestamps = { ...(o.timestamps || {}), delivered: nowStamp() };
                 saveExtState();
                 if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: 'delivered', deliveryPaid, timestamps: o.timestamps });
@@ -953,7 +1041,6 @@
                 <div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between text-xs"><span>${escapeHtml(e.category)}</span><b>৳ ${toBnNumber(e.amount)}</b></div>`).join('');
         }
 
-        // Shared Khata edit history
         function recordSharedLedgerHistory(customerId, action, summary) {
             const key = customerId || 'default';
             if (!extState.sharedThreads[key]) extState.sharedThreads[key] = [];
@@ -961,21 +1048,33 @@
             saveExtState();
         }
 
+        function clearCustomerPhoto() {
+            pendingCustPhotoData = '';
+            document.getElementById('custPhotoInput').value = '';
+            document.getElementById('custPhotoPreview').src = custAvatarFallback;
+        }
+
         function openCustomerModal(id = null) {
             document.getElementById('editCustomerId').value = id || '';
             if (id) {
                 const c = appState.customers.find(x => x.id === id);
                 if (!c) return;
+                document.getElementById('customerModalTitle').textContent = 'কাস্টমার তথ্য এডিট করুন';
                 document.getElementById('custName').value = c.name;
                 document.getElementById('custPhone').value = c.phone;
                 document.getElementById('custNote').value = c.note || '';
+                pendingCustPhotoData = c.photo || '';
+                document.getElementById('custPhotoPreview').src = pendingCustPhotoData || custAvatarFallback;
             } else {
+                document.getElementById('customerModalTitle').textContent = 'নতুন কাস্টমার যোগ করুন';
                 document.getElementById('custName').value = '';
                 document.getElementById('custPhone').value = '';
                 document.getElementById('custNote').value = '';
+                clearCustomerPhoto();
             }
             document.getElementById('customerModal').classList.remove('hidden');
         }
+
         function saveCustomer() {
             const id = document.getElementById('editCustomerId').value;
             const name = document.getElementById('custName').value.trim();
@@ -986,42 +1085,50 @@
             if (id) {
                 runProtectedAction('কাস্টমার এডিট করবেন?', 'এডিট হিস্টোরি সংরক্ষিত হবে।', () => {
                     const c = appState.customers.find(x => x.id === id);
-                    if (c) Object.assign(c, { name, phone, note });
+                    if (c) Object.assign(c, { name, phone, note, photo: pendingCustPhotoData });
                     recordSharedLedgerHistory(id, 'edit_customer', `${name} (${phone})`);
                     saveState(); closeModal('customerModal'); refreshUI();
                 });
             } else {
                 const nid = generateTxId();
-                appState.customers.push({ id: nid, name, phone, note, createdAt: getTodayISO() });
+                appState.customers.push({ id: nid, name, phone, note, photo: pendingCustPhotoData, createdAt: getTodayISO() });
                 recordSharedLedgerHistory(nid, 'create_customer', name);
                 saveState(); closeModal('customerModal'); refreshUI();
             }
         }
+
         function openTransactionModal(preId = null) {
             if (!appState.customers.length) { openCustomerModal(); return; }
-            document.getElementById('txCustomerId').innerHTML = appState.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
-            if (preId) document.getElementById('txCustomerId').value = preId;
+            const sel = document.getElementById('txCustomerId');
+            sel.innerHTML = appState.customers.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+            if (preId) sel.value = preId;
+            const cust = appState.customers.find(c => c.id === sel.value);
+            document.getElementById('txTargetNumber').value = cust ? (cust.phone || '') : '';
             document.getElementById('txAmount').value = '';
             document.getElementById('txNote').value = '';
             document.getElementById('transactionModal').classList.remove('hidden');
         }
+
         function saveTransaction() {
             const customerId = document.getElementById('txCustomerId').value;
             const type = document.getElementById('txType').value;
+            const targetNumber = document.getElementById('txTargetNumber').value.trim();
             const amount = parseFloat(document.getElementById('txAmount').value) || 0;
             const note = document.getElementById('txNote').value.trim();
             if (!customerId || amount <= 0) return;
             const txId = generateTxId();
             appState.isSampleData = false;
-            appState.transactions.push({ id: txId, txId, customerId, type, amount, date: getTodayISO(), note, updatedAt: nowStamp() });
+            appState.transactions.push({ id: txId, txId, customerId, type, targetNumber, amount, date: getTodayISO(), note, updatedAt: nowStamp() });
             recordSharedLedgerHistory(customerId, type, `${type}: ${amount} (${note})`);
             saveState(); closeModal('transactionModal'); refreshUI();
         }
+
         function getCustomerStats(id) {
             let sent = 0, paid = 0;
             appState.transactions.forEach(t => { if (t.customerId === id) { if (t.type === 'sent') sent += Number(t.amount) || 0; else paid += Number(t.amount) || 0; } });
             return { sent, paid, due: sent - paid };
         }
+
         function updateDashboard() {
             let due = 0, sent = 0, weekly = 0;
             const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString().split('T')[0];
@@ -1033,49 +1140,148 @@
             document.getElementById('statCustomerCount').textContent = `${toBnNumber(appState.customers.length)} জন`;
             document.getElementById('sampleBanner').classList.toggle('hidden', !appState.isSampleData);
         }
+
         function setFilter(f) { currentFilter = f; renderCustomers(); }
+
         function renderCustomers() {
             const q = (document.getElementById('searchInput').value || '').toLowerCase();
-            const list = appState.customers.filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q)).filter(c => {
-                const s = getCustomerStats(c.id);
-                if (currentFilter === 'due') return s.due > 0;
-                if (currentFilter === 'paid') return s.due <= 0;
-                return true;
-            });
+            const list = appState.customers
+                .filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))
+                .filter(c => {
+                    const s = getCustomerStats(c.id);
+                    if (currentFilter === 'due') return s.due > 0;
+                    if (currentFilter === 'paid') return s.due <= 0;
+                    return true;
+                });
+
             document.getElementById('customerList').innerHTML = list.map(c => {
                 const s = getCustomerStats(c.id);
-                return `<div class="bg-white rounded-2xl p-4 border flex justify-between items-center">
-                    <div onclick="openLedgerModal('${c.id}')" class="cursor-pointer">
-                        <div class="font-bold text-slate-900">${escapeHtml(c.name)}</div>
-                        <div class="text-xs text-slate-500">${escapeHtml(c.phone)}</div>
-                    </div>
-                    <div class="text-right">
-                        <div class="font-bold ${s.due > 0 ? 'text-rose-600' : 'text-emerald-600'}">৳ ${toBnNumber(s.due)}</div>
-                        <button type="button" onclick="openTransactionModal('${c.id}')" class="text-[11px] font-bold text-bkash">+ হিসাব</button>
-                    </div>
-                </div>`;
+                return `
+                    <div class="bg-white rounded-2xl p-4 border flex justify-between items-center gap-3">
+                        <div onclick="openLedgerModal('${c.id}')" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+                            <img src="${c.photo || custAvatarFallback}" alt="${escapeHtml(c.name)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 truncate">${escapeHtml(c.name)}</div>
+                                <div class="text-xs text-slate-500 truncate">${escapeHtml(c.phone)}</div>
+                                ${c.note ? `<div class="text-[11px] text-slate-400 truncate">${escapeHtml(c.note)}</div>` : ''}
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-bold ${s.due > 0 ? 'text-rose-600' : 'text-emerald-600'}">৳ ${toBnNumber(s.due)}</div>
+                            <div class="flex items-center justify-end gap-2 mt-1">
+                                <button type="button" onclick="openCustomerModal('${c.id}')" class="text-[11px] font-semibold text-sky-600">এডিট</button>
+                                <button type="button" onclick="openTransactionModal('${c.id}')" class="text-[11px] font-bold text-bkash">+ হিসাব</button>
+                            </div>
+                        </div>
+                    </div>`;
             }).join('');
         }
+
         function openLedgerModal(id) {
             activeLedgerCustomerId = id;
             const c = appState.customers.find(x => x.id === id);
             if (!c) return;
             const s = getCustomerStats(id);
+            document.getElementById('ledgerCustPhoto').src = c.photo || custAvatarFallback;
             document.getElementById('ledgerCustName').textContent = c.name;
-            document.getElementById('ledgerCustPhone').textContent = c.phone;
+            document.getElementById('ledgerCustPhone').textContent = `${c.phone}${c.note ? ` • ${c.note}` : ''}`;
             document.getElementById('ledgerDueAmount').textContent = `৳ ${toBnNumber(s.due)}`;
+            document.getElementById('ledgerEditCustBtn').onclick = () => { closeModal('ledgerModal'); openCustomerModal(id); };
             document.getElementById('ledgerDeleteCustBtn').onclick = () => runProtectedAction('কাস্টমার মুছবেন?', 'সব হিসাব মুছে যাবে।', () => {
                 appState.customers = appState.customers.filter(x => x.id !== id);
                 appState.transactions = appState.transactions.filter(x => x.customerId !== id);
                 saveState(); closeModal('ledgerModal'); refreshUI();
             });
-            const txs = appState.transactions.filter(t => t.customerId === id);
+
+            const txs = appState.transactions
+                .filter(t => t.customerId === id)
+                .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
             const hist = extState.sharedThreads[id] || [];
-            document.getElementById('ledgerTxList').innerHTML =
-                txs.map(t => `<div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between text-xs"><span>${escapeHtml(t.txId || t.id)} • ${escapeHtml(t.note || t.type)}</span><b>৳ ${toBnNumber(t.amount)}</b></div>`).join('') +
-                (hist.length ? `<div class="text-[11px] font-bold text-slate-500 pt-2">এডিট হিস্টোরি</div>` + hist.map(h => `<div class="p-2 rounded-xl bg-amber-50/60 border text-[11px]">${escapeHtml(h.txId)} • ${escapeHtml(h.by)} • ${escapeHtml(h.summary)} (${escapeHtml(h.at)})</div>`).join('') : '');
+
+            const txHtml = txs.map(t => {
+                const isSent = t.type === 'sent';
+                return `
+                    <div class="p-3 rounded-2xl border ${isSent ? 'bg-rose-50/40 border-rose-100' : 'bg-emerald-50/40 border-emerald-100'} flex justify-between items-start gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="px-2 py-0.5 rounded-md font-bold ${isSent ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${isSent ? 'বাকি / পাঠানো' : 'পেমেন্ট জমা'}</span>
+                                <span class="text-slate-500">${escapeHtml(formatDateBn(t.date || ''))}</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400 mt-1 truncate">${escapeHtml(t.txId || t.id)}${t.targetNumber ? ` • নম্বর: ${escapeHtml(t.targetNumber)}` : ''}</div>
+                            ${t.note ? `<div class="text-slate-600 mt-0.5">${escapeHtml(t.note)}</div>` : ''}
+                        </div>
+                        <div class="text-right shrink-0">
+                            <div class="font-bold text-sm ${isSent ? 'text-rose-600' : 'text-emerald-600'}">${isSent ? '+' : '-'} ৳ ${toBnNumber(t.amount)}</div>
+                            <button type="button" onclick="deleteLedgerTx('${t.id}')" class="text-[11px] text-rose-600 mt-1">মুছুন</button>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            const histHtml = hist.length
+                ? `<div class="text-[11px] font-bold text-slate-500 pt-2">এডিট হিস্টোরি</div>` + hist.map(h =>
+                    `<div class="p-2 rounded-xl bg-amber-50/60 border text-[11px]">${escapeHtml(h.txId)} • ${escapeHtml(h.by)} • ${escapeHtml(h.summary)} (${escapeHtml(h.at)})</div>`
+                  ).join('')
+                : '';
+
+            document.getElementById('ledgerTxList').innerHTML = (txHtml || '<div class="text-center text-xs text-slate-400 py-6">কোনো লেনদেন নেই</div>') + histHtml;
             document.getElementById('ledgerModal').classList.remove('hidden');
         }
+
+        function deleteLedgerTx(txId) {
+            runProtectedAction('লেনদেন মুছবেন?', 'এই এন্ট্রিটি মুছে যাবে।', () => {
+                appState.transactions = appState.transactions.filter(t => t.id !== txId && t.txId !== txId);
+                saveState(); refreshUI();
+                if (activeLedgerCustomerId) openLedgerModal(activeLedgerCustomerId);
+            });
+        }
+
+        function openProfileModal() {
+            const name = document.getElementById('headerTitle').textContent || '';
+            document.getElementById('editProfileNameInput').value = name === 'হিসাব খাতা' ? '' : name;
+            const img = document.querySelector('#headerAvatarBtn img');
+            pendingProfilePhotoData = img ? img.src : '';
+            document.getElementById('editProfilePhotoPreview').src = pendingProfilePhotoData || custAvatarFallback;
+            document.getElementById('profileSaveMsg').textContent = '';
+            document.getElementById('profileModal').classList.remove('hidden');
+        }
+        function clearProfilePhoto() {
+            pendingProfilePhotoData = '';
+            document.getElementById('editProfilePhotoInput').value = '';
+            document.getElementById('editProfilePhotoPreview').src = custAvatarFallback;
+        }
+        async function saveProfileDetails() {
+            const name = document.getElementById('editProfileNameInput').value.trim();
+            if (!name) { document.getElementById('profileSaveMsg').textContent = 'নাম লিখুন।'; return; }
+            if (window.fbUpdateProfile) await window.fbUpdateProfile({ name, photo: pendingProfilePhotoData });
+            closeModal('profileModal');
+            showToast('প্রোফাইল আপডেট হয়েছে');
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('currentPassInput').value = '';
+            document.getElementById('newPassInput').value = '';
+            document.getElementById('changePassMsg').textContent = '';
+            document.getElementById('changePasswordModal').classList.remove('hidden');
+        }
+        async function changeAccountPassword() {
+            const cur = document.getElementById('currentPassInput').value;
+            const next = document.getElementById('newPassInput').value;
+            const msg = document.getElementById('changePassMsg');
+            if (!cur || next.length < 6) { msg.textContent = 'বর্তমান ও নতুন (৬+ অক্ষর) পাসওয়ার্ড দিন।'; return; }
+            if (window.fbChangePassword) {
+                const res = await window.fbChangePassword(cur, next);
+                if (!res.ok) { msg.textContent = res.message || 'পরিবর্তন ব্যর্থ'; return; }
+            }
+            closeModal('changePasswordModal');
+            showToast('পাসওয়ার্ড পরিবর্তন হয়েছে');
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settingsEmailText').textContent = (window.fbGetCurrentEmail && window.fbGetCurrentEmail()) || '-';
+            document.getElementById('settingsBizText').textContent = extState.businessId || '-';
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+
         function addDirectoryContact() {
             const name = document.getElementById('dirNameInput').value.trim();
             const email = window.normalizeEmail(document.getElementById('dirEmailInput').value);
@@ -1110,6 +1316,19 @@
         function showToast(msg, icon = '✅') { const t = document.getElementById('toast'); document.getElementById('toastMessage').textContent = msg; document.getElementById('toastIcon').textContent = icon; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2800); }
 
         window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('custPhotoInput').addEventListener('change', e => readImageAsDataUrl(e.target.files[0], url => {
+                pendingCustPhotoData = url;
+                document.getElementById('custPhotoPreview').src = url;
+            }));
+            document.getElementById('editProfilePhotoInput').addEventListener('change', e => readImageAsDataUrl(e.target.files[0], url => {
+                pendingProfilePhotoData = url;
+                document.getElementById('editProfilePhotoPreview').src = url;
+            }));
+            document.getElementById('txCustomerId').addEventListener('change', () => {
+                const cust = appState.customers.find(c => c.id === document.getElementById('txCustomerId').value);
+                if (cust) document.getElementById('txTargetNumber').value = cust.phone || '';
+            });
+
             loadExtState();
             document.getElementById('headerRateVal').textContent = (extState.sarRate || 33.20).toFixed(2);
             applyRoleTheme(extState.role);
@@ -1142,10 +1361,42 @@
             let currentUser = null;
             let unsubOrders = null, unsubRate = null, unsubSet = null, unsubExp = null, syncTimer = null;
 
+            function applyHeaderUser(name, photo) {
+                if (name) document.getElementById('headerTitle').textContent = name;
+                const btn = document.getElementById('headerAvatarBtn');
+                if (btn && photo) btn.innerHTML = `<img src="${photo}" class="w-full h-full object-cover" alt="Profile">`;
+            }
+
             window.fbGetCurrentUid = () => currentUser ? currentUser.uid : '';
             window.fbGetCurrentEmail = () => currentUser && currentUser.email ? window.normalizeEmail(currentUser.email) : '';
             window.openAuthPopup = (t) => { if (t === 'email') document.getElementById('emailAuthPopup').classList.remove('hidden'); };
             window.fbLogout = () => auth.signOut();
+            window.resendVerificationEmail = async () => {
+                if (!currentUser) return;
+                await currentUser.sendEmailVerification({ url: SHARE_URL });
+                showToast('ভেরিফিকেশন ইমেইল পাঠানো হয়েছে');
+            };
+            window.sendPasswordReset = async () => {
+                const email = currentUser && currentUser.email;
+                if (!email) return;
+                await auth.sendPasswordResetEmail(email, { url: SHARE_URL });
+                showToast('পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে');
+            };
+            window.fbUpdateProfile = async ({ name, photo }) => {
+                if (!currentUser) return;
+                await db.collection('users').doc(currentUser.uid).set({ profile: { name, photo, email: window.normalizeEmail(currentUser.email || '') } }, { merge: true });
+                await currentUser.updateProfile({ displayName: name });
+                applyHeaderUser(name, photo);
+            };
+            window.fbChangePassword = async (cur, next) => {
+                if (!currentUser || !currentUser.email) return { ok: false, message: 'লগইন নেই' };
+                try {
+                    const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, cur);
+                    await currentUser.reauthenticateWithCredential(cred);
+                    await currentUser.updatePassword(next);
+                    return { ok: true };
+                } catch (e) { return { ok: false, message: e.message }; }
+            };
             window.fbVerifyPassword = async (pass) => {
                 if (!currentUser || !currentUser.email || !pass) return false;
                 try {
@@ -1214,6 +1465,8 @@
                 const uData = snap.exists ? snap.data() : {};
                 const role = uData.role || 'customer';
                 const biz = uData.businessId || user.uid;
+                const prof = uData.profile || {};
+                applyHeaderUser(prof.name || user.displayName || 'হিসাব খাতা', prof.photo || user.photoURL || '');
                 extState.businessId = biz;
                 saveExtState();
                 applyRoleTheme(role);

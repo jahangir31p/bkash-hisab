@@ -77,10 +77,10 @@
         </div>
 
         <!-- Nav -->
-        <nav id="mainNavTabs" class="grid grid-cols-4 gap-1 bg-white p-1 rounded-2xl border border-slate-200 text-[11px] font-bold">
+        <nav id="mainNavTabs" class="grid grid-cols-3 gap-1 bg-white p-1 rounded-2xl border border-slate-200 text-[11px] font-bold">
             <button type="button" data-main-tab="khata" onclick="switchMainTab('khata')" class="main-tab-btn py-2.5 rounded-xl bg-bkash text-white">পুরোনো খাতা</button>
             <button type="button" data-main-tab="orders" onclick="switchMainTab('orders')" class="main-tab-btn py-2.5 rounded-xl text-slate-600">অর্ডার বক্স</button>
-            <button type="button" id="navTabDelivery" data-main-tab="delivery" onclick="switchMainTab('delivery')" class="main-tab-btn py-2.5 rounded-xl text-slate-600">হিসাব/জমা</button>
+            <button type="button" id="navTabDelivery" data-main-tab="delivery" onclick="switchMainTab('delivery')" class="main-tab-btn py-2.5 rounded-xl text-slate-600 hidden">হিসাব/জমা</button>
             <button type="button" data-main-tab="contacts" onclick="switchMainTab('contacts')" class="main-tab-btn py-2.5 rounded-xl text-slate-600">কন্ট্যাক্ট</button>
         </nav>
 
@@ -540,7 +540,7 @@
         let appState = { customers: [], transactions: [], isSampleData: false };
         let extState = {
             role: 'customer',
-            businessId: 'default_biz',
+            businessId: 'jahangir_biz',
             sarRate: 33.20,
             orderStatusTab: 'pending',
             orders: [],
@@ -615,7 +615,7 @@
         }
 
         function saveState(sync = true) {
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); if (sync && window.fbScheduleBackup) window.fbScheduleBackup(); } catch {}
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); if (sync && extState.role !== 'customer' && window.fbScheduleBackup) window.fbScheduleBackup(); } catch {}
         }
         function saveExtState() {
             try { localStorage.setItem(EXT_STORAGE_KEY, JSON.stringify(extState)); } catch {}
@@ -647,10 +647,13 @@
             document.getElementById('navTabDelivery').classList.toggle('hidden', isCust);
             document.getElementById('mainNavTabs').classList.toggle('grid-cols-3', isCust);
             document.getElementById('mainNavTabs').classList.toggle('grid-cols-4', !isCust);
+            if (isCust && !document.getElementById('main-tab-delivery').classList.contains('hidden')) {
+                switchMainTab('khata');
+            }
         }
 
         function switchMainTab(tab) {
-            if (tab === 'delivery' && extState.role === 'customer') tab = 'orders';
+            if (tab === 'delivery' && extState.role === 'customer') tab = 'khata';
             ['khata', 'orders', 'delivery', 'contacts'].forEach(t => document.getElementById('main-tab-' + t).classList.toggle('hidden', t !== tab));
             document.querySelectorAll('.main-tab-btn').forEach(b => b.className = 'main-tab-btn py-2.5 rounded-xl ' + (b.dataset.mainTab === tab ? 'bg-bkash text-white' : 'text-slate-600'));
             if (tab === 'orders') renderOrders();
@@ -806,14 +809,24 @@
                         currency: cur, amountSar, amountBdt, paidSar,
                         timestamps: { ...(o.timestamps || {}), edited: nowStamp() }
                     });
-                    if (window.fbUpsertOrder) await window.fbUpsertOrder(o, true);
-                    saveExtState(); closeModal('orderModal'); renderOrders(); showToast('অর্ডার আপডেট হয়েছে');
+                    saveExtState();
+                    try {
+                        if (window.fbUpsertOrder) await window.fbUpsertOrder(o, true);
+                        closeModal('orderModal'); renderOrders(); showToast('অর্ডার আপডেট হয়েছে');
+                    } catch (err) {
+                        closeModal('orderModal'); renderOrders();
+                        showToast('ক্লাউডে সেভ হয়নি: ' + (err && err.code ? err.code : 'error'), '⚠️');
+                    }
                     return;
                 }
+
+                const uid = window.fbGetCurrentUid ? window.fbGetCurrentUid() : '';
+                if (!uid) { showToast('আগে লগইন করুন', '⚠️'); return; }
+
                 const txId = generateTxId();
                 const order = {
-                    id: txId, txId, businessId: extState.businessId,
-                    customerUid: window.fbGetCurrentUid ? window.fbGetCurrentUid() : '',
+                    id: txId, txId, businessId: extState.businessId || 'jahangir_biz',
+                    customerUid: uid,
                     customerEmail: window.fbGetCurrentEmail ? window.fbGetCurrentEmail() : '',
                     date: getTodayISO(), channel: ch,
                     rechargeOperator: ch === 'mobile_recharge' ? op : '',
@@ -831,9 +844,13 @@
                 };
                 extState.orders.unshift(order);
                 saveExtState();
-                if (window.fbUpsertOrder) await window.fbUpsertOrder(order, false);
                 closeModal('orderModal'); renderOrders();
-                notifyUser('নতুন অর্ডার', `Tx ${txId} পাঠানো হয়েছে`, 760);
+                try {
+                    if (window.fbUpsertOrder) await window.fbUpsertOrder(order, false);
+                    notifyUser('নতুন অর্ডার', `Tx ${txId} পাঠানো হয়েছে`, 760);
+                } catch (err) {
+                    notifyUser('ক্লাউড এরর', (err && err.code) ? err.code : 'permission-denied', 420);
+                }
                 openReceiptModal(txId);
             };
 
@@ -1334,8 +1351,8 @@
             applyRoleTheme(extState.role);
             try {
                 const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-                if (raw && Array.isArray(raw.customers)) appState = raw;
-                else appState = { isSampleData: true, customers: [{ id: 'c1', name: 'নমুনা কাস্টমার', phone: '01700000000', note: '' }], transactions: [] };
+                if (extState.role !== 'customer' && raw && Array.isArray(raw.customers)) appState = raw;
+                else appState = { isSampleData: false, customers: [], transactions: [] };
             } catch {}
             refreshUI(); renderOrders(); renderDeliverySection(); renderDirectoryContacts();
         });
@@ -1414,7 +1431,7 @@
             window.fbConfirmSettlement = (id) => currentUser && db.collection('settlements').doc(id).set({ status: 'confirmed', confirmedBy: currentUser.uid }, { merge: true });
             window.fbSaveExpense = (item) => currentUser && db.collection('expenses').doc(item.id).set({ ...item, createdBy: currentUser.uid });
             window.fbScheduleBackup = () => {
-                if (!currentUser) return;
+                if (!currentUser || extState.role === 'customer') return;
                 clearTimeout(syncTimer);
                 syncTimer = setTimeout(() => db.collection('users').doc(currentUser.uid).collection('backups').doc('latest').set({ data: appState }, { merge: true }), 800);
             };
@@ -1430,7 +1447,7 @@
             document.getElementById('fbSignupBtn').onclick = async () => {
                 const name = document.getElementById('fbFullName').value.trim();
                 const role = document.getElementById('fbSignupRole').value;
-                const biz = (document.getElementById('fbBusinessId').value || '').trim() || ('biz_' + Date.now());
+                const biz = (document.getElementById('fbBusinessId').value || '').trim() || 'jahangir_biz';
                 const email = window.normalizeEmail(document.getElementById('fbEmail').value);
                 const pass = document.getElementById('fbPassword').value;
                 if (!name || !email || pass.length < 6) { document.getElementById('emailAuthMsg').textContent = 'সব তথ্য দিন'; return; }
@@ -1464,7 +1481,7 @@
                 const snap = await db.collection('users').doc(user.uid).get();
                 const uData = snap.exists ? snap.data() : {};
                 const role = uData.role || 'customer';
-                const biz = uData.businessId || user.uid;
+                const biz = uData.businessId || 'jahangir_biz';
                 const prof = uData.profile || {};
                 applyHeaderUser(prof.name || user.displayName || 'হিসাব খাতা', prof.photo || user.photoURL || '');
                 extState.businessId = biz;
@@ -1499,10 +1516,13 @@
                         const rows = []; s.forEach(d => rows.push({ id: d.id, ...d.data() }));
                         extState.expenses = rows; renderDeliverySection();
                     });
-                }
 
-                const bSnap = await db.collection('users').doc(user.uid).collection('backups').doc('latest').get();
-                if (bSnap.exists && bSnap.data().data) { appState = bSnap.data().data; refreshUI(); }
+                    const bSnap = await db.collection('users').doc(user.uid).collection('backups').doc('latest').get();
+                    if (bSnap.exists && bSnap.data().data) { appState = bSnap.data().data; refreshUI(); }
+                } else {
+                    appState = { isSampleData: false, customers: [], transactions: [] };
+                    refreshUI();
+                }
                 document.getElementById('cloudSyncStatus').textContent = 'ক্লাউডে সিঙ্ক চালু';
             });
         })();

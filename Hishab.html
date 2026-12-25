@@ -52,6 +52,10 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" onclick="openRateModal()" class="px-2 py-1.5 rounded-xl bg-white/15 text-[11px] font-bold">রেট: <span id="headerRateVal">33.20</span>৳</button>
+                <button id="notifBtn" type="button" onclick="openNotificationsModal()" class="relative p-2 rounded-xl bg-white/15" title="নোটিফিকেশন">
+                    🔔
+                    <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold flex items-center justify-center shadow">০</span>
+                </button>
                 <button type="button" onclick="shareApp()" class="p-2 rounded-xl bg-white/15" title="শেয়ার">↗</button>
                 <button type="button" onclick="openBackupModal()" class="p-2 rounded-xl bg-white/15" title="ব্যাকআপ">⬇</button>
                 <button type="button" onclick="openNavDrawer()" class="p-2 rounded-xl bg-white/15" title="মেনু">☰</button>
@@ -212,8 +216,30 @@
         </div>
     </main>
 
+    <!-- NOTIFICATIONS MODAL -->
+    <div id="notificationsModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-end sm:items-center justify-center p-2">
+        <div class="bg-white w-full max-w-lg rounded-3xl p-5 shadow-2xl space-y-3 max-h-[86vh] flex flex-col">
+            <div class="flex items-center justify-between pb-2.5 border-b border-slate-100">
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">নোটিফিকেশন সেন্টার</h3>
+                    <p class="text-[11px] text-slate-500">ক্লিক করলে Read হবে এবং সংশ্লিষ্ট স্থানে নিয়ে যাবে</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="markAllNotificationsRead()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-[11px] font-bold text-slate-700">সব রিড</button>
+                    <button type="button" onclick="closeModal('notificationsModal')" class="p-2 rounded-xl bg-slate-100">✕</button>
+                </div>
+            </div>
+            <div class="flex gap-1.5 text-xs font-bold">
+                <button type="button" id="notifFilterAll" onclick="setNotifFilter('all')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white">সব</button>
+                <button type="button" id="notifFilterUnread" onclick="setNotifFilter('unread')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">আনরিড</button>
+                <button type="button" id="notifFilterRead" onclick="setNotifFilter('read')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700">রিড</button>
+            </div>
+            <div id="notificationsList" class="overflow-y-auto space-y-2 flex-1 pr-0.5"></div>
+        </div>
+    </div>
+
     <!-- Toast -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 max-w-[90vw]">
+    <div id="toast" onclick="openNotificationsModal()" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 max-w-[90vw] cursor-pointer">
         <span id="toastIcon">✅</span><span id="toastMessage">সফল</span>
     </div>
 
@@ -554,6 +580,7 @@
         <div class="bg-white w-72 h-full p-5 flex flex-col justify-between overflow-y-auto">
             <div class="space-y-2">
                 <div class="flex justify-between items-center pb-3 border-b"><span class="font-bold">মেনু</span><button type="button" onclick="closeModal('navDrawer')" class="p-2 rounded-xl bg-slate-100">✕</button></div>
+                <button type="button" onclick="closeModal('navDrawer'); openNotificationsModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">নোটিফিকেশন সেন্টার</button>
                 <button type="button" onclick="closeModal('navDrawer'); openProfileModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">প্রোফাইল এডিট</button>
                 <button type="button" onclick="closeModal('navDrawer'); openChangePasswordModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">পাসওয়ার্ড পরিবর্তন</button>
                 <button type="button" onclick="closeModal('navDrawer'); openSettingsModal();" class="w-full text-left px-4 py-3 rounded-xl hover:bg-slate-50 text-sm font-semibold">সেটিংস ও ভেরিফিকেশন</button>
@@ -568,6 +595,7 @@
     <script>
         const STORAGE_KEY = 'hisab_khata_v2';
         const EXT_STORAGE_KEY = 'hisab_ext_v2';
+        const NOTIF_STORAGE_KEY = 'hisab_notifications_v1';
         const SHARE_URL = 'https://jahangir31p.github.io/bkash-hisab/Hishab.html';
         const custAvatarFallback = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2394a3b8'%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'/%3E%3C/svg%3E";
         const OPERATOR_PREFIX = { gp: ['017', '013'], bl: ['019', '014'], robi: ['018'], teletalk: ['015'], airtel: ['016'] };
@@ -578,6 +606,8 @@
             orderStatusTab: 'pending', orders: [], settlements: [], expenses: [],
             dirContacts: [], sharedThreads: {}, pairLedgers: []
         };
+        let notificationsList = [];
+        let notifFilter = 'all';
 
         let currentFilter = 'all';
         let khataVerifyTab = 'verified';
@@ -612,15 +642,138 @@
             return custAvatarFallback;
         }
 
-        function setKhataVerifyTab(tab) {
-            khataVerifyTab = tab === 'unverified' ? 'unverified' : 'verified';
-            document.querySelectorAll('.khata-verify-btn').forEach(b => {
-                const active = b.dataset.verifyTab === khataVerifyTab;
-                b.className = 'khata-verify-btn py-2 rounded-xl ' + (active ? 'bg-slate-900 text-white' : 'text-slate-600');
+        // ---------------- NOTIFICATION CENTER ----------------
+        function loadNotifications() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(NOTIF_STORAGE_KEY) || '[]');
+                if (Array.isArray(raw)) notificationsList = raw;
+            } catch {}
+            renderNotifBadge();
+        }
+        function saveNotifications() {
+            try { localStorage.setItem(NOTIF_STORAGE_KEY, JSON.stringify(notificationsList.slice(0, 120))); } catch {}
+            renderNotifBadge();
+        }
+        function renderNotifBadge() {
+            const unread = notificationsList.filter(n => !n.read).length;
+            const badge = document.getElementById('notifBadge');
+            if (!badge) return;
+            if (unread > 0) {
+                badge.textContent = toBnNumber(unread);
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+        function pushNotification({ id, title, body, category = 'system', target = null, read = false, soundFreq = 780, systemNotify = true }) {
+            const nid = id || ('N-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+            const existingIdx = notificationsList.findIndex(n => n.id === nid);
+            if (existingIdx !== -1) {
+                notificationsList[existingIdx] = { ...notificationsList[existingIdx], title, body, category, target: target || notificationsList[existingIdx].target };
+                saveNotifications();
+                return notificationsList[existingIdx];
+            }
+            const item = {
+                id: nid,
+                title: title || 'নোটিফিকেশন',
+                body: body || '',
+                category,
+                target: target || { tab: 'khata' },
+                read: Boolean(read),
+                createdAt: nowStamp(),
+                ts: Date.now()
+            };
+            notificationsList.unshift(item);
+            saveNotifications();
+            if (!item.read) {
+                playTone(soundFreq, 0.22);
+                showToast(`${item.title}: ${item.body}`, '🔔');
+                if (systemNotify && 'Notification' in window && Notification.permission === 'granted') {
+                    try { new Notification(item.title, { body: item.body }); } catch {}
+                }
+            }
+            if (!document.getElementById('notificationsModal').classList.contains('hidden')) renderNotificationsList();
+            return item;
+        }
+        function setNotifFilter(f) {
+            notifFilter = f;
+            ['all', 'unread', 'read'].forEach(k => {
+                const el = document.getElementById('notifFilter' + k[0].toUpperCase() + k.slice(1));
+                if (el) el.className = 'px-3 py-1.5 rounded-xl ' + (k === f ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700');
             });
-            renderCustomers();
+            renderNotificationsList();
+        }
+        function openNotificationsModal() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission().catch(() => {});
+            }
+            setNotifFilter(notifFilter);
+            document.getElementById('notificationsModal').classList.remove('hidden');
+        }
+        function markAllNotificationsRead() {
+            notificationsList = notificationsList.map(n => ({ ...n, read: true }));
+            saveNotifications();
+            if (window.fbMarkAllNotificationsRead) window.fbMarkAllNotificationsRead().catch(() => {});
+            renderNotificationsList();
+        }
+        async function handleNotificationClick(nid) {
+            const n = notificationsList.find(x => x.id === nid);
+            if (!n) return;
+            n.read = true;
+            saveNotifications();
+            if (window.fbMarkNotificationRead) window.fbMarkNotificationRead(nid).catch(() => {});
+            renderNotificationsList();
+            closeModal('notificationsModal');
+            await navigateToNotificationTarget(n.target);
+        }
+        async function navigateToNotificationTarget(target) {
+            const t = target || {};
+            if (t.type === 'pair_ledger') {
+                switchMainTab('khata');
+                setKhataVerifyTab('verified');
+                if (t.pairId) await openPairLedgerModal(t.pairId);
+                return;
+            }
+            if (t.type === 'order') {
+                switchMainTab('orders');
+                const o = extState.orders.find(x => x.id === t.orderId || x.txId === t.orderId);
+                if (o) {
+                    const stTab = o.status === 'pending_manager' ? 'pending' : o.status === 'confirmed_by_manager' ? 'accepted' : o.status === 'delivered' ? 'delivered' : 'cancelled';
+                    setOrderStatusTab(stTab);
+                    openReceiptModal(o.id);
+                }
+                return;
+            }
+            if (t.type === 'settlement') {
+                switchMainTab('delivery');
+                return;
+            }
+            if (t.tab) switchMainTab(t.tab);
+        }
+        function renderNotificationsList() {
+            const box = document.getElementById('notificationsList');
+            if (!box) return;
+            const list = notificationsList.filter(n => notifFilter === 'unread' ? !n.read : notifFilter === 'read' ? n.read : true);
+            if (!list.length) {
+                box.innerHTML = `<div class="bg-slate-50 rounded-2xl p-6 text-center text-xs text-slate-500 border">এই ফিল্টারে কোনো নোটিফিকেশন নেই।</div>`;
+                return;
+            }
+            box.innerHTML = list.map(n => `
+                <button type="button" onclick="handleNotificationClick('${escapeHtml(n.id)}')" class="w-full text-left p-3.5 rounded-2xl border transition flex items-start justify-between gap-2.5 ${n.read ? 'bg-white border-slate-200' : 'bg-sky-50/80 border-sky-200 shadow-sm'}">
+                    <div class="min-w-0 flex-1 space-y-0.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full shrink-0 ${n.read ? 'bg-slate-300' : 'bg-bkash'}"></span>
+                            <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(n.title)}</span>
+                        </div>
+                        <p class="text-xs text-slate-600 break-words">${escapeHtml(n.body)}</p>
+                        <div class="text-[10px] text-slate-400">${escapeHtml(n.createdAt || '')}</div>
+                    </div>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ${n.read ? 'bg-slate-100 text-slate-500' : 'bg-bkash text-white'}">${n.read ? 'রিড' : 'আনরিড'}</span>
+                </button>
+            `).join('');
         }
 
+        // ---------------- VERIFIED PROFILE HELPERS ----------------
         function getVerifiedInfoByEmail(email) {
             const key = window.normalizeEmail(email);
             if (!key) return null;
@@ -688,12 +841,17 @@
             } catch {}
         }
 
-        function notifyUser(title, body, toneFreq = 720) {
-            playTone(toneFreq, 0.22);
-            showToast(`${title}: ${body}`, '🔔');
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try { new Notification(title, { body }); } catch {}
-            }
+        function notifyUser(title, body, toneFreq = 720, meta = {}) {
+            pushNotification({
+                id: meta.id,
+                title,
+                body,
+                category: meta.category || 'system',
+                target: meta.target || { tab: 'khata' },
+                read: false,
+                soundFreq: toneFreq,
+                systemNotify: true
+            });
         }
 
         function saveState(sync = true) {
@@ -865,8 +1023,12 @@
                     timestamps: { created: nowStamp() }, deliveryPaid: null
                 };
                 extState.orders.unshift(order); saveExtState(); closeModal('orderModal'); renderOrders();
-                try { if (window.fbUpsertOrder) await window.fbUpsertOrder(order, false); notifyUser('নতুন অর্ডার', `Tx ${txId} পাঠানো হয়েছে`, 760); }
-                catch (err) { notifyUser('ক্লাউড এরর', err?.code || 'permission-denied', 420); }
+                try {
+                    if (window.fbUpsertOrder) await window.fbUpsertOrder(order, false);
+                    notifyUser('নতুন অর্ডার', `Tx ${txId} পাঠানো হয়েছে`, 760, { id: 'ord_create_' + txId, category: 'order', target: { type: 'order', orderId: txId } });
+                } catch (err) {
+                    notifyUser('ক্লাউড এরর', err?.code || 'permission-denied', 420, { id: 'ord_err_' + txId, category: 'error', target: { type: 'order', orderId: txId } });
+                }
                 openReceiptModal(txId);
             };
             if (editId) runProtectedAction('অর্ডার এডিট করবেন?', 'পরিবর্তন সেভ করতে পাসওয়ার্ড দিন।', saveAction);
@@ -891,7 +1053,7 @@
                 if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: o.status, lockedByManager: true, timestamps: o.timestamps });
                 if (window.fbSyncOrderToLedger) await window.fbSyncOrderToLedger(o, 'sent');
                 renderOrders(); renderDeliverySection();
-                notifyUser('অর্ডার কনফার্ম', `ডেলিভারি পার্সনকে পাঠানো হয়েছে (${o.txId})`, 880);
+                notifyUser('অর্ডার কনফার্ম', `ডেলিভারি পার্সনকে পাঠানো হয়েছে (${o.txId})`, 880, { id: 'ord_conf_' + id, category: 'order', target: { type: 'order', orderId: id } });
             });
         }
 
@@ -903,7 +1065,8 @@
                 o.status = 'cancelled'; o.lockedByManager = true; o.timestamps = { ...(o.timestamps || {}), cancelled: nowStamp() };
                 saveExtState();
                 if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: 'cancelled', lockedByManager: true, timestamps: o.timestamps });
-                renderOrders(); notifyUser('অর্ডার ক্যান্সেল', `${o.txId} ক্যান্সেল করা হয়েছে`, 420);
+                renderOrders();
+                notifyUser('অর্ডার ক্যান্সেল', `${o.txId} ক্যান্সেল করা হয়েছে`, 420, { id: 'ord_can_' + id, category: 'order', target: { type: 'order', orderId: id } });
             });
         }
 
@@ -947,7 +1110,7 @@
                 if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: 'delivered', deliveryPaid, timestamps: o.timestamps });
                 if (window.fbSyncOrderToLedger) await window.fbSyncOrderToLedger(o, 'delivered');
                 closeModal('deliveryCompleteModal'); renderOrders(); renderDeliverySection();
-                notifyUser('ডেলিভারি সম্পন্ন', `${o.txId} সম্পন্ন হয়েছে`, 920);
+                notifyUser('ডেলিভারি সম্পন্ন', `${o.txId} সম্পন্ন হয়েছে`, 920, { id: 'ord_del_' + id, category: 'order', target: { type: 'order', orderId: id } });
             });
         }
 
@@ -1007,7 +1170,8 @@
                 extState.settlements.unshift(item);
                 document.getElementById('settlementAmtInput').value = ''; document.getElementById('settlementNoteInput').value = '';
                 saveExtState(); if (window.fbSaveSettlement) await window.fbSaveSettlement(item);
-                renderDeliverySection(); notifyUser('জমা রিকোয়েস্ট', `৳ ${toBnNumber(amt)} পাঠানো হয়েছে`, 700);
+                renderDeliverySection();
+                notifyUser('জমা রিকোয়েস্ট', `৳ ${toBnNumber(amt)} পাঠানো হয়েছে`, 700, { id: 'set_' + item.id, category: 'settlement', target: { type: 'settlement' } });
             });
         }
         function confirmSettlementByDelivery(id) {
@@ -1015,7 +1179,8 @@
             runProtectedAction('জমা কনফার্ম করবেন?', 'টাকা বুঝে পেলে পাসওয়ার্ড দিন।', async () => {
                 const s = extState.settlements.find(x => x.id === id); if (s) s.status = 'confirmed';
                 saveExtState(); if (window.fbConfirmSettlement) await window.fbConfirmSettlement(id);
-                renderDeliverySection(); showToast('জমা কনফার্ম হয়েছে');
+                renderDeliverySection();
+                pushNotification({ id: 'set_conf_' + id, title: 'জমা কনফার্ম', body: 'ডেলিভারি জমা নিশ্চিত হয়েছে', category: 'settlement', target: { type: 'settlement' }, soundFreq: 860 });
             });
         }
         function addHouseholdExpense() {
@@ -1126,7 +1291,7 @@
                         if (res && res.ok) {
                             closeModal('transactionModal');
                             refreshUI();
-                            notifyUser('দ্বিপাক্ষিক লেনদেন', `${pairEmail} এর সাথে ৳ ${toBnNumber(amount)} সিঙ্ক হয়েছে`, 820);
+                            notifyUser('দ্বিপাক্ষিক লেনদেন', `${pairEmail} এর সাথে ৳ ${toBnNumber(amount)} সিঙ্ক হয়েছে`, 820, { id: 'pair_send_' + txId, category: 'pair_tx', target: { type: 'pair_ledger', pairId: res.pairId || '' } });
                             return;
                         }
                         showToast((res && res.message) || 'দ্বিপাক্ষিক সিঙ্ক হয়নি—খাতায় সেভ হচ্ছে', '⚠️');
@@ -1149,7 +1314,7 @@
                 saveState();
                 closeModal('transactionModal');
                 refreshUI();
-                showToast('খাতায় লেনদেন সেভ হয়েছে');
+                pushNotification({ id: 'loc_tx_' + txId, title: 'খাতায় লেনদেন', body: `৳ ${toBnNumber(amount)} সেভ হয়েছে`, category: 'local_tx', target: { tab: 'khata' }, soundFreq: 680 });
             } finally {
                 isSavingTx = false;
             }
@@ -1354,9 +1519,10 @@
         function clearSampleData() { appState = { customers: [], transactions: [], isSampleData: false }; saveState(); refreshUI(); }
         function refreshUI() { updateDashboard(); renderCustomers(); }
         let toastTimer = null;
-        function showToast(msg, icon = '✅') { const t = document.getElementById('toast'); document.getElementById('toastMessage').textContent = msg; document.getElementById('toastIcon').textContent = icon; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 2800); }
+        function showToast(msg, icon = '✅') { const t = document.getElementById('toast'); document.getElementById('toastMessage').textContent = msg; document.getElementById('toastIcon').textContent = icon; t.classList.remove('hidden'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3200); }
 
         window.addEventListener('DOMContentLoaded', () => {
+            loadNotifications();
             clearSignupPhoto();
             document.getElementById('fbSignupPhotoInput').addEventListener('change', e => readImageAsDataUrl(e.target.files[0], url => { pendingSignupPhotoData = url; document.getElementById('signupPhotoPreview').src = url; }));
             document.getElementById('custPhotoInput').addEventListener('change', e => readImageAsDataUrl(e.target.files[0], url => { pendingCustPhotoData = url; document.getElementById('custPhotoPreview').src = url; }));
@@ -1399,6 +1565,7 @@
             const db = firebase.firestore();
             let currentUser = null;
             let unsubOrders = null, unsubRate = null, unsubSet = null, unsubExp = null, unsubPair = null, unsubNotif = null, syncTimer = null;
+            let ordersSnapshotReady = false;
 
             function applyHeaderUser(name, photo) {
                 if (name) document.getElementById('headerTitle').textContent = name;
@@ -1413,6 +1580,18 @@
             window.fbLogout = () => auth.signOut();
             window.resendVerificationEmail = async () => { if (!currentUser) return; await currentUser.sendEmailVerification({ url: SHARE_URL }); showToast('ভেরিফিকেশন ইমেইল পাঠানো হয়েছে'); };
             window.sendPasswordReset = async () => { const email = currentUser && currentUser.email; if (!email) return; await auth.sendPasswordResetEmail(email, { url: SHARE_URL }); showToast('পাসওয়ার্ড রিসেট লিংক পাঠানো হয়েছে'); };
+
+            window.fbMarkNotificationRead = async (nid) => {
+                if (!currentUser || !nid) return;
+                await db.collection('notifications').doc(currentUser.uid).collection('items').doc(nid).set({ read: true }, { merge: true });
+            };
+            window.fbMarkAllNotificationsRead = async () => {
+                if (!currentUser) return;
+                const s = await db.collection('notifications').doc(currentUser.uid).collection('items').where('read', '==', false).get();
+                const batch = db.batch();
+                s.forEach(d => batch.set(d.ref, { read: true }, { merge: true }));
+                await batch.commit();
+            };
 
             window.fbUpdateProfile = async ({ name, photo }) => {
                 if (!currentUser) return;
@@ -1523,10 +1702,10 @@
                         txId, senderUid: myUid, targetUid, type, amount: Number(amount), note: note || '', createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                     tx.set(db.collection('notifications').doc(targetUid).collection('items').doc(txId), {
-                        senderUid: myUid, txId, type: 'pair_tx', amount: Number(amount), note: note || '', read: false, createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        senderUid: myUid, txId, pairId, title: 'নতুন দ্বিপাক্ষিক হিসাব', type: 'pair_tx', amount: Number(amount), note: note || '', read: false, createdAt: firebase.firestore.FieldValue.serverTimestamp()
                     });
                 });
-                return { ok: true };
+                return { ok: true, pairId };
             };
 
             window.fbFetchPairEntries = async (pairId) => {
@@ -1567,7 +1746,10 @@
                 await db.collection('users').doc(res.user.uid).set({ email: em, profile: { name: res.user.displayName || '', email: em, photo: res.user.photoURL || '', emailVerified: Boolean(res.user.emailVerified) } }, { merge: true });
             };
 
-            function cleanup() { [unsubOrders, unsubRate, unsubSet, unsubExp, unsubPair, unsubNotif].forEach(u => u && u()); }
+            function cleanup() {
+                [unsubOrders, unsubRate, unsubSet, unsubExp, unsubPair, unsubNotif].forEach(u => u && u());
+                ordersSnapshotReady = false;
+            }
 
             auth.onAuthStateChanged(async (user) => {
                 currentUser = user; cleanup();
@@ -1591,9 +1773,19 @@
                 unsubRate = db.collection('config').doc(biz).onSnapshot(d => { if (d.exists && d.data().sarRate) { extState.sarRate = Number(d.data().sarRate); document.getElementById('headerRateVal').textContent = extState.sarRate.toFixed(2); } });
                 const q = extState.role === 'customer' ? db.collection('orders').where('customerUid', '==', user.uid) : db.collection('orders').where('businessId', '==', biz);
                 unsubOrders = q.onSnapshot(s => {
-                    const prev = extState.orders.length; const rows = []; s.forEach(d => rows.push({ id: d.id, ...d.data() }));
+                    const rows = []; s.forEach(d => rows.push({ id: d.id, ...d.data() }));
                     extState.orders = rows; saveExtState(); renderOrders(); renderDeliverySection();
-                    if (rows.length > prev) playTone(780, 0.2);
+                    if (ordersSnapshotReady) {
+                        s.docChanges().forEach(ch => {
+                            const o = ch.doc.data() || {};
+                            if (ch.type === 'added' && extState.role !== 'customer' && o.customerUid !== user.uid) {
+                                notifyUser('নতুন অর্ডার এসেছে', `${o.customerName || o.customerEmail || 'কাস্টমার'} • ৳ ${toBnNumber(o.amountBdt)}`, 880, { id: 'ord_live_' + ch.doc.id, category: 'order', target: { type: 'order', orderId: ch.doc.id } });
+                            } else if (ch.type === 'modified') {
+                                notifyUser('অর্ডার আপডেট', `${o.txId || ch.doc.id} → ${o.status}`, 740, { id: 'ord_mod_' + ch.doc.id + '_' + (o.status || ''), category: 'order', target: { type: 'order', orderId: ch.doc.id } });
+                            }
+                        });
+                    }
+                    ordersSnapshotReady = true;
                 });
 
                 unsubPair = db.collection('pairLedgers').where('participants', 'array-contains', user.uid).onSnapshot(s => {
@@ -1601,12 +1793,21 @@
                     extState.pairLedgers = rows; saveExtState(); refreshUI();
                 });
 
-                unsubNotif = db.collection('notifications').doc(user.uid).collection('items').where('read', '==', false).onSnapshot(s => {
+                unsubNotif = db.collection('notifications').doc(user.uid).collection('items').limit(50).onSnapshot(s => {
                     s.docChanges().forEach(ch => {
-                        if (ch.type === 'added') {
-                            const n = ch.doc.data();
-                            notifyUser('নতুন দ্বিপাক্ষিক হিসাব', `৳ ${toBnNumber(n.amount)} (${n.txId})`, 860);
-                            ch.doc.ref.set({ read: true }, { merge: true }).catch(() => {});
+                        if (ch.type === 'added' || ch.type === 'modified') {
+                            const n = ch.doc.data() || {};
+                            const isNewUnread = ch.type === 'added' && !n.read;
+                            pushNotification({
+                                id: ch.doc.id,
+                                title: n.title || (n.type === 'pair_tx' ? 'নতুন দ্বিপাক্ষিক হিসাব' : 'নোটিফিকেশন'),
+                                body: `৳ ${toBnNumber(n.amount || 0)}${n.note ? ' • ' + n.note : ''} (${n.txId || ch.doc.id})`,
+                                category: n.type || 'pair_tx',
+                                target: n.pairId ? { type: 'pair_ledger', pairId: n.pairId } : { tab: 'khata' },
+                                read: Boolean(n.read),
+                                soundFreq: 860,
+                                systemNotify: isNewUnread
+                            });
                         }
                     });
                 });

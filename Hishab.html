@@ -1256,9 +1256,26 @@
             document.getElementById('txCustomerId').addEventListener('change', () => { const cust = appState.customers.find(c => c.id === document.getElementById('txCustomerId').value); if (cust) { document.getElementById('txTargetNumber').value = (cust.phone && !cust.phone.includes('@')) ? cust.phone : ''; if (cust.phone && cust.phone.includes('@')) document.getElementById('txPairEmail').value = cust.phone; } });
             loadExtState(); updateRateDisplay(extState.sarRate || 33.30); applyRoleTheme(extState.role); syncBottomNavActive('khata');
             try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (raw && Array.isArray(raw.customers)) appState = raw; } catch {}
-            refreshUI(); renderOrders(); renderDeliverySection(); renderDirectoryContacts();
+            
+                    refreshUI(); renderOrders(); renderDeliverySection(); renderDirectoryContacts();
         });
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then((reg) => {
+                    reg.update().catch(() => {});
+                }).catch(() => {});
+            });
+
+            let swReloaded = false;
+            navigator.serviceWorker.addEventListener('controllerchange', () => {
+                if (swReloaded) return;
+                swReloaded = true;
+                window.location.reload();
+            });
+        }
     </script>
+
 
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>

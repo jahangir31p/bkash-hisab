@@ -580,6 +580,7 @@
         let pendingSignupPhotoData = '';
         let isCurrentUserVerified = false;
         let currentProfilePhoto = '';
+        let isSavingTx = false;
 
         function toBnNumber(n) { return Math.round(Number(n) || 0).toLocaleString('en-US').replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
         function formatDateBn(dateStr) {
@@ -1040,37 +1041,60 @@
             if (preId) sel.value = preId;
             const cust = appState.customers.find(c => c.id === sel.value);
             document.getElementById('txPairEmail').value = (cust && cust.phone && cust.phone.includes('@')) ? cust.phone : '';
-            document.getElementById('txTargetNumber').value = cust ? (cust.phone || '') : '';
+            document.getElementById('txTargetNumber').value = (cust && cust.phone && !cust.phone.includes('@')) ? cust.phone : '';
             document.getElementById('txAmount').value = ''; document.getElementById('txNote').value = '';
             document.getElementById('transactionModal').classList.remove('hidden');
         }
 
         async function saveTransaction() {
-            const customerId = document.getElementById('txCustomerId').value;
-            const pairEmail = window.normalizeEmail(document.getElementById('txPairEmail').value);
-            const type = document.getElementById('txType').value;
-            const targetNumber = document.getElementById('txTargetNumber').value.trim();
-            const amount = parseFloat(document.getElementById('txAmount').value) || 0;
-            const note = document.getElementById('txNote').value.trim();
-            if (amount <= 0) return;
+            if (isSavingTx) return;
+            isSavingTx = true;
+            try {
+                const customerId = document.getElementById('txCustomerId').value;
+                const pairEmail = window.normalizeEmail(document.getElementById('txPairEmail').value);
+                const type = document.getElementById('txType').value;
+                const rawTarget = document.getElementById('txTargetNumber').value.trim();
+                const targetNumber = rawTarget.includes('@') ? '' : rawTarget;
+                const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+                const note = document.getElementById('txNote').value.trim();
+                if (amount <= 0) { showToast('সঠিক টাকা লিখুন', '⚠️'); return; }
 
-            const txId = generateTxId();
-            appState.isSampleData = false;
+                const txId = generateTxId();
+                appState.isSampleData = false;
 
-            if (pairEmail && window.fbCreatePairTransaction) {
-                const res = await window.fbCreatePairTransaction({ pairEmail, type, amount, note, txId });
-                if (res.ok) {
-                    closeModal('transactionModal'); refreshUI();
-                    notifyUser('দ্বিপাক্ষিক লেনদেন', `${pairEmail} এর সাথে ৳ ${toBnNumber(amount)} সিঙ্ক হয়েছে`, 820);
-                    return;
+                if (pairEmail && window.fbCreatePairTransaction) {
+                    try {
+                        const res = await window.fbCreatePairTransaction({ pairEmail, type, amount, note, txId });
+                        if (res && res.ok) {
+                            closeModal('transactionModal');
+                            refreshUI();
+                            notifyUser('দ্বিপাক্ষিক লেনদেন', `${pairEmail} এর সাথে ৳ ${toBnNumber(amount)} সিঙ্ক হয়েছে`, 820);
+                            return;
+                        }
+                        showToast((res && res.message) || 'দ্বিপাক্ষিক সিঙ্ক হয়নি—খাতায় সেভ হচ্ছে', '⚠️');
+                    } catch (err) {
+                        showToast('দ্বিপাক্ষিক এরর: ' + (err?.code || 'failed'), '⚠️');
+                    }
                 }
-                showToast(res.message || 'দ্বিপাক্ষিক সিঙ্ক হয়নি', '⚠️');
-            }
 
-            if (!customerId || customerId === '__pair__') { showToast('কাস্টমার বা ভেরিফাইড জিমেইল দিন', '⚠️'); return; }
-            appState.transactions.push({ id: txId, txId, customerId, type, targetNumber, amount, date: getTodayISO(), note, updatedAt: nowStamp() });
-            recordSharedLedgerHistory(customerId, type, `${type}: ${amount} (${note})`);
-            saveState(); closeModal('transactionModal'); refreshUI();
+                const targetCustId = (customerId && customerId !== '__pair__') ? customerId : (appState.customers[0]?.id || '');
+                if (!targetCustId) {
+                    const fallbackId = 'cust_pair_' + (pairEmail || 'local');
+                    if (!appState.customers.some(c => c.id === fallbackId)) {
+                        appState.customers.push({ id: fallbackId, name: pairEmail || 'খাতা', phone: pairEmail || targetNumber || '', note: 'লোকাল এন্ট্রি', photo: '', createdAt: getTodayISO() });
+                    }
+                    appState.transactions.push({ id: txId, txId, customerId: fallbackId, type, targetNumber, amount, date: getTodayISO(), note, updatedAt: nowStamp() });
+                } else {
+                    appState.transactions.push({ id: txId, txId, customerId: targetCustId, type, targetNumber, amount, date: getTodayISO(), note, updatedAt: nowStamp() });
+                    recordSharedLedgerHistory(targetCustId, type, `${type}: ${amount} (${note})`);
+                }
+                saveState();
+                closeModal('transactionModal');
+                refreshUI();
+                showToast('খাতায় লেনদেন সেভ হয়েছে');
+            } finally {
+                isSavingTx = false;
+            }
         }
 
         function getCustomerStats(id) {
@@ -1241,7 +1265,10 @@
             document.getElementById('editProfilePhotoInput').addEventListener('change', e => readImageAsDataUrl(e.target.files[0], url => { pendingProfilePhotoData = url; document.getElementById('editProfilePhotoPreview').src = url; }));
             document.getElementById('txCustomerId').addEventListener('change', () => {
                 const cust = appState.customers.find(c => c.id === document.getElementById('txCustomerId').value);
-                if (cust) { document.getElementById('txTargetNumber').value = cust.phone || ''; if (cust.phone && cust.phone.includes('@')) document.getElementById('txPairEmail').value = cust.phone; }
+                if (cust) {
+                    document.getElementById('txTargetNumber').value = (cust.phone && !cust.phone.includes('@')) ? cust.phone : '';
+                    if (cust.phone && cust.phone.includes('@')) document.getElementById('txPairEmail').value = cust.phone;
+                }
             });
 
             loadExtState();
@@ -1249,8 +1276,7 @@
             applyRoleTheme(extState.role);
             try {
                 const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
-                if (extState.role !== 'customer' && raw && Array.isArray(raw.customers)) appState = raw;
-                else appState = { isSampleData: false, customers: [], transactions: [] };
+                if (raw && Array.isArray(raw.customers)) appState = raw;
             } catch {}
             refreshUI(); renderOrders(); renderDeliverySection(); renderDirectoryContacts();
         });
@@ -1345,7 +1371,8 @@
             window.fbCreatePairTransaction = async ({ pairEmail, type, amount, note, txId }) => {
                 if (!currentUser) return { ok: false, message: 'লগইন নেই' };
                 if (!currentUser.emailVerified) return { ok: false, message: 'আগে নিজের ইমেইল ভেরিফাই করুন' };
-                const snap = await db.collection('users').where('profile.email', '==', pairEmail).limit(1).get();
+                let snap = await db.collection('users').where('profile.email', '==', pairEmail).limit(1).get();
+                if (snap.empty) snap = await db.collection('users').where('email', '==', pairEmail).limit(1).get();
                 if (snap.empty) return { ok: false, message: 'এই জিমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি' };
                 const targetDoc = snap.docs[0];
                 const targetUid = targetDoc.id;
@@ -1412,7 +1439,7 @@
                     await cred.user.sendEmailVerification({ url: SHARE_URL });
                     await cred.user.updateProfile({ displayName: name });
                     await db.collection('users').doc(cred.user.uid).set({
-                        role, businessId: biz, emailVerified: false,
+                        role, businessId: biz, emailVerified: false, email,
                         profile: { name, email, photo: pendingSignupPhotoData || '', emailVerified: false }
                     }, { merge: true });
                 } catch (e) { document.getElementById('emailAuthMsg').textContent = e.message; }
@@ -1420,7 +1447,8 @@
 
             document.getElementById('fbGoogleBtn').onclick = async () => {
                 const res = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
-                await db.collection('users').doc(res.user.uid).set({ profile: { name: res.user.displayName || '', email: window.normalizeEmail(res.user.email || ''), photo: res.user.photoURL || '', emailVerified: Boolean(res.user.emailVerified) } }, { merge: true });
+                const em = window.normalizeEmail(res.user.email || '');
+                await db.collection('users').doc(res.user.uid).set({ email: em, profile: { name: res.user.displayName || '', email: em, photo: res.user.photoURL || '', emailVerified: Boolean(res.user.emailVerified) } }, { merge: true });
             };
 
             function cleanup() { [unsubOrders, unsubRate, unsubSet, unsubExp, unsubPair, unsubNotif].forEach(u => u && u()); }
@@ -1440,7 +1468,7 @@
                 const prof = uData.profile || {};
                 applyHeaderUser(prof.name || user.displayName || 'হিসাব খাতা', prof.photo || user.photoURL || '');
                 if (isCurrentUserVerified && !uData.emailVerified) {
-                    db.collection('users').doc(user.uid).set({ emailVerified: true, profile: { emailVerified: true } }, { merge: true }).catch(() => {});
+                    db.collection('users').doc(user.uid).set({ emailVerified: true, email: window.normalizeEmail(user.email || ''), profile: { emailVerified: true } }, { merge: true }).catch(() => {});
                 }
                 extState.businessId = biz; saveExtState(); applyRoleTheme(role);
 
@@ -1473,7 +1501,7 @@
                     const bSnap = await db.collection('users').doc(user.uid).collection('backups').doc('latest').get();
                     if (bSnap.exists && bSnap.data().data) { appState = bSnap.data().data; refreshUI(); }
                 } else {
-                    appState = { isSampleData: false, customers: [], transactions: [] }; refreshUI();
+                    refreshUI();
                 }
                 document.getElementById('cloudSyncStatus').textContent = 'ক্লাউডে সিঙ্ক চালু';
             });

@@ -1,5 +1,5 @@
-const CACHE_NAME = 'hisab-khata-v20261226-2';
-const ASSETS = [
+const CACHE_NAME = 'hisab-khata-live';
+const CORE_ASSETS = [
   './',
   './Hishab.html',
   './manifest.json'
@@ -8,7 +8,7 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
+      .then((cache) => cache.addAll(CORE_ASSETS))
       .catch(() => Promise.resolve())
   );
   self.skipWaiting();
@@ -39,15 +39,15 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // শুধু http/https ও নিজের অরিজিনের রিকোয়েস্ট হ্যান্ডেল করুন (Firebase/CDN-এ হস্তক্ষেপ নয়)
   const isHttp = url.protocol === 'http:' || url.protocol === 'https:';
   const isSameOrigin = url.origin === self.location.origin;
   if (!isHttp || !isSameOrigin) return;
 
-  // HTML নেভিগেশনে Network-First, ব্যাকআপে Cache
-  if (req.mode === 'navigate' || url.pathname.endsWith('/Hishab.html') || url.pathname.endsWith('.html')) {
+  // HTML ও মেইন পেজে সবসময় Network-First (নতুন Hishab.html এলে সাথে সাথে পাবে)
+  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+  if (isHtml) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-store' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
@@ -60,20 +60,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // স্ট্যাটিক অ্যাসেটে Stale-While-Revalidate (নিরাপদ ক্যাশ চেকসহ)
+  // বাকি স্ট্যাটিক ফাইলে Network-First, অফলাইনে Cache ব্যাকআপ
   event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+    fetch(req)
+      .then((res) => {
+        if (res && res.ok && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req))
   );
 });

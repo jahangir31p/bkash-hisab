@@ -44,6 +44,15 @@
             will-change: transform;
             animation: marqueeRtl 16s linear infinite;
         }
+        .receipt-cut {
+            background-image: radial-gradient(circle at 0 50%, transparent 6px, #f8fafc 6.5px), radial-gradient(circle at 100% 50%, transparent 6px, #f8fafc 6.5px);
+        }
+        @media print {
+            body * { visibility: hidden !important; }
+            #receiptModal, #receiptModal * { visibility: visible !important; }
+            #receiptModal { position: fixed !important; inset: 0 !important; background: #fff !important; padding: 0 !important; }
+            .no-print { display: none !important; }
+        }
     </style>
 </head>
 <body class="min-h-screen pb-28 select-none role-customer">
@@ -206,6 +215,17 @@
                 </div>
             </div>
 
+            <!-- Manager-only Reset Controls -->
+            <div id="managerResetBox" class="hidden bg-rose-50/80 border border-rose-200 rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs font-bold text-rose-900">ম্যানেজার হিসাব রিসেট</div>
+                        <div class="text-[10px] text-rose-700">শূন্য করলে লাস্ট হিসাব হিস্টোরিতে সংরক্ষিত থাকবে</div>
+                    </div>
+                    <button type="button" onclick="requestResetSettlementBox()" class="px-3 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold shrink-0">হিসাব শূন্য করুন</button>
+                </div>
+            </div>
+
             <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
                 <h3 class="text-sm font-bold">জমা রিকোয়েস্ট (ম্যানেজার → ডেলিভারি পার্সন)</h3>
                 <div class="flex gap-2">
@@ -224,6 +244,15 @@
                 </div>
                 <button type="button" onclick="addHouseholdExpense()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">খরচ যুক্ত করুন</button>
                 <div id="expensesList" class="space-y-2 pt-1"></div>
+            </div>
+
+            <!-- Last Reset / Settlement History -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-bold">লাস্ট হিসাব হিস্টোরি</h3>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">আর্কাইভ</span>
+                </div>
+                <div id="resetHistoryList" class="space-y-2"></div>
             </div>
         </div>
 
@@ -511,15 +540,70 @@
         </div>
     </div>
 
-    <!-- RECEIPT MODAL -->
-    <div id="receiptModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-3xl p-5 space-y-3 shadow-2xl">
-            <div class="flex items-center justify-between border-b pb-2">
-                <h3 class="text-base font-bold text-slate-900">অর্ডার রিসিট</h3>
-                <button type="button" onclick="closeModal('receiptModal')" class="p-1.5 rounded-xl bg-slate-100">✕</button>
+    <!-- PHOTOSHOP-STYLE RECEIPT MODAL -->
+    <div id="receiptModal" class="fixed inset-0 z-50 hidden bg-slate-900/80 flex items-center justify-center p-3 overflow-y-auto">
+        <div class="w-full max-w-sm space-y-2.5 my-auto">
+            <div class="flex items-center justify-between px-1 no-print">
+                <span class="text-xs font-bold text-white/90">ডিজিটাল রিসিট প্রিভিউ</span>
+                <button type="button" onclick="closeModal('receiptModal')" class="px-2.5 py-1 rounded-xl bg-white/15 text-white text-xs font-bold">✕ বন্ধ</button>
             </div>
-            <pre id="receiptPreviewText" class="text-xs bg-slate-50 p-3 rounded-2xl border border-slate-200 whitespace-pre-wrap"></pre>
-            <button type="button" onclick="downloadActiveReceipt()" class="w-full py-3 rounded-xl bg-bkash text-white text-sm font-bold">রিসিট ডাউনলোড করুন</button>
+
+            <div id="receiptCardDesign" class="bg-white rounded-3xl overflow-hidden shadow-2xl border border-slate-200 relative">
+                <!-- Top Brand Banner + Logo -->
+                <div class="bg-gradient-to-br from-slate-950 via-bkash to-rose-600 text-white p-4 relative overflow-hidden">
+                    <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10"></div>
+                    <div class="absolute -left-8 -bottom-10 w-24 h-24 rounded-full bg-amber-300/15"></div>
+                    <div class="relative flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur border border-white/30 p-1 flex items-center justify-center shrink-0 overflow-hidden shadow-lg">
+                                <img id="receiptBrandLogo" src="" alt="Logo" class="w-full h-full object-cover rounded-xl hidden">
+                                <svg id="receiptDefaultLogo" class="w-7 h-7 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[10px] uppercase tracking-widest text-amber-300 font-extrabold">OFFICIAL RECEIPT</div>
+                                <h3 id="receiptBrandTitle" class="text-base font-extrabold leading-tight truncate">হিসাব খাতা</h3>
+                                <p id="receiptBrandSub" class="text-[10px] text-white/80 truncate">ভেরিফাইড ট্রানজেকশন স্লিপ</p>
+                            </div>
+                        </div>
+                        <span id="receiptStatusPill" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-white text-slate-900 shrink-0 shadow">সম্পন্ন</span>
+                    </div>
+                </div>
+
+                <!-- Cut Line -->
+                <div class="receipt-cut h-4 bg-slate-50 border-b border-dashed border-slate-300 flex items-center justify-between px-4">
+                    <span class="text-[10px] font-bold text-slate-400">Tx ID</span>
+                    <span id="receiptTxCode" class="text-[11px] font-extrabold text-slate-700 tracking-wide">TX-...</span>
+                </div>
+
+                <!-- Body -->
+                <div class="p-4 space-y-3 bg-slate-50/60">
+                    <div class="bg-white rounded-2xl p-3 border border-slate-200/80 flex items-center justify-between">
+                        <div>
+                            <div class="text-[10px] text-slate-400 font-bold">মোট অ্যামাউন্ট</div>
+                            <div id="receiptMainBdt" class="text-xl font-extrabold text-slate-900">৳ ০</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-[10px] text-slate-400 font-bold">রিয়াল হিসাব</div>
+                            <div id="receiptMainSar" class="text-sm font-extrabold text-bkash">0.00 SAR</div>
+                        </div>
+                    </div>
+
+                    <div id="receiptMetaRows" class="bg-white rounded-2xl p-3 border border-slate-200/80 space-y-1.5 text-xs"></div>
+
+                    <div class="flex items-center justify-between pt-1 text-[10px] text-slate-400">
+                        <span id="receiptFooterDate">-</span>
+                        <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">✓ VERIFIED SLIP</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 no-print">
+                <button type="button" onclick="downloadReceiptPng()" class="py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-lg">PNG সেভ</button>
+                <button type="button" onclick="window.print()" class="py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold shadow-lg">প্রিন্ট</button>
+                <button type="button" onclick="downloadActiveReceipt()" class="py-2.5 rounded-xl bg-white text-slate-800 text-xs font-bold shadow-lg">TXT</button>
+            </div>
         </div>
     </div>
 
@@ -740,6 +824,7 @@
         let extState = {
             role: 'customer', businessId: 'jahangir_biz', sarRate: 33.30,
             orderStatusTab: 'pending', orders: [], settlements: [], expenses: [],
+            resetHistory: [],
             dirContacts: [], sharedThreads: {}, pairLedgers: []
         };
         let notificationsList = [];
@@ -763,6 +848,7 @@
         let passwordVerifyCallback = null;
         let activeReceiptText = '';
         let activeReceiptId = '';
+        let activeReceiptOrder = null;
         let pendingCustPhotoData = '';
         let pendingProfilePhotoData = '';
         let pendingSignupPhotoData = '';
@@ -1012,7 +1098,7 @@
         function notifyUser(title, body, toneFreq = 720, meta = {}) { pushNotification({ id: meta.id, title, body, category: meta.category || 'system', target: meta.target || { tab: 'khata' }, targetRole: meta.targetRole || extState.role, recipientUid: meta.recipientUid || (window.fbGetCurrentUid ? window.fbGetCurrentUid() : ''), read: false, soundFreq: toneFreq, systemNotify: true }); }
         function saveState(sync = true) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); if (sync && extState.role !== 'customer' && window.fbScheduleBackup) window.fbScheduleBackup(); } catch {} }
         function saveExtState() { try { localStorage.setItem(EXT_STORAGE_KEY, JSON.stringify(extState)); } catch {} }
-        function loadExtState() { try { Object.assign(extState, JSON.parse(localStorage.getItem(EXT_STORAGE_KEY) || '{}')); } catch {} }
+        function loadExtState() { try { Object.assign(extState, JSON.parse(localStorage.getItem(EXT_STORAGE_KEY) || '{}')); if (!Array.isArray(extState.resetHistory)) extState.resetHistory = []; } catch {} }
 
         function syncOrderTabLabelsByRole() {
             const acceptedBtn = document.getElementById('ord-st-accepted');
@@ -1046,6 +1132,8 @@
             document.getElementById('bottomNavDelivery').classList.toggle('hidden', isCust);
             document.getElementById('mainNavTabs').classList.toggle('grid-cols-3', isCust);
             document.getElementById('mainNavTabs').classList.toggle('grid-cols-4', !isCust);
+            const resetBox = document.getElementById('managerResetBox');
+            if (resetBox) resetBox.classList.toggle('hidden', extState.role !== 'manager');
             if (isCust && !document.getElementById('main-tab-delivery').classList.contains('hidden')) switchMainTab('khata');
             syncOrderTabLabelsByRole();
             loadNotifications();
@@ -1097,8 +1185,158 @@
             if (o.channel === 'bank' && o.bankInfo) details.push(`ব্যাংক: ${o.bankInfo}`);
             return ['=== হিসাব খাতা রিসিট ===', `Tx ID: ${o.txId}`, `নাম: ${o.customerName || ''}`, `ধরন: ${o.channel}`, ...details, `অ্যামাউন্ট: ${Number(o.amountSar || 0).toFixed(2)} SAR (৳ ${Math.round(o.amountBdt || 0)})`, `জমা: ${Number(o.paidSar || 0).toFixed(2)} SAR`, rentLine, `স্ট্যাটাস: ${formatOrderStatusForRole(o.status)}`, `তৈরি: ${o.timestamps?.created || ''}`].filter(Boolean).join('\n');
         }
-        function openReceiptModal(orderId) { const o = extState.orders.find(x => x.id === orderId || x.txId === orderId); if (!o) return; activeReceiptId = o.txId || o.id; activeReceiptText = buildReceiptText(o); document.getElementById('receiptPreviewText').textContent = activeReceiptText; document.getElementById('receiptModal').classList.remove('hidden'); }
+        function openReceiptModal(orderId) {
+            const o = extState.orders.find(x => x.id === orderId || x.txId === orderId);
+            if (!o) return;
+            activeReceiptOrder = o;
+            activeReceiptId = o.txId || o.id;
+            activeReceiptText = buildReceiptText(o);
+
+            const brandName = (document.getElementById('headerTitle')?.textContent || 'হিসাব খাতা').trim();
+            document.getElementById('receiptBrandTitle').textContent = brandName;
+            document.getElementById('receiptBrandSub').textContent = `বিজনেস: ${extState.businessId || 'jahangir_biz'}`;
+
+            const logoImg = document.getElementById('receiptBrandLogo');
+            const defLogo = document.getElementById('receiptDefaultLogo');
+            if (currentProfilePhoto) {
+                logoImg.src = currentProfilePhoto;
+                logoImg.classList.remove('hidden');
+                defLogo.classList.add('hidden');
+            } else {
+                logoImg.classList.add('hidden');
+                defLogo.classList.remove('hidden');
+            }
+
+            const statusLabel = formatOrderStatusForRole(o.status, extState.role);
+            const pill = document.getElementById('receiptStatusPill');
+            pill.textContent = statusLabel;
+            pill.className = 'px-2.5 py-1 rounded-full text-[10px] font-extrabold shrink-0 shadow ' + (
+                o.status === 'delivered' ? 'bg-emerald-300 text-slate-950'
+                : o.status === 'cancelled' ? 'bg-rose-200 text-rose-950'
+                : 'bg-amber-300 text-slate-950'
+            );
+
+            document.getElementById('receiptTxCode').textContent = o.txId || o.id;
+            document.getElementById('receiptMainBdt').textContent = `৳ ${toBnNumber(o.amountBdt)}`;
+            document.getElementById('receiptMainSar').textContent = `${Number(o.amountSar || 0).toFixed(2)} SAR`;
+            document.getElementById('receiptFooterDate').textContent = o.timestamps?.created || nowStamp();
+
+            const disp = resolveOrderCustomerDisplay(o);
+            const rows = [
+                ['কাস্টমার', `${disp.name}${disp.verified ? ' (✓ ভেরিফাইড)' : ''}`],
+                ['চ্যানেল', o.channel || '-'],
+                ...(o.channel === 'mobile_recharge' ? [['অপারেটর / নম্বর', `${o.rechargeOperator || '-'} / ${o.rechargeNumber || '-'}`]] : []),
+                ...(['bkash', 'nagad', 'rocket'].includes(o.channel) && o.number ? [['নম্বর', o.number]] : []),
+                ...(o.channel === 'cash' && o.cashInfo ? [['গ্রহীতা', `${o.cashInfo.name || '-'} • ${o.cashInfo.phone || '-'}`], ['ঠিকানা', o.cashInfo.address || '-']] : []),
+                ...(o.channel === 'bank' && o.bankInfo ? [['ব্যাংক', o.bankInfo]] : []),
+                ['জমা', `${Number(o.paidSar || 0).toFixed(2)} SAR`],
+                ['রেট', `1 SAR = ${Number(o.rateSnapshot || extState.sarRate || 33.3).toFixed(2)} ৳`],
+                ['ভাড়া তথ্য', o.status === 'delivered' ? (o.deliveryPaid?.rentCollectedFlag ? `ভাড়া রেখেছে (+৳ ${toBnNumber(o.deliveryPaid.rentAmt || 0)})` : 'ভাড়া রাখিনি') : formatRentPolicyLabel(o.rentPolicy)]
+            ];
+            document.getElementById('receiptMetaRows').innerHTML = rows.map(([k, v]) => `
+                <div class="flex items-start justify-between gap-3 py-0.5 border-b border-slate-100 last:border-0">
+                    <span class="text-slate-500 shrink-0">${escapeHtml(k)}</span>
+                    <span class="font-bold text-slate-900 text-right break-all">${escapeHtml(v)}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('receiptModal').classList.remove('hidden');
+        }
         function downloadActiveReceipt() { if (!activeReceiptText) return; const blob = new Blob([activeReceiptText], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `receipt_${activeReceiptId}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 800); }
+        function downloadReceiptPng() {
+            const o = activeReceiptOrder;
+            if (!o) return;
+            const canvas = document.createElement('canvas');
+            const W = 900, H = 1240;
+            canvas.width = W;
+            canvas.height = H;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(0, 0, W, H);
+
+            const cardX = 56, cardY = 56, cardW = W - 112, cardH = H - 112;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(cardX, cardY, cardW, cardH, 40);
+            ctx.fill();
+
+            const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + 240);
+            grad.addColorStop(0, '#0f172a');
+            grad.addColorStop(0.55, '#E2136E');
+            grad.addColorStop(1, '#e11d48');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(cardX, cardY, cardW, 240, [40, 40, 0, 0]);
+            ctx.fill();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.18)';
+            ctx.beginPath();
+            ctx.roundRect(cardX + 36, cardY + 54, 112, 112, 28);
+            ctx.fill();
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 48px "Hind Siliguri", sans-serif';
+            ctx.fillText('🧾', cardX + 62, cardY + 128);
+
+            const brandTitle = (document.getElementById('headerTitle')?.textContent || 'হিসাব খাতা').trim();
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 20px sans-serif';
+            ctx.fillText('OFFICIAL RECEIPT', cardX + 172, cardY + 86);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 40px "Hind Siliguri", sans-serif';
+            ctx.fillText(brandTitle.slice(0, 24), cardX + 172, cardY + 136);
+            ctx.fillStyle = 'rgba(255,255,255,0.85)';
+            ctx.font = '22px "Hind Siliguri", sans-serif';
+            ctx.fillText(o.txId || o.id, cardX + 172, cardY + 176);
+
+            ctx.fillStyle = '#f8fafc';
+            ctx.fillRect(cardX + 36, cardY + 280, cardW - 72, 170);
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 24px "Hind Siliguri", sans-serif';
+            ctx.fillText('মোট অ্যামাউন্ট', cardX + 68, cardY + 332);
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 54px "Hind Siliguri", sans-serif';
+            ctx.fillText(`৳ ${toBnNumber(o.amountBdt)}`, cardX + 68, cardY + 408);
+            ctx.fillStyle = '#E2136E';
+            ctx.font = 'bold 30px "Hind Siliguri", sans-serif';
+            ctx.fillText(`${Number(o.amountSar || 0).toFixed(2)} SAR`, cardX + cardW - 250, cardY + 398);
+
+            const disp = resolveOrderCustomerDisplay(o);
+            const lines = [
+                ['স্ট্যাটাস', formatOrderStatusForRole(o.status, extState.role)],
+                ['কাস্টমার', disp.name],
+                ['চ্যানেল', o.channel || '-'],
+                ['জমা', `${Number(o.paidSar || 0).toFixed(2)} SAR`],
+                ['ভাড়া তথ্য', o.status === 'delivered' ? (o.deliveryPaid?.rentCollectedFlag ? `ভাড়া রেখেছে (+৳ ${toBnNumber(o.deliveryPaid.rentAmt || 0)})` : 'ভাড়া রাখিনি') : formatRentPolicyLabel(o.rentPolicy)],
+                ['তারিখ', o.timestamps?.created || nowStamp()]
+            ];
+            let y = cardY + 520;
+            lines.forEach(([k, v]) => {
+                ctx.fillStyle = '#64748b';
+                ctx.font = '26px "Hind Siliguri", sans-serif';
+                ctx.fillText(k, cardX + 56, y);
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 26px "Hind Siliguri", sans-serif';
+                ctx.fillText(String(v).slice(0, 36), cardX + 260, y);
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.moveTo(cardX + 56, y + 22);
+                ctx.lineTo(cardX + cardW - 56, y + 22);
+                ctx.stroke();
+                y += 78;
+            });
+
+            ctx.fillStyle = '#059669';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText('✓ VERIFIED DIGITAL RECEIPT', cardX + 56, cardY + cardH - 54);
+
+            const url = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `receipt_${activeReceiptId}.png`;
+            a.click();
+            showToast('PNG রিসিট ডাউনলোড হয়েছে', '🖼️');
+        }
         function openOrderModal(orderId = null) {
             document.getElementById('editOrderId').value = orderId || ''; document.getElementById('ordRateReadonly').value = `1 SAR = ${extState.sarRate.toFixed(2)} ৳`;
             if (orderId) { const o = extState.orders.find(x => x.id === orderId); if (!o || o.lockedByManager) { showToast('কনফার্ম হওয়ার পর এডিট করা যাবে না', '🔒'); return; } document.getElementById('ordChannel').value = o.channel; document.getElementById('ordOperator').value = o.rechargeOperator || 'gp'; document.getElementById('ordRechargeNumber').value = o.rechargeNumber || ''; document.getElementById('ordNumber').value = o.number || ''; document.getElementById('ordCashName').value = o.cashInfo?.name || ''; document.getElementById('ordCashAddress').value = o.cashInfo?.address || ''; document.getElementById('ordCashPhone').value = o.cashInfo?.phone || ''; document.getElementById('ordBankInfo').value = o.bankInfo || ''; document.getElementById('ordCurrency').value = o.currency || 'SAR'; document.getElementById('ordAmountInput').value = o.currency === 'BDT' ? o.amountBdt : o.amountSar; document.getElementById('ordPaidSarInput').value = o.paidSar || 0; }
@@ -1318,26 +1556,92 @@
             }).join('');
         }
 
-        function sendSettlementRequest() { if (extState.role !== 'manager') return; const amt = parseFloat(document.getElementById('settlementAmtInput').value) || 0; const note = document.getElementById('settlementNoteInput').value.trim(); if (amt <= 0) return; runProtectedAction('জমা রিকোয়েস্ট পাঠাবেন?', `৳ ${toBnNumber(amt)} জমা পাঠাতে পাসওয়ার্ড দিন।`, async () => { const item = { id: generateTxId(), businessId: extState.businessId, amount: amt, note, date: getTodayISO(), status: 'pending' }; extState.settlements.unshift(item); document.getElementById('settlementAmtInput').value = ''; document.getElementById('settlementNoteInput').value = ''; saveExtState(); if (window.fbSaveSettlement) await window.fbSaveSettlement(item); renderDeliverySection(); notifyUser('জমা রিকোয়েস্ট', `৳ ${toBnNumber(amt)} পাঠানো হয়েছে`, 700, { id: 'set_' + item.id, category: 'settlement', target: { type: 'settlement' }, targetRole: 'delivery' }); }); }
-        function confirmSettlementByDelivery(id) { if (extState.role !== 'delivery') return; runProtectedAction('জমা কনফার্ম করবেন?', 'টাকা বুঝে পেলে পাসওয়ার্ড দিন।', async () => { const s = extState.settlements.find(x => x.id === id); if (s) s.status = 'confirmed'; saveExtState(); if (window.fbConfirmSettlement) await window.fbConfirmSettlement(id); renderDeliverySection(); pushNotification({ id: 'set_conf_' + id, title: 'জমা কনফার্ম', body: 'ডেলিভারি জমা নিশ্চিত হয়েছে', category: 'settlement', target: { type: 'settlement' }, targetRole: 'manager', soundFreq: 860 }); }); }
-        function addHouseholdExpense() { const cat = document.getElementById('expenseCatInput').value.trim() || 'সংসারের খরচ'; const amt = parseFloat(document.getElementById('expenseAmtInput').value) || 0; if (amt <= 0) return; runProtectedAction('খরচ যুক্ত করবেন?', `${cat}: ৳ ${toBnNumber(amt)}`, async () => { const item = { id: generateTxId(), businessId: extState.businessId, category: cat, amount: amt, date: getTodayISO() }; extState.expenses.unshift(item); document.getElementById('expenseCatInput').value = ''; document.getElementById('expenseAmtInput').value = ''; saveExtState(); if (window.fbSaveExpense) await window.fbSaveExpense(item); renderDeliverySection(); }); }
-        function renderDeliverySection() {
+        function computeDeliveryTotals() {
             const pendingBdt = extState.orders.filter(o => o.status === 'confirmed_by_manager').reduce((s, o) => s + (Number(o.amountBdt) || 0), 0);
             const settledTotal = extState.settlements.filter(s => s.status === 'confirmed').reduce((s, x) => s + (Number(x.amount) || 0), 0);
-            const diff = settledTotal - pendingBdt;
-            document.getElementById('delPendingTotal').textContent = `৳ ${toBnNumber(pendingBdt)}`;
-            document.getElementById('delNeedOrExtraLabel').textContent = diff >= 0 ? 'বেশি আছে' : 'আরো লাগবে';
-            document.getElementById('delNeedOrExtraVal').textContent = `৳ ${toBnNumber(Math.abs(diff))}`;
-            let cashBalance = settledTotal;
+            const expensesTotal = extState.expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+            let cashBalance = settledTotal - expensesTotal;
             extState.orders.filter(o => o.status === 'delivered' && o.deliveryPaid).forEach(o => {
                 const p = o.deliveryPaid;
                 const orderAmt = Number(p.amount ?? o.amountBdt) || 0;
                 const rentAmt = p.rentCollectedFlag ? (Number(p.rentAmt) || 0) : 0;
                 cashBalance = cashBalance - orderAmt + rentAmt + (Number(p.savings) || 0);
             });
+            const diff = cashBalance - pendingBdt;
+            return { pendingBdt, settledTotal, expensesTotal, cashBalance, diff };
+        }
+
+        function requestResetSettlementBox() {
+            if (extState.role !== 'manager') {
+                showToast('শুধু ম্যানেজার হিসাব শূন্য করতে পারবেন', '🔒');
+                return;
+            }
+            const t = computeDeliveryTotals();
+            const summary = `পেন্ডিং ৳ ${toBnNumber(t.pendingBdt)}, ব্যালেন্স ৳ ${toBnNumber(t.cashBalance)}, ${t.diff >= 0 ? 'বেশি আছে' : 'আরো লাগবে'} ৳ ${toBnNumber(Math.abs(t.diff))}। শেষ হিসাব হিস্টোরিতে থাকবে।`;
+            runProtectedAction('সম্পূর্ণ হিসাব শূন্য করবেন?', summary, async () => {
+                const snapshot = {
+                    id: 'RST-' + Date.now().toString(36).toUpperCase(),
+                    resetAt: nowStamp(),
+                    pendingBdt: t.pendingBdt,
+                    settledTotal: t.settledTotal,
+                    expensesTotal: t.expensesTotal,
+                    cashBalance: t.cashBalance,
+                    diff: t.diff,
+                    diffLabel: t.diff >= 0 ? 'বেশি আছে' : 'আরো লাগবে',
+                    settlementsCount: extState.settlements.length,
+                    expensesCount: extState.expenses.length
+                };
+                extState.resetHistory.unshift(snapshot);
+                extState.resetHistory = extState.resetHistory.slice(0, 20);
+                extState.settlements = [];
+                extState.expenses = [];
+                saveExtState();
+                if (window.fbSaveResetHistory) {
+                    try { await window.fbSaveResetHistory(snapshot); } catch {}
+                }
+                renderDeliverySection();
+                notifyUser('হিসাব বক্স শূন্য করা হয়েছে', `লাস্ট হিসাব হিস্টোরিতে সংরক্ষিত (${snapshot.resetAt})`, 740, {
+                    id: 'rst_' + snapshot.id,
+                    category: 'settlement',
+                    target: { type: 'settlement' },
+                    targetRole: 'manager',
+                    recipientUid: window.fbGetCurrentUid ? window.fbGetCurrentUid() : ''
+                });
+            });
+        }
+
+        function sendSettlementRequest() { if (extState.role !== 'manager') return; const amt = parseFloat(document.getElementById('settlementAmtInput').value) || 0; const note = document.getElementById('settlementNoteInput').value.trim(); if (amt <= 0) return; runProtectedAction('জমা রিকোয়েস্ট পাঠাবেন?', `৳ ${toBnNumber(amt)} জমা পাঠাতে পাসওয়ার্ড দিন।`, async () => { const item = { id: generateTxId(), businessId: extState.businessId, amount: amt, note, date: getTodayISO(), status: 'pending' }; extState.settlements.unshift(item); document.getElementById('settlementAmtInput').value = ''; document.getElementById('settlementNoteInput').value = ''; saveExtState(); if (window.fbSaveSettlement) await window.fbSaveSettlement(item); renderDeliverySection(); notifyUser('জমা রিকোয়েস্ট', `৳ ${toBnNumber(amt)} পাঠানো হয়েছে`, 700, { id: 'set_' + item.id, category: 'settlement', target: { type: 'settlement' }, targetRole: 'delivery' }); }); }
+        function confirmSettlementByDelivery(id) { if (extState.role !== 'delivery') return; runProtectedAction('জমা কনফার্ম করবেন?', 'টাকা বুঝে পেলে পাসওয়ার্ড দিন।', async () => { const s = extState.settlements.find(x => x.id === id); if (s) s.status = 'confirmed'; saveExtState(); if (window.fbConfirmSettlement) await window.fbConfirmSettlement(id); renderDeliverySection(); pushNotification({ id: 'set_conf_' + id, title: 'জমা কনফার্ম', body: 'ডেলিভারি জমা নিশ্চিত হয়েছে', category: 'settlement', target: { type: 'settlement' }, targetRole: 'manager', soundFreq: 860 }); }); }
+        function addHouseholdExpense() { const cat = document.getElementById('expenseCatInput').value.trim() || 'সংসারের খরচ'; const amt = parseFloat(document.getElementById('expenseAmtInput').value) || 0; if (amt <= 0) return; runProtectedAction('খরচ যুক্ত করবেন?', `${cat}: ৳ ${toBnNumber(amt)}`, async () => { const item = { id: generateTxId(), businessId: extState.businessId, category: cat, amount: amt, date: getTodayISO() }; extState.expenses.unshift(item); document.getElementById('expenseCatInput').value = ''; document.getElementById('expenseAmtInput').value = ''; saveExtState(); if (window.fbSaveExpense) await window.fbSaveExpense(item); renderDeliverySection(); }); }
+        function renderDeliverySection() {
+            const { pendingBdt, cashBalance, diff } = computeDeliveryTotals();
+            document.getElementById('delPendingTotal').textContent = `৳ ${toBnNumber(pendingBdt)}`;
+            document.getElementById('delNeedOrExtraLabel').textContent = diff >= 0 ? 'বেশি আছে' : 'আরো লাগবে';
+            const diffEl = document.getElementById('delNeedOrExtraVal');
+            diffEl.textContent = `৳ ${toBnNumber(Math.abs(diff))}`;
+            diffEl.className = 'text-base font-bold ' + (diff >= 0 ? 'text-emerald-700' : 'text-rose-600');
             document.getElementById('delCashBalance').textContent = `৳ ${toBnNumber(cashBalance)}`;
-            document.getElementById('settlementsList').innerHTML = extState.settlements.map(s => `<div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center text-xs"><span><b>৳ ${toBnNumber(s.amount)}</b> (${s.status === 'confirmed' ? 'কনফার্মড' : 'অপেক্ষমাণ'})</span>${s.status === 'pending' && extState.role === 'delivery' ? `<button type="button" onclick="confirmSettlementByDelivery('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">কনফার্ম</button>` : ''}</div>`).join('');
-            document.getElementById('expensesList').innerHTML = extState.expenses.map(e => `<div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between text-xs"><span>${escapeHtml(e.category)}</span><b>৳ ${toBnNumber(e.amount)}</b></div>`).join('');
+
+            document.getElementById('settlementsList').innerHTML = extState.settlements.map(s => `<div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between items-center text-xs"><span><b>৳ ${toBnNumber(s.amount)}</b> (${s.status === 'confirmed' ? 'কনফার্মড' : 'অপেক্ষমাণ'})</span>${s.status === 'pending' && extState.role === 'delivery' ? `<button type="button" onclick="confirmSettlementByDelivery('${s.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">কনফার্ম</button>` : ''}</div>`).join('') || '<div class="text-[11px] text-slate-400 text-center py-2">কোনো জমা নেই</div>';
+            document.getElementById('expensesList').innerHTML = extState.expenses.map(e => `<div class="p-2.5 rounded-xl bg-slate-50 border flex justify-between text-xs"><span>${escapeHtml(e.category)}</span><b>৳ ${toBnNumber(e.amount)}</b></div>`).join('') || '<div class="text-[11px] text-slate-400 text-center py-2">কোনো খরচ নেই</div>';
+
+            const histBox = document.getElementById('resetHistoryList');
+            if (histBox) {
+                const hist = extState.resetHistory || [];
+                histBox.innerHTML = hist.length ? hist.map(h => `
+                    <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-slate-900">${escapeHtml(h.id || 'SNAPSHOT')}</span>
+                            <span class="text-[10px] text-slate-500">${escapeHtml(h.resetAt || '')}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-[11px] text-slate-600">
+                            <span>পেন্ডিং: <b>৳ ${toBnNumber(h.pendingBdt)}</b></span>
+                            <span>ব্যালেন্স: <b>৳ ${toBnNumber(h.cashBalance)}</b></span>
+                            <span class="${Number(h.diff) >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-bold">${escapeHtml(h.diffLabel || (Number(h.diff) >= 0 ? 'বেশি আছে' : 'আরো লাগবে'))}: ৳ ${toBnNumber(Math.abs(h.diff || 0))}</span>
+                        </div>
+                    </div>
+                `).join('') : '<div class="text-[11px] text-slate-400 text-center py-3">এখনো কোনো রিসেট হিস্টোরি নেই</div>';
+            }
         }
         function recordSharedLedgerHistory(customerId, action, summary) { const key = customerId || 'default'; if (!extState.sharedThreads[key]) extState.sharedThreads[key] = []; extState.sharedThreads[key].unshift({ txId: generateTxId(), action, summary, at: nowStamp(), by: extState.role }); saveExtState(); }
         function clearCustomerPhoto() { pendingCustPhotoData = ''; document.getElementById('custPhotoInput').value = ''; document.getElementById('custPhotoPreview').src = custAvatarFallback; }
@@ -1444,6 +1748,7 @@
             window.fbSaveSettlement = (item) => currentUser && db.collection('settlements').doc(item.id).set({ ...item, agentUid: currentUser.uid });
             window.fbConfirmSettlement = (id) => currentUser && db.collection('settlements').doc(id).set({ status: 'confirmed', confirmedBy: currentUser.uid }, { merge: true });
             window.fbSaveExpense = (item) => currentUser && db.collection('expenses').doc(item.id).set({ ...item, createdBy: currentUser.uid });
+            window.fbSaveResetHistory = (snap) => currentUser && db.collection('settlementHistory').doc(snap.id).set({ ...snap, businessId: extState.businessId || 'jahangir_biz', createdBy: currentUser.uid });
             window.fbScheduleBackup = () => { if (!currentUser || extState.role === 'customer') return; clearTimeout(syncTimer); syncTimer = setTimeout(() => db.collection('users').doc(currentUser.uid).collection('backups').doc('latest').set({ data: appState }, { merge: true }), 800); };
             window.fbFetchVerifiedUserByEmail = async (email) => { const key = window.normalizeEmail(email); if (!currentUser || !key) return null; if (verifiedUserCache[key]) return verifiedUserCache[key]; let snap = await db.collection('users').where('profile.email', '==', key).limit(1).get(); if (snap.empty) snap = await db.collection('users').where('email', '==', key).limit(1).get(); if (snap.empty) return null; const d = snap.docs[0].data() || {}; const prof = d.profile || {}; const verified = Boolean(prof.emailVerified ?? d.emailVerified); const photo = verified ? (prof.photo || d.photo || '') : ''; const info = { uid: snap.docs[0].id, name: prof.name || d.name || key, email: key, photo, verified }; verifiedUserCache[key] = info; return info; };
             window.fbSyncOrderToLedger = async (order, actionType) => { if (!currentUser || !order.customerUid) return; const ledgerId = `ledger_${order.businessId || 'jahangir_biz'}_${order.customerUid}`; const ref = db.collection('ledgerAccounts').doc(ledgerId); await ref.set({ businessId: order.businessId || 'jahangir_biz', customerUid: order.customerUid, customerEmail: order.customerEmail || '', customerName: order.customerName || '', customerPhoto: order.customerEmailVerified ? (order.customerPhoto || '') : '', updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); await ref.collection('entries').doc(order.txId || order.id).set({ txId: order.txId || order.id, type: actionType === 'delivered' ? 'paid' : 'sent', amountSar: Number(order.amountSar || 0), amountBdt: Number(order.amountBdt || 0), rentPolicy: order.rentPolicy || null, status: order.status, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); };
@@ -1479,76 +1784,16 @@
                             const o = ch.doc.data() || {};
                             const orderId = o.txId || ch.doc.id;
                             if (ch.type === 'added' && extState.role === 'manager' && o.customerUid !== user.uid) {
-                                pushNotification({
-                                    id: 'ord_req_' + orderId,
-                                    title: 'নতুন অর্ডার রিকোয়েস্ট',
-                                    body: `${o.customerName || o.customerEmail || 'কাস্টমার'} • ${orderId} • ৳ ${toBnNumber(o.amountBdt)}`,
-                                    category: 'order',
-                                    target: { type: 'order', orderId: ch.doc.id },
-                                    targetRole: 'manager',
-                                    recipientUid: user.uid,
-                                    soundFreq: 880
-                                });
+                                pushNotification({ id: 'ord_req_' + orderId, title: 'নতুন অর্ডার রিকোয়েস্ট', body: `${o.customerName || o.customerEmail || 'কাস্টমার'} • ${orderId} • ৳ ${toBnNumber(o.amountBdt)}`, category: 'order', target: { type: 'order', orderId: ch.doc.id }, targetRole: 'manager', recipientUid: user.uid, soundFreq: 880 });
                             } else if (ch.type === 'modified') {
                                 if (o.status === 'confirmed_by_manager') {
-                                    if (extState.role === 'customer' && o.customerUid === user.uid) {
-                                        pushNotification({
-                                            id: 'ord_st_' + orderId + '_accepted',
-                                            title: 'অর্ডার কনফার্ম / এক্সেপ্টেড',
-                                            body: `${orderId} (${formatRentPolicyLabel(o.rentPolicy)})`,
-                                            category: 'order',
-                                            target: { type: 'order', orderId: ch.doc.id },
-                                            targetRole: 'customer',
-                                            recipientUid: user.uid,
-                                            soundFreq: 820
-                                        });
-                                    } else if (extState.role === 'delivery') {
-                                        pushNotification({
-                                            id: 'ord_st_' + orderId + '_delivery_pending',
-                                            title: 'নতুন ডেলিভারি (পেন্ডিং)',
-                                            body: `${orderId} • ৳ ${toBnNumber(o.amountBdt)} (${formatRentPolicyLabel(o.rentPolicy)})`,
-                                            category: 'order',
-                                            target: { type: 'order', orderId: ch.doc.id },
-                                            targetRole: 'delivery',
-                                            recipientUid: user.uid,
-                                            soundFreq: 860
-                                        });
-                                    }
+                                    if (extState.role === 'customer' && o.customerUid === user.uid) pushNotification({ id: 'ord_st_' + orderId + '_accepted', title: 'অর্ডার কনফার্ম / এক্সেপ্টেড', body: `${orderId} (${formatRentPolicyLabel(o.rentPolicy)})`, category: 'order', target: { type: 'order', orderId: ch.doc.id }, targetRole: 'customer', recipientUid: user.uid, soundFreq: 820 });
+                                    else if (extState.role === 'delivery') pushNotification({ id: 'ord_st_' + orderId + '_delivery_pending', title: 'নতুন ডেলিভারি (পেন্ডিং)', body: `${orderId} • ৳ ${toBnNumber(o.amountBdt)} (${formatRentPolicyLabel(o.rentPolicy)})`, category: 'order', target: { type: 'order', orderId: ch.doc.id }, targetRole: 'delivery', recipientUid: user.uid, soundFreq: 860 });
                                 } else if (o.status === 'cancelled' && extState.role === 'customer' && o.customerUid === user.uid) {
-                                    pushNotification({
-                                        id: 'ord_st_' + orderId + '_cancelled',
-                                        title: 'অর্ডার ক্যান্সেল',
-                                        body: `${orderId} বাতিল করা হয়েছে`,
-                                        category: 'order',
-                                        target: { type: 'order', orderId: ch.doc.id },
-                                        targetRole: 'customer',
-                                        recipientUid: user.uid,
-                                        soundFreq: 420
-                                    });
+                                    pushNotification({ id: 'ord_st_' + orderId + '_cancelled', title: 'অর্ডার ক্যান্সেল', body: `${orderId} বাতিল করা হয়েছে`, category: 'order', target: { type: 'order', orderId: ch.doc.id }, targetRole: 'customer', recipientUid: user.uid, soundFreq: 420 });
                                 } else if (o.status === 'delivered') {
-                                    if (extState.role === 'customer' && o.customerUid === user.uid) {
-                                        pushNotification({
-                                            id: 'ord_st_' + orderId + '_delivered_cust',
-                                            title: 'অর্ডার সম্পন্ন',
-                                            body: `${orderId} ডেলিভারি সম্পন্ন হয়েছে`,
-                                            category: 'order',
-                                            target: { type: 'order', orderId: ch.doc.id },
-                                            targetRole: 'customer',
-                                            recipientUid: user.uid,
-                                            soundFreq: 920
-                                        });
-                                    } else if (extState.role === 'manager') {
-                                        pushNotification({
-                                            id: 'ord_st_' + orderId + '_delivered_mgr',
-                                            title: 'অর্ডার সম্পন্ন',
-                                            body: `${orderId} • ৳ ${toBnNumber(o.deliveryPaid?.amount || o.amountBdt)}`,
-                                            category: 'order',
-                                            target: { type: 'order', orderId: ch.doc.id },
-                                            targetRole: 'manager',
-                                            recipientUid: user.uid,
-                                            soundFreq: 900
-                                        });
-                                    }
+                                    if (extState.role === 'customer' && o.customerUid === user.uid) pushNotification({ id: 'ord_st_' + orderId + '_delivered_cust', title: 'অর্ডার সম্পন্ন', body: `${orderId} ডেলিভারি সম্পন্ন হয়েছে`, category: 'order', target: { type: 'order', orderId: ch.doc.id }, targetRole: 'customer', recipientUid: user.uid, soundFreq: 920 });
+                                    else if (extState.role === 'manager') pushNotification({ id: 'ord_st_' + orderId + '_delivered_mgr', title: 'অর্ডার সম্পন্ন', body: `${orderId} • ৳ ${toBnNumber(o.deliveryPaid?.amount || o.amountBdt)}`, category: 'order', target: { type: 'order', orderId: ch.doc.id }, targetRole: 'manager', recipientUid: user.uid, soundFreq: 900 });
                                 }
                             }
                         });
@@ -1563,18 +1808,7 @@
                             if (n.recipientUid && n.recipientUid !== user.uid) return;
                             if (n.targetRole && n.targetRole !== extState.role) return;
                             const isNewUnread = ch.type === 'added' && !n.read;
-                            pushNotification({
-                                id: ch.doc.id,
-                                title: n.title || (n.type === 'pair_tx' ? 'নতুন দ্বিপাক্ষিক হিসাব' : 'নোটিফিকেশন'),
-                                body: `৳ ${toBnNumber(n.amount || 0)}${n.note ? ' • ' + n.note : ''} (${n.txId || ch.doc.id})`,
-                                category: n.type || 'pair_tx',
-                                target: n.pairId ? { type: 'pair_ledger', pairId: n.pairId } : { tab: 'khata' },
-                                targetRole: n.targetRole || extState.role,
-                                recipientUid: user.uid,
-                                read: Boolean(n.read),
-                                soundFreq: 860,
-                                systemNotify: isNewUnread
-                            });
+                            pushNotification({ id: ch.doc.id, title: n.title || (n.type === 'pair_tx' ? 'নতুন দ্বিপাক্ষিক হিসাব' : 'নোটিফিকেশন'), body: `৳ ${toBnNumber(n.amount || 0)}${n.note ? ' • ' + n.note : ''} (${n.txId || ch.doc.id})`, category: n.type || 'pair_tx', target: n.pairId ? { type: 'pair_ledger', pairId: n.pairId } : { tab: 'khata' }, targetRole: n.targetRole || extState.role, recipientUid: user.uid, read: Boolean(n.read), soundFreq: 860, systemNotify: isNewUnread });
                         }
                     });
                 });

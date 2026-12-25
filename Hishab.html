@@ -581,6 +581,7 @@
         let isCurrentUserVerified = false;
         let currentProfilePhoto = '';
         let isSavingTx = false;
+        let verifiedUserCache = {};
 
         function toBnNumber(n) { return Math.round(Number(n) || 0).toLocaleString('en-US').replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]); }
         function formatDateBn(dateStr) {
@@ -597,6 +598,35 @@
         function safeAvatarSrc(photo, verified = true) {
             if (verified && photo) return photo;
             return custAvatarFallback;
+        }
+
+        function getVerifiedPhotoByEmail(email) {
+            const key = window.normalizeEmail(email);
+            if (!key) return '';
+            for (const p of (extState.pairLedgers || [])) {
+                const profs = p.profiles || {};
+                for (const uid of Object.keys(profs)) {
+                    const pr = profs[uid] || {};
+                    if (window.normalizeEmail(pr.email) === key && pr.verified && pr.photo) return pr.photo;
+                }
+            }
+            const cached = verifiedUserCache[key];
+            if (cached && cached.verified && cached.photo) return cached.photo;
+            if (window.fbFetchVerifiedUserByEmail) {
+                window.fbFetchVerifiedUserByEmail(key).then(info => {
+                    if (info && info.verified && info.photo) {
+                        verifiedUserCache[key] = info;
+                        renderCustomers();
+                        if (activeLedgerCustomerId) {
+                            const c = appState.customers.find(x => x.id === activeLedgerCustomerId);
+                            if (c && window.normalizeEmail(c.phone) === key) {
+                                document.getElementById('ledgerCustPhoto').src = safeAvatarSrc(info.photo, true);
+                            }
+                        }
+                    }
+                }).catch(() => {});
+            }
+            return '';
         }
 
         function readImageAsDataUrl(file, cb) {
@@ -1140,7 +1170,12 @@
                 };
             });
 
-            const localCards = appState.customers.map(c => ({ ...c, isPair: false, photo: safeAvatarSrc(c.photo, true), due: getCustomerStats(c.id).due }));
+            const localCards = appState.customers.map(c => {
+                const emailKey = (c.phone && c.phone.includes('@')) ? window.normalizeEmail(c.phone) : '';
+                const remotePhoto = emailKey ? getVerifiedPhotoByEmail(emailKey) : '';
+                const photo = safeAvatarSrc(c.photo || remotePhoto, true);
+                return { ...c, isPair: false, photo, due: getCustomerStats(c.id).due };
+            });
             const list = [...pairCards, ...localCards]
                 .filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))
                 .filter(c => currentFilter === 'due' ? c.due > 0 : currentFilter === 'paid' ? c.due <= 0 : true);
@@ -1182,7 +1217,9 @@
             activeLedgerCustomerId = id; activePairId = null;
             const c = appState.customers.find(x => x.id === id); if (!c) return;
             const s = getCustomerStats(id);
-            document.getElementById('ledgerCustPhoto').src = safeAvatarSrc(c.photo, true);
+            const emailKey = (c.phone && c.phone.includes('@')) ? window.normalizeEmail(c.phone) : '';
+            const remotePhoto = emailKey ? getVerifiedPhotoByEmail(emailKey) : '';
+            document.getElementById('ledgerCustPhoto').src = safeAvatarSrc(c.photo || remotePhoto, true);
             document.getElementById('ledgerCustName').textContent = c.name;
             document.getElementById('ledgerCustPhone').textContent = `${c.phone}${c.note ? ` • ${c.note}` : ''}`;
             document.getElementById('ledgerDueAmount').textContent = `৳ ${toBnNumber(s.due)}`;
@@ -1239,7 +1276,7 @@
             if (!email) return;
             extState.dirContacts.unshift({ id: generateTxId(), name: name || email, email });
             saveExtState(); renderDirectoryContacts();
-            if (window.fbLookupContactEmail) window.fbLookupContactEmail(email);
+            if (window.fbFetchVerifiedUserByEmail) window.fbFetchVerifiedUserByEmail(email).then(() => renderCustomers()).catch(() => {});
         }
         function renderDirectoryContacts() { document.getElementById('dirContactsList').innerHTML = extState.dirContacts.map(c => `<div class="bg-white p-3 rounded-2xl border text-xs flex justify-between"><b>${escapeHtml(c.name)}</b><span>${escapeHtml(c.email)}</span></div>`).join(''); }
         function openRateModal() { if (extState.role !== 'manager') { showToast('শুধু ম্যানেজার রেট বদলাতে পারবেন', '🔒'); return; } document.getElementById('rateEditInput').value = extState.sarRate; document.getElementById('rateModal').classList.remove('hidden'); }
@@ -1344,6 +1381,24 @@
                 if (!currentUser || extState.role === 'customer') return;
                 clearTimeout(syncTimer);
                 syncTimer = setTimeout(() => db.collection('users').doc(currentUser.uid).collection('backups').doc('latest').set({ data: appState }, { merge: true }), 800);
+            };
+
+            window.fbFetchVerifiedUserByEmail = async (email) => {
+                const key = window.normalizeEmail(email);
+                if (!currentUser || !key) return null;
+                if (verifiedUserCache[key]) return verifiedUserCache[key];
+
+                let snap = await db.collection('users').where('profile.email', '==', key).limit(1).get();
+                if (snap.empty) snap = await db.collection('users').where('email', '==', key).limit(1).get();
+                if (snap.empty) return null;
+
+                const d = snap.docs[0].data() || {};
+                const prof = d.profile || {};
+                const verified = Boolean(prof.emailVerified ?? d.emailVerified);
+                const photo = verified ? (prof.photo || d.photo || '') : '';
+                const info = { uid: snap.docs[0].id, name: prof.name || d.name || key, email: key, photo, verified };
+                verifiedUserCache[key] = info;
+                return info;
             };
 
             window.fbSyncOrderToLedger = async (order, actionType) => {

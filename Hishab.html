@@ -118,6 +118,17 @@
                     <option value="paid">পরিশোধিত</option>
                 </select>
             </div>
+
+            <!-- Verified vs Unverified Sub-tabs (Directly below Search Box) -->
+            <div id="khataVerifySubTabs" class="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-2xl border border-slate-200 text-xs font-bold">
+                <button type="button" data-verify-tab="verified" onclick="setKhataVerifyTab('verified')" class="khata-verify-btn py-2 rounded-xl bg-slate-900 text-white">
+                    ভেরিফাইড (<span id="countVerifiedKhata">০</span>)
+                </button>
+                <button type="button" data-verify-tab="unverified" onclick="setKhataVerifyTab('unverified')" class="khata-verify-btn py-2 rounded-xl text-slate-600">
+                    অন্যান্য / লোকাল (<span id="countUnverifiedKhata">০</span>)
+                </button>
+            </div>
+
             <section id="customerList" class="space-y-3"></section>
         </div>
 
@@ -569,6 +580,7 @@
         };
 
         let currentFilter = 'all';
+        let khataVerifyTab = 'verified';
         let activeLedgerCustomerId = null;
         let activePairId = null;
         let confirmCallback = null;
@@ -600,33 +612,49 @@
             return custAvatarFallback;
         }
 
-        function getVerifiedPhotoByEmail(email) {
+        function setKhataVerifyTab(tab) {
+            khataVerifyTab = tab === 'unverified' ? 'unverified' : 'verified';
+            document.querySelectorAll('.khata-verify-btn').forEach(b => {
+                const active = b.dataset.verifyTab === khataVerifyTab;
+                b.className = 'khata-verify-btn py-2 rounded-xl ' + (active ? 'bg-slate-900 text-white' : 'text-slate-600');
+            });
+            renderCustomers();
+        }
+
+        function getVerifiedInfoByEmail(email) {
             const key = window.normalizeEmail(email);
-            if (!key) return '';
+            if (!key) return null;
             for (const p of (extState.pairLedgers || [])) {
                 const profs = p.profiles || {};
                 for (const uid of Object.keys(profs)) {
                     const pr = profs[uid] || {};
-                    if (window.normalizeEmail(pr.email) === key && pr.verified && pr.photo) return pr.photo;
+                    if (window.normalizeEmail(pr.email) === key && pr.verified) {
+                        return { uid, name: pr.name || key, email: key, photo: pr.photo || '', verified: true };
+                    }
                 }
             }
             const cached = verifiedUserCache[key];
-            if (cached && cached.verified && cached.photo) return cached.photo;
+            if (cached && cached.verified) return cached;
             if (window.fbFetchVerifiedUserByEmail) {
                 window.fbFetchVerifiedUserByEmail(key).then(info => {
-                    if (info && info.verified && info.photo) {
+                    if (info && info.verified) {
                         verifiedUserCache[key] = info;
                         renderCustomers();
                         if (activeLedgerCustomerId) {
                             const c = appState.customers.find(x => x.id === activeLedgerCustomerId);
-                            if (c && window.normalizeEmail(c.phone) === key) {
+                            if (c && window.normalizeEmail(c.phone) === key && info.photo) {
                                 document.getElementById('ledgerCustPhoto').src = safeAvatarSrc(info.photo, true);
                             }
                         }
                     }
                 }).catch(() => {});
             }
-            return '';
+            return null;
+        }
+
+        function getVerifiedPhotoByEmail(email) {
+            const info = getVerifiedInfoByEmail(email);
+            return info && info.verified && info.photo ? info.photo : '';
         }
 
         function readImageAsDataUrl(file, cb) {
@@ -1156,36 +1184,68 @@
 
         function renderCustomers() {
             const myUid = window.fbGetCurrentUid ? window.fbGetCurrentUid() : '';
+            const myEmail = window.fbGetCurrentEmail ? window.fbGetCurrentEmail() : '';
             const q = (document.getElementById('searchInput').value || '').toLowerCase();
 
             const pairCards = extState.pairLedgers.map(p => {
                 const otherUid = (p.participants || []).find(u => u !== myUid) || '';
                 const prof = p.profiles?.[otherUid] || {};
                 const bal = Number(p.balances?.[myUid] || 0);
+                const verified = Boolean(prof.verified);
                 return {
-                    id: 'pair_' + p.id, pairId: p.id, isPair: true,
-                    name: prof.name || p.emails?.find(e => e !== (window.fbGetCurrentEmail && window.fbGetCurrentEmail())) || 'দ্বিপাক্ষিক খাতা',
+                    id: 'pair_' + p.id, pairId: p.id, isPair: true, isVerified: verified,
+                    name: prof.name || p.emails?.find(e => e !== myEmail) || 'দ্বিপাক্ষিক খাতা',
                     phone: prof.email || '', note: 'ভেরিফাইড দ্বিপাক্ষিক খাতা',
-                    photo: safeAvatarSrc(prof.photo, Boolean(prof.verified)), due: bal
+                    photo: safeAvatarSrc(prof.photo, verified), due: bal
                 };
             });
 
-            const localCards = appState.customers.map(c => {
-                const emailKey = (c.phone && c.phone.includes('@')) ? window.normalizeEmail(c.phone) : '';
-                const remotePhoto = emailKey ? getVerifiedPhotoByEmail(emailKey) : '';
-                const photo = safeAvatarSrc(c.photo || remotePhoto, true);
-                return { ...c, isPair: false, photo, due: getCustomerStats(c.id).due };
-            });
-            const list = [...pairCards, ...localCards]
+            const pairEmails = new Set(pairCards.map(c => window.normalizeEmail(c.phone)).filter(Boolean));
+
+            const localCards = appState.customers
+                .filter(c => !pairEmails.has(window.normalizeEmail(c.phone)))
+                .map(c => {
+                    const emailKey = (c.phone && c.phone.includes('@')) ? window.normalizeEmail(c.phone) : '';
+                    const remoteInfo = emailKey ? getVerifiedInfoByEmail(emailKey) : null;
+                    const verified = Boolean(remoteInfo && remoteInfo.verified);
+                    const photo = safeAvatarSrc(c.photo || (remoteInfo ? remoteInfo.photo : ''), true);
+                    return { ...c, isPair: false, isVerified: verified, photo, due: getCustomerStats(c.id).due };
+                });
+
+            const allCards = [...pairCards, ...localCards];
+            const verifiedList = allCards.filter(c => c.isVerified);
+            const unverifiedList = allCards.filter(c => !c.isVerified);
+
+            document.getElementById('countVerifiedKhata').textContent = toBnNumber(verifiedList.length);
+            document.getElementById('countUnverifiedKhata').textContent = toBnNumber(unverifiedList.length);
+
+            const baseList = khataVerifyTab === 'verified' ? verifiedList : unverifiedList;
+            const list = baseList
                 .filter(c => c.name.toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q))
                 .filter(c => currentFilter === 'due' ? c.due > 0 : currentFilter === 'paid' ? c.due <= 0 : true);
 
-            document.getElementById('customerList').innerHTML = list.map(c => `
+            if (!list.length) {
+                document.getElementById('customerList').innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-500 border">${khataVerifyTab === 'verified' ? 'এই ট্যাবে কোনো ভেরিফাইড খাতা নেই।' : 'এই ট্যাবে কোনো লোকাল/অন্যান্য খাতা নেই।'}</div>`;
+                return;
+            }
+
+            document.getElementById('customerList').innerHTML = list.map(c => {
+                const verifiedBadge = c.isVerified
+                    ? `<span class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold" title="ভেরিফাইড অ্যাকাউন্ট">✓ ভেরিফাইড</span>`
+                    : '';
+                const pairBadge = c.isPair
+                    ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">দ্বিপাক্ষিক</span>`
+                    : '';
+                return `
                 <div class="bg-white rounded-2xl p-4 border flex justify-between items-center gap-3">
                     <div onclick="${c.isPair ? `openPairLedgerModal('${c.pairId}')` : `openLedgerModal('${c.id}')`}" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
                         <img src="${c.photo}" alt="${escapeHtml(c.name)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0">
                         <div class="min-w-0">
-                            <div class="font-bold text-slate-900 truncate">${escapeHtml(c.name)} ${c.isPair ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">দ্বিপাক্ষিক</span>' : ''}</div>
+                            <div class="font-bold text-slate-900 truncate flex items-center gap-1.5 flex-wrap">
+                                <span>${escapeHtml(c.name)}</span>
+                                ${verifiedBadge}
+                                ${pairBadge}
+                            </div>
                             <div class="text-xs text-slate-500 truncate">${escapeHtml(c.phone)}</div>
                         </div>
                     </div>
@@ -1193,7 +1253,8 @@
                         <div class="font-bold ${c.due > 0 ? 'text-rose-600' : 'text-emerald-600'}">৳ ${toBnNumber(c.due)}</div>
                         ${!c.isPair ? `<div class="flex items-center justify-end gap-2 mt-1"><button type="button" onclick="openCustomerModal('${c.id}')" class="text-[11px] font-semibold text-sky-600">এডিট</button><button type="button" onclick="openTransactionModal('${c.id}')" class="text-[11px] font-bold text-bkash">+ হিসাব</button></div>` : ''}
                     </div>
-                </div>`).join('');
+                </div>`;
+            }).join('');
         }
 
         async function openPairLedgerModal(pairId) {

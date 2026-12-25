@@ -46,7 +46,7 @@
         }
     </style>
 </head>
-<body class="min-h-screen pb-24 select-none role-customer">
+<body class="min-h-screen pb-28 select-none role-customer">
 
     <!-- Header -->
     <header id="mainHeader" class="sticky top-0 z-30 bg-bkash text-white shadow-md transition-colors">
@@ -61,22 +61,27 @@
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="goHome()" class="p-1.5 rounded-lg bg-white/15 text-xs" title="হোম (পুরোনো খাতা)">🏠</button>
-                <button type="button" onclick="openRateModal()" class="px-1.5 py-1 rounded-lg bg-white/15 text-[10px] font-bold whitespace-nowrap"><span id="headerRateVal">33.30</span>৳</button>
-                <button id="chatBtn" type="button" onclick="openManagerChatModal()" class="relative p-1.5 rounded-lg bg-white/15 text-sm" title="ম্যানেজারের সাথে চ্যাট">
+                <button type="button" onclick="openRateModal()" class="px-2 py-1.5 rounded-xl bg-white/15 text-[11px] font-bold whitespace-nowrap" title="রিয়াল রেট"><span id="headerRateVal">33.30</span>৳</button>
+                <button id="chatBtn" type="button" onclick="openManagerChatModal()" class="relative p-1.5 rounded-xl bg-white/15 text-sm" title="ম্যানেজারের সাথে চ্যাট">
                     💬
                     <span id="chatBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-0.5 rounded-full bg-emerald-400 text-slate-950 text-[9px] font-extrabold flex items-center justify-center shadow">০</span>
                 </button>
-                <button id="notifBtn" type="button" onclick="openNotificationsModal()" class="relative p-1.5 rounded-lg bg-white/15 text-sm" title="নোটিফিকেশন">
+                <button id="notifBtn" type="button" onclick="openNotificationsModal()" class="relative p-1.5 rounded-xl bg-white/15 text-sm" title="নোটিফিকেশন">
                     🔔
                     <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-extrabold flex items-center justify-center shadow">০</span>
                 </button>
-                <button type="button" onclick="openNavDrawer()" class="p-1.5 rounded-lg bg-white/15 text-xs" title="মেনু">☰</button>
+                <button type="button" onclick="openNavDrawer()" class="p-1.5 rounded-xl bg-white/15 text-sm" title="মেনু">☰</button>
             </div>
         </div>
         <!-- Live Rate Ticker below Header -->
-        <div class="bg-slate-950/90 text-amber-300 text-xs font-bold py-1.5 overflow-hidden border-t border-white/10">
-            <div id="liveRateTickerText" class="marquee-track">আজকের রেট 33.30৳ • কারেন্সি রেট পরিবর্তন হলে স্বয়ংক্রিয়ভাবে আপডেট হবে</div>
+        <div class="bg-slate-950/95 text-amber-300 text-xs font-bold py-1.5 border-t border-white/10 flex items-center overflow-hidden">
+            <span class="shrink-0 z-10 bg-bkash text-white text-[10px] font-extrabold px-2.5 py-0.5 ml-2 rounded-md shadow-sm whitespace-nowrap inline-flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
+                <span>⚡ আজকের আপডেট</span>
+            </span>
+            <div class="flex-1 overflow-hidden ml-2">
+                <div id="liveRateTickerText" class="marquee-track">আজকের রেট 33.30৳ • কারেন্সি রেট পরিবর্তন হলে স্বয়ংক্রিয়ভাবে আপডেট হবে</div>
+            </div>
         </div>
     </header>
 
@@ -246,7 +251,28 @@
         </div>
     </main>
 
-    <!-- MANAGER CHAT MODAL (Left ID Sidebar + Visit Profile + Read/Unread) -->
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-lg">
+        <div class="max-w-lg mx-auto px-2 py-1.5 flex items-center justify-around gap-1 text-[11px] font-bold">
+            <button type="button" data-bottom-tab="home" onclick="goHome()" class="bottom-nav-btn flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-700 hover:bg-slate-100">
+                <span>🏠</span><span>হোম</span>
+            </button>
+            <button type="button" data-bottom-tab="khata" onclick="switchMainTab('khata')" class="bottom-nav-btn flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 bg-bkash/10 text-bkash">
+                <span>📒</span><span>খাতা</span>
+            </button>
+            <button type="button" data-bottom-tab="orders" onclick="switchMainTab('orders')" class="bottom-nav-btn flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-700 hover:bg-slate-100">
+                <span>📦</span><span>অর্ডার</span>
+            </button>
+            <button type="button" id="bottomNavDelivery" data-bottom-tab="delivery" onclick="switchMainTab('delivery')" class="bottom-nav-btn hidden flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-700 hover:bg-slate-100">
+                <span>💰</span><span>হিসাব/জমা</span>
+            </button>
+            <button type="button" data-bottom-tab="contacts" onclick="switchMainTab('contacts')" class="bottom-nav-btn flex-1 py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-700 hover:bg-slate-100">
+                <span>👥</span><span>কন্ট্যাক্ট</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- MANAGER CHAT MODAL -->
     <div id="managerChatModal" class="fixed inset-0 z-50 hidden bg-slate-900/70 flex items-end sm:items-center justify-center p-2">
         <div class="bg-white w-full max-w-2xl rounded-3xl p-4 shadow-2xl space-y-3 h-[88vh] flex flex-col">
             <div class="flex items-center justify-between pb-2.5 border-b border-slate-100 gap-2">
@@ -315,7 +341,7 @@
     </div>
 
     <!-- Toast -->
-    <div id="toast" onclick="openNotificationsModal()" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 max-w-[90vw] cursor-pointer">
+    <div id="toast" onclick="openNotificationsModal()" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-2xl shadow-lg flex items-center gap-2 max-w-[90vw] cursor-pointer">
         <span id="toastIcon">✅</span><span id="toastMessage">সফল</span>
     </div>
 
@@ -714,9 +740,20 @@
         let isSavingTx = false;
         let verifiedUserCache = {};
 
+        function syncBottomNavActive(activeKey) {
+            document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+                const isActive = btn.dataset.bottomTab === activeKey;
+                btn.classList.toggle('bg-bkash/10', isActive);
+                btn.classList.toggle('text-bkash', isActive);
+                btn.classList.toggle('text-slate-700', !isActive);
+                btn.classList.toggle('hover:bg-slate-100', !isActive);
+            });
+        }
+
         function goHome() {
             ['managerChatModal', 'notificationsModal', 'orderModal', 'deliveryCompleteModal', 'receiptModal', 'customerModal', 'transactionModal', 'ledgerModal', 'rateModal', 'profileModal', 'changePasswordModal', 'settingsModal', 'backupModal', 'navDrawer'].forEach(closeModal);
             switchMainTab('khata');
+            syncBottomNavActive('home');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -900,10 +937,22 @@
             if (extState.role === 'manager') header.classList.add('bg-bkash'); else if (extState.role === 'delivery') header.classList.add('bg-emerald-700'); else header.classList.add('bg-blue-700');
             const labels = { customer: 'কাস্টমার', manager: 'ম্যানেজার', delivery: 'ডেলিভারি পার্সন' };
             document.getElementById('activeRoleText').textContent = labels[extState.role]; document.getElementById('roleBadge').textContent = extState.role === 'customer' ? 'SAR খাতা' : 'SAR / BDT';
-            const isCust = extState.role === 'customer'; document.getElementById('navTabDelivery').classList.toggle('hidden', isCust); document.getElementById('mainNavTabs').classList.toggle('grid-cols-3', isCust); document.getElementById('mainNavTabs').classList.toggle('grid-cols-4', !isCust);
+            const isCust = extState.role === 'customer';
+            document.getElementById('navTabDelivery').classList.toggle('hidden', isCust);
+            document.getElementById('bottomNavDelivery').classList.toggle('hidden', isCust);
+            document.getElementById('mainNavTabs').classList.toggle('grid-cols-3', isCust);
+            document.getElementById('mainNavTabs').classList.toggle('grid-cols-4', !isCust);
             if (isCust && !document.getElementById('main-tab-delivery').classList.contains('hidden')) switchMainTab('khata');
         }
-        function switchMainTab(tab) { if (tab === 'delivery' && extState.role === 'customer') tab = 'khata'; ['khata', 'orders', 'delivery', 'contacts'].forEach(t => document.getElementById('main-tab-' + t).classList.toggle('hidden', t !== tab)); document.querySelectorAll('.main-tab-btn').forEach(b => b.className = 'main-tab-btn py-2.5 rounded-xl ' + (b.dataset.mainTab === tab ? 'bg-bkash text-white' : 'text-slate-600')); if (tab === 'orders') renderOrders(); if (tab === 'delivery') renderDeliverySection(); if (tab === 'contacts') renderDirectoryContacts(); }
+        function switchMainTab(tab) {
+            if (tab === 'delivery' && extState.role === 'customer') tab = 'khata';
+            ['khata', 'orders', 'delivery', 'contacts'].forEach(t => document.getElementById('main-tab-' + t).classList.toggle('hidden', t !== tab));
+            document.querySelectorAll('.main-tab-btn').forEach(b => b.className = 'main-tab-btn py-2.5 rounded-xl ' + (b.dataset.mainTab === tab ? 'bg-bkash text-white' : 'text-slate-600'));
+            syncBottomNavActive(tab);
+            if (tab === 'orders') renderOrders();
+            if (tab === 'delivery') renderDeliverySection();
+            if (tab === 'contacts') renderDirectoryContacts();
+        }
         function setKhataVerifyTab(tab) { khataVerifyTab = tab; document.querySelectorAll('.khata-verify-btn').forEach(b => b.className = 'khata-verify-btn py-2 rounded-xl ' + (b.dataset.verifyTab === tab ? 'bg-slate-900 text-white' : 'text-slate-600')); renderCustomers(); }
 
         function runProtectedAction(title, message, onVerified) { showConfirm(title, message, () => { passwordVerifyCallback = onVerified; document.getElementById('verifyPasswordInput').value = ''; document.getElementById('verifyPasswordErr').textContent = ''; document.getElementById('passwordVerifyModal').classList.remove('hidden'); }); }
@@ -1026,7 +1075,7 @@
             document.getElementById('customerList').innerHTML = list.map(c => { const verifiedBadge = c.isVerified ? `<span class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 text-sky-700 font-bold">✓ ভেরিফাইড</span>` : ''; const pairBadge = c.isPair ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">দ্বিপাক্ষিক</span>` : ''; return `<div class="bg-white rounded-2xl p-4 border flex justify-between items-center gap-3"><div onclick="${c.isPair ? `openPairLedgerModal('${c.pairId}')` : `openLedgerModal('${c.id}')`}" class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"><img src="${c.photo}" alt="${escapeHtml(c.name)}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0"><div class="min-w-0"><div class="font-bold text-slate-900 truncate flex items-center gap-1.5 flex-wrap"><span>${escapeHtml(c.name)}</span>${verifiedBadge}${pairBadge}</div><div class="text-xs text-slate-500 truncate">${escapeHtml(c.phone)}</div></div></div><div class="text-right shrink-0"><div class="font-bold ${c.due > 0 ? 'text-rose-600' : 'text-emerald-600'}">৳ ${toBnNumber(c.due)}</div>${c.isPair ? `<button type="button" onclick="openTransactionModal(null, '${escapeHtml(c.phone)}')" class="text-[11px] font-bold text-bkash mt-1">+ হিসাব</button>` : `<div class="flex items-center justify-end gap-2 mt-1"><button type="button" onclick="openCustomerModal('${c.id}')" class="text-[11px] font-semibold text-sky-600">এডিট</button><button type="button" onclick="openTransactionModal('${c.id}')" class="text-[11px] font-bold text-bkash">+ হিসাব</button></div>`}</div></div>`; }).join('');
         }
         async function openPairLedgerModal(pairId) { activePairId = pairId; const p = extState.pairLedgers.find(x => x.id === pairId); if (!p) return; const myUid = window.fbGetCurrentUid ? window.fbGetCurrentUid() : ''; const myEmail = window.fbGetCurrentEmail ? window.fbGetCurrentEmail() : ''; const otherUid = (p.participants || []).find(u => u !== myUid) || ''; const prof = p.profiles?.[otherUid] || {}; const otherEmail = prof.email || (p.emails || []).find(e => window.normalizeEmail(e) !== myEmail) || ''; document.getElementById('ledgerCustPhoto').src = safeAvatarSrc(prof.photo, Boolean(prof.verified)); document.getElementById('ledgerCustName').textContent = prof.name || otherEmail || 'দ্বিপাক্ষিক খাতা'; document.getElementById('ledgerCustPhone').textContent = otherEmail; document.getElementById('ledgerDueAmount').textContent = `৳ ${toBnNumber(p.balances?.[myUid] || 0)}`; const pairBtn = document.getElementById('ledgerPairTxBtn'); pairBtn.classList.remove('hidden'); pairBtn.onclick = () => { closeModal('ledgerModal'); openTransactionModal(null, otherEmail); }; document.getElementById('ledgerEditCustBtn').classList.add('hidden'); document.getElementById('ledgerDeleteCustBtn').classList.add('hidden'); const rows = window.fbFetchPairEntries ? await window.fbFetchPairEntries(pairId) : []; document.getElementById('ledgerTxList').innerHTML = rows.map(r => `<div class="p-3 rounded-2xl border bg-slate-50 flex justify-between text-xs"><div><b>${escapeHtml(r.txId)}</b> • ${escapeHtml(r.note || '')}</div><b>৳ ${toBnNumber(r.amount)}</b></div>`).join('') || '<div class="text-center text-xs text-slate-400 py-6">কোনো এন্ট্রি নেই</div>'; document.getElementById('ledgerModal').classList.remove('hidden'); }
-        function openLedgerModal(id) { activeLedgerCustomerId = id; activePairId = null; const c = appState.customers.find(x => x.id === id); if (!c) return; const s = getCustomerStats(id); const emailKey = (c.phone && c.phone.includes('@')) ? window.normalizeEmail(c.phone) : ''; const remotePhoto = emailKey ? getVerifiedPhotoByEmail(emailKey) : ''; document.getElementById('ledgerCustPhoto').src = safeAvatarSrc(c.photo || remotePhoto, true); document.getElementById('ledgerCustName').textContent = c.name; document.getElementById('ledgerCustPhone').textContent = `${c.phone}${c.note ? ` • ${c.note}` : ''}`; document.getElementById('ledgerDueAmount').textContent = `৳ ${toBnNumber(s.due)}`; document.getElementById('ledgerPairTxBtn').classList.add('hidden'); document.getElementById('ledgerEditCustBtn').classList.remove('hidden'); document.getElementById('ledgerDeleteCustBtn').classList.remove('hidden'); document.getElementById('ledgerEditCustBtn').onclick = () => { closeModal('ledgerModal'); openCustomerModal(id); }; document.getElementById('ledgerDeleteCustBtn').onclick = () => runProtectedAction('কাস্টমার মুছবেন?', 'সব হিসাব মুছে যাবে।', () => { appState.customers = appState.customers.filter(x => x.id !== id); appState.transactions = appState.transactions.filter(x => x.customerId !== id); saveState(); closeModal('ledgerModal'); refreshUI(); }); const txs = appState.transactions.filter(t => t.customerId === id).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))); document.getElementById('ledgerTxList').innerHTML = txs.map(t => `<div class="p-3 rounded-2xl border ${t.type === 'sent' ? 'bg-rose-50/40 border-rose-100' : 'bg-emerald-50/40 border-emerald-100'} flex justify-between items-start gap-2 text-xs"><div><span class="px-2 py-0.5 rounded-md font-bold ${t.type === 'sent' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${t.type === 'sent' ? 'বাকি / পাঠানো' : 'পেমেন্ট জমা'}</span> <span class="text-slate-500">${escapeHtml(formatDateBn(t.date || ''))}</span><div class="text-[11px] text-slate-400 mt-1">${escapeHtml(t.txId || t.id)}</div>${t.note ? `<div class="text-slate-600 mt-0.5">${escapeHtml(t.note)}</div>` : ''}</div><div class="text-right"><div class="font-bold text-sm ${t.type === 'sent' ? 'text-rose-600' : 'text-emerald-600'}">${t.type === 'sent' ? '+' : '-'} ৳ ${toBnNumber(t.amount)}</div><button type="button" onclick="deleteLedgerTx('${t.id}')" class="text-[11px] text-rose-600 mt-1">মুছুন</button></div></div>`).join('') || '<div class="text-center text-xs text-slate-400 py-6">কোনো লেনদেন নেই</div>'; document.getElementById('ledgerModal').classList.remove('hidden'); }
+        function openLedgerModal(id) { activeLedgerCustomerId = id; activePairId = null; const c = appState.customers.find(x => x.id === id); if (!c) return; const s = getCustomerStats(id); const emailKey = (c.phone && c.phone.includes('@')) ? window.normalizeEmail(c.phone) : ''; const remotePhoto = emailKey ? getVerifiedPhotoByEmail(emailKey) : ''; document.getElementById('ledgerCustPhoto').src = safeAvatarSrc(c.photo || remotePhoto, true); document.getElementById('ledgerCustName').textContent = c.name; document.getElementById('ledgerCustPhone').textContent = `${c.phone}${c.note ? ` • ${c.note}` : ''}`; document.getElementById('ledgerDueAmount').textContent = `৳ ${toBnNumber(s.due)}`; document.getElementById('ledgerPairTxBtn').classList.add('hidden'); document.getElementById('ledgerEditCustBtn').classList.remove('hidden'); document.getElementById('ledgerDeleteCustBtn').classList.remove('hidden'); document.getElementById('ledgerEditCustBtn').onclick = () => { closeModal('ledgerModal'); openCustomerModal(id); }; document.getElementById('ledgerDeleteCustBtn').onclick = () => runProtectedAction('কাস্টমার মুছবেন?', 'সব হিসাব মুছে যাবে।', () => { appState.customers = appState.customers.filter(x => x.id !== id); appState.transactions = appState.transactions.filter(t => t.customerId !== id); saveState(); closeModal('ledgerModal'); refreshUI(); }); const txs = appState.transactions.filter(t => t.customerId === id).sort((a, b) => String(b.date || '').localeCompare(String(a.date || ''))); document.getElementById('ledgerTxList').innerHTML = txs.map(t => `<div class="p-3 rounded-2xl border ${t.type === 'sent' ? 'bg-rose-50/40 border-rose-100' : 'bg-emerald-50/40 border-emerald-100'} flex justify-between items-start gap-2 text-xs"><div><span class="px-2 py-0.5 rounded-md font-bold ${t.type === 'sent' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${t.type === 'sent' ? 'বাকি / পাঠানো' : 'পেমেন্ট জমা'}</span> <span class="text-slate-500">${escapeHtml(formatDateBn(t.date || ''))}</span><div class="text-[11px] text-slate-400 mt-1">${escapeHtml(t.txId || t.id)}</div>${t.note ? `<div class="text-slate-600 mt-0.5">${escapeHtml(t.note)}</div>` : ''}</div><div class="text-right"><div class="font-bold text-sm ${t.type === 'sent' ? 'text-rose-600' : 'text-emerald-600'}">${t.type === 'sent' ? '+' : '-'} ৳ ${toBnNumber(t.amount)}</div><button type="button" onclick="deleteLedgerTx('${t.id}')" class="text-[11px] text-rose-600 mt-1">মুছুন</button></div></div>`).join('') || '<div class="text-center text-xs text-slate-400 py-6">কোনো লেনদেন নেই</div>'; document.getElementById('ledgerModal').classList.remove('hidden'); }
         function deleteLedgerTx(txId) { runProtectedAction('লেনদেন মুছবেন?', 'এই এন্ট্রিটি মুছে যাবে।', () => { appState.transactions = appState.transactions.filter(t => t.id !== txId && t.txId !== txId); saveState(); refreshUI(); if (activeLedgerCustomerId) openLedgerModal(activeLedgerCustomerId); }); }
         function openProfileModal() { const name = document.getElementById('headerTitle').textContent || ''; document.getElementById('editProfileNameInput').value = name === 'হিসাব খাতা' ? '' : name; pendingProfilePhotoData = currentProfilePhoto || ''; document.getElementById('editProfilePhotoPreview').src = safeAvatarSrc(pendingProfilePhotoData, true); document.getElementById('profileEmailText').textContent = (window.fbGetCurrentEmail && window.fbGetCurrentEmail()) || '-'; document.getElementById('profileVerifiedText').textContent = isCurrentUserVerified ? 'হ্যাঁ' : 'না'; document.getElementById('profileBizText').textContent = extState.businessId || '-'; document.getElementById('profileSaveMsg').textContent = ''; document.getElementById('profileModal').classList.remove('hidden'); }
         function clearProfilePhoto() { pendingProfilePhotoData = ''; document.getElementById('editProfilePhotoInput').value = ''; document.getElementById('editProfilePhotoPreview').src = custAvatarFallback; }
@@ -1056,7 +1105,7 @@
             document.getElementById('editProfilePhotoInput').addEventListener('change', e => readImageAsDataUrl(e.target.files[0], url => { pendingProfilePhotoData = url; document.getElementById('editProfilePhotoPreview').src = url; }));
             document.getElementById('chatFileInput').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; if (f.size > 900 * 1024) { showToast('ফাইল ৯০০ KB-এর মধ্যে রাখুন', '⚠️'); return; } const reader = new FileReader(); reader.onload = () => { const kind = f.type.startsWith('image/') ? 'image' : f.type.startsWith('audio/') ? 'audio' : 'file'; setChatAttachment({ name: f.name, type: f.type, dataUrl: reader.result, kind }); }; reader.readAsDataURL(f); });
             document.getElementById('txCustomerId').addEventListener('change', () => { const cust = appState.customers.find(c => c.id === document.getElementById('txCustomerId').value); if (cust) { document.getElementById('txTargetNumber').value = (cust.phone && !cust.phone.includes('@')) ? cust.phone : ''; if (cust.phone && cust.phone.includes('@')) document.getElementById('txPairEmail').value = cust.phone; } });
-            loadExtState(); updateRateDisplay(extState.sarRate || 33.30); applyRoleTheme(extState.role);
+            loadExtState(); updateRateDisplay(extState.sarRate || 33.30); applyRoleTheme(extState.role); syncBottomNavActive('khata');
             try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); if (raw && Array.isArray(raw.customers)) appState = raw; } catch {}
             refreshUI(); renderOrders(); renderDeliverySection(); renderDirectoryContacts();
         });

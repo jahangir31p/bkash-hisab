@@ -41,8 +41,8 @@
         .marquee-track {
             display: inline-block;
             white-space: nowrap;
-            padding-left: 100%;
-            animation: marqueeRtl 28s linear infinite;
+            will-change: transform;
+            animation: marqueeRtl 16s linear infinite;
         }
     </style>
 </head>
@@ -79,7 +79,7 @@
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-300 animate-pulse"></span>
                 <span>⚡ আজকের আপডেট</span>
             </span>
-            <div class="flex-1 overflow-hidden ml-2">
+            <div class="flex-1 overflow-hidden mx-2 relative">
                 <div id="liveRateTickerText" class="marquee-track">আজকের রেট 33.30৳ • কারেন্সি রেট পরিবর্তন হলে স্বয়ংক্রিয়ভাবে আপডেট হবে</div>
             </div>
         </div>

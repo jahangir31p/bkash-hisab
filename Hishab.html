@@ -1586,27 +1586,23 @@
                 o.deliveryPaid = deliveryPaid;
                 o.timestamps = { ...(o.timestamps || {}), delivered: nowStamp() };
 
+                // ম্যানুয়াল ব্যালেন্স ওভাররাইড থাকলে সাথে সাথে সমন্বয়
                 if (typeof extState.manualBalanceOverride === 'number' && !Number.isNaN(extState.manualBalanceOverride)) {
-    const netChange = -actualAmt + rentAmt + savings;
-    const nextOverride = extState.manualBalanceOverride + netChange;
-    extState.manualBalanceOverride = nextOverride;
-    saveExtState();
-    renderDeliverySection();
-    if (window.fbSaveManualBalanceOverride) {
-        try {
-            await window.fbSaveManualBalanceOverride(nextOverride);
-        } catch (err) {
-            showToast('ক্লাউডে ব্যালেন্স সিঙ্ক হয়নি: ' + (err?.code || 'error'), '⚠️');
-        }
-    }
-}
-saveExtState();
-if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: 'delivered', deliveryPaid, timestamps: o.timestamps });
-if (window.fbSyncOrderToLedger) await window.fbSyncOrderToLedger(o, 'delivered');
-closeModal('deliveryCompleteModal');
-renderOrders();
-renderDeliverySection();
-showToast(`${o.txId} ডেলিভারি সম্পন্ন হয়েছে`, '✅');
+                    const netChange = -actualAmt + rentAmt + savings;
+                    extState.manualBalanceOverride = extState.manualBalanceOverride + netChange;
+                    if (window.fbSaveManualBalanceOverride) {
+                        try { await window.fbSaveManualBalanceOverride(extState.manualBalanceOverride); } catch {}
+                    }
+                }
+
+                saveExtState();
+                if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: 'delivered', deliveryPaid, timestamps: o.timestamps });
+                if (window.fbSyncOrderToLedger) await window.fbSyncOrderToLedger(o, 'delivered');
+                closeModal('deliveryCompleteModal');
+                renderOrders();
+                renderDeliverySection();
+                showToast(`${o.txId} ডেলিভারি সম্পন্ন হয়েছে`, '✅');
+            });
         }
 
         function renderOrderDetailsLines(o) {

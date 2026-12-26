@@ -70,6 +70,9 @@
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+                <button id="headerCashPill" type="button" onclick="switchMainTab('delivery')" class="hidden px-2 py-1 rounded-xl bg-emerald-500/90 text-white text-[10px] font-bold whitespace-nowrap" title="ক্যাশ আছে">
+                    ক্যাশ আছে: <span id="headerCashVal">৳ ০</span>
+                </button>
                 <button type="button" onclick="openRateModal()" class="px-2 py-1.5 rounded-xl bg-white/15 text-[11px] font-bold whitespace-nowrap" title="রিয়াল রেট"><span id="headerRateVal">33.30</span>৳</button>
                 <button id="chatBtn" type="button" onclick="openManagerChatModal()" class="relative p-1.5 rounded-xl bg-white/15 text-sm" title="ম্যানেজারের সাথে চ্যাট">
                     💬
@@ -211,7 +214,7 @@
                 </div>
                 <div class="bg-white rounded-2xl p-3 border border-slate-200">
                     <div class="flex items-center justify-between gap-1">
-                        <span class="text-[10px] text-slate-500">ব্যালেন্স</span>
+                        <span class="text-[10px] text-slate-500">ক্যাশ আছে</span>
                         <button type="button" onclick="openManualBalanceModal()" class="px-1.5 py-0.5 rounded bg-bkash/10 text-bkash text-[10px] font-bold">এডিট</button>
                     </div>
                     <div id="delCashBalance" class="text-base font-bold text-emerald-700">৳ ০</div>
@@ -287,8 +290,18 @@
             </div>
         </div>
 
-        <!-- TAB 4: CONTACTS + VERIFIED EMAIL SEARCH -->
+        <!-- TAB 4: CONTACTS + VERIFIED EMAIL SEARCH + MANAGER PROMOTION -->
         <div id="main-tab-contacts" class="hidden space-y-3">
+            <div id="promoteDeliveryBox" class="hidden bg-emerald-50 rounded-2xl p-4 border border-emerald-200 space-y-2.5">
+                <h3 class="text-sm font-bold text-emerald-900">ভেরিফাইড ইমেইলকে ডেলিভারি পার্সন বানান</h3>
+                <p class="text-[11px] text-emerald-800">ম্যানেজার হিসেবে ভেরিফাইড ইমেইল দিয়ে অ্যাকাউন্ট প্রমোট করতে পারবেন।</p>
+                <div class="flex gap-2">
+                    <input id="promoteDeliveryEmailInput" type="email" placeholder="delivery@gmail.com" class="flex-1 px-3.5 py-2.5 bg-white border border-emerald-200 rounded-xl text-sm">
+                    <button type="button" onclick="promoteEmailToDelivery()" class="px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">ডেলিভারি বানান</button>
+                </div>
+                <div id="promoteDeliveryStatus" class="text-[11px] font-bold text-emerald-900"></div>
+            </div>
+
             <div class="bg-white rounded-2xl p-4 border border-slate-200 space-y-2.5">
                 <h3 class="text-sm font-bold">ভেরিফাইড ইমেইল দিয়ে অ্যাকাউন্ট খুঁজুন</h3>
                 <p class="text-[11px] text-slate-500">পুরনো খাতায় যুক্ত না থাকলেও ভেরিফাইড ইমেইল সার্চ করলে নাম ও ছবি দেখাবে; সেখান থেকে অ্যাড করতে পারবেন।</p>
@@ -335,9 +348,9 @@
     <!-- MANUAL BALANCE EDIT MODAL -->
     <div id="manualBalanceModal" class="fixed inset-0 z-[65] hidden bg-slate-900/75 flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-3">
-            <h3 class="text-base font-bold text-slate-900">ব্যালেন্স ম্যানুয়ালি এডিট করুন</h3>
-            <p class="text-xs text-slate-500">নতুন ব্যালেন্স বসালে পেন্ডিং অর্ডারের সাথে তুলনা করে স্বয়ংক্রিয়ভাবে “বেশি আছে” বা “আরো লাগবে” হিসাব হবে।</p>
-            <input id="manualBalanceInput" type="number" step="any" placeholder="ব্যালেন্স (BDT)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold">
+            <h3 class="text-base font-bold text-slate-900">ক্যাশ ব্যালেন্স ম্যানুয়ালি এডিট করুন</h3>
+            <p class="text-xs text-slate-500">নতুন ব্যালেন্স বসালে পেন্ডিং অর্ডারের সাথে তুলনা হবে এবং ডেলিভারি সম্পন্ন হলে স্বয়ংক্রিয়ভাবে কমবে/বাড়বে।</p>
+            <input id="manualBalanceInput" type="number" step="any" placeholder="ক্যাশ ব্যালেন্স (BDT)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base font-bold">
             <div class="flex gap-2">
                 <button type="button" onclick="clearManualBalanceOverride()" class="px-3 py-2.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-bold">অটো হিসাব</button>
                 <button type="button" onclick="closeModal('manualBalanceModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">বাতিল</button>
@@ -999,6 +1012,7 @@
                 if (Array.isArray(raw)) {
                     const seen = new Set();
                     notificationsList = raw.filter(n => {
+                        if (!n || !n.id) return false;
                         if (!isNotificationAllowedForCurrentUser(n)) return false;
                         if (seen.has(n.id)) return false;
                         seen.add(n.id);
@@ -1028,17 +1042,17 @@
             const nid = id || ('N-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
             const idx = notificationsList.findIndex(n => n.id === nid);
             if (idx !== -1) {
-                notificationsList[idx] = { ...notificationsList[idx], title, body, category, target: target || notificationsList[idx].target };
+                notificationsList[idx] = { ...notificationsList[idx], title, body, category, target: target || notificationsList[idx].target, read: Boolean(read) || Boolean(notificationsList[idx].read) };
                 saveNotifications();
                 return notificationsList[idx];
             }
             const item = { id: nid, title: title || 'নোটিফিকেশন', body: body || '', category, target: target || { tab: 'khata' }, targetRole: roleScope, recipientUid: uidScope, read: Boolean(read), createdAt: nowStamp(), ts: Date.now() };
             notificationsList.unshift(item);
             saveNotifications();
-            if (!item.read) {
+            if (!item.read && systemNotify) {
                 playTone(soundFreq, 0.22);
                 showToast(`${item.title}: ${item.body}`, '🔔');
-                if (systemNotify && 'Notification' in window && Notification.permission === 'granted') {
+                if ('Notification' in window && Notification.permission === 'granted') {
                     try { new Notification(item.title, { body: item.body }); } catch {}
                 }
             }
@@ -1174,6 +1188,31 @@
             if (window.fbLinkVerifiedPairAccount) { const res = await window.fbLinkVerifiedPairAccount(info); if (!res || !res.ok) { showToast((res && res.message) || 'যুক্ত করা যায়নি', '⚠️'); return; } switchMainTab('khata'); setKhataVerifyTab('verified'); refreshUI(); notifyUser('অ্যাকাউন্ট যুক্ত হয়েছে', `${info.name} পুরোনো হিসাব খাতায় যুক্ত হয়েছে`, 820, { id: 'pair_link_' + res.pairId, category: 'pair_tx', target: { type: 'pair_ledger', pairId: res.pairId }, targetRole: extState.role, recipientUid: window.fbGetCurrentUid ? window.fbGetCurrentUid() : '' }); await openPairLedgerModal(res.pairId); }
         }
 
+        async function promoteEmailToDelivery() {
+            if (extState.role !== 'manager') { showToast('শুধু ম্যানেজার প্রমোট করতে পারবেন', '🔒'); return; }
+            const email = window.normalizeEmail(document.getElementById('promoteDeliveryEmailInput').value);
+            const statusEl = document.getElementById('promoteDeliveryStatus');
+            if (!email) { showToast('ইমেইল লিখুন', '⚠️'); return; }
+            if (statusEl) statusEl.textContent = 'ভেরিফাইড অ্যাকাউন্ট যাচাই করা হচ্ছে...';
+            const info = window.fbFetchVerifiedUserByEmail ? await window.fbFetchVerifiedUserByEmail(email) : null;
+            if (!info || !info.verified) {
+                if (statusEl) statusEl.textContent = 'এই ইমেইলটি ভেরিফাইড নয় বা পাওয়া যায়নি।';
+                showToast('ভেরিফাইড ইমেইল পাওয়া যায়নি', '⚠️');
+                return;
+            }
+            runProtectedAction('ডেলিভারি পার্সন বানাবেন?', `${info.name} (${info.email}) কে ডেলিভারি পার্সন রোলে আপডেট করতে পাসওয়ার্ড দিন।`, async () => {
+                if (!window.fbPromoteUserRole) { showToast('ফায়ারবেস প্রমোশন ফাংশন নেই', '⚠️'); return; }
+                const res = await window.fbPromoteUserRole(info.uid, 'delivery');
+                if (res && res.ok) {
+                    if (statusEl) statusEl.textContent = `✓ ${info.name} (${info.email}) এখন ডেলিভারি পার্সন।`;
+                    showToast(`${info.name} এখন ডেলিভারি পার্সন`, '✅');
+                } else {
+                    if (statusEl) statusEl.textContent = (res && res.message) || 'প্রমোশন ব্যর্থ হয়েছে।';
+                    showToast((res && res.message) || 'প্রমোশন ব্যর্থ', '⚠️');
+                }
+            });
+        }
+
         function readImageAsDataUrl(file, cb) { if (!file) return; const reader = new FileReader(); reader.onload = e => { const img = new Image(); img.onload = () => { const canvas = document.createElement('canvas'); const max = 240; let w = img.width, h = img.height; if (w > h && w > max) { h = Math.round(h * max / w); w = max; } else if (h > max) { w = Math.round(w * max / h); h = max; } canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(img, 0, 0, w, h); cb(canvas.toDataURL('image/jpeg', 0.72)); }; img.src = e.target.result; }; reader.readAsDataURL(file); }
         function playTone(freq = 660, duration = 0.18) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const osc = ctx.createOscillator(); const gain = ctx.createGain(); osc.type = 'triangle'; osc.frequency.value = freq; gain.gain.value = 0.12; osc.connect(gain); gain.connect(ctx.destination); osc.start(); setTimeout(() => { osc.stop(); ctx.close(); }, duration * 1000); } catch {} }
         function notifyUser(title, body, toneFreq = 720, meta = {}) { pushNotification({ id: meta.id, title, body, category: meta.category || 'system', target: meta.target || { tab: 'khata' }, targetRole: meta.targetRole || extState.role, recipientUid: meta.recipientUid || (window.fbGetCurrentUid ? window.fbGetCurrentUid() : ''), read: false, soundFreq: toneFreq, systemNotify: true }); }
@@ -1215,9 +1254,14 @@
             document.getElementById('mainNavTabs').classList.toggle('grid-cols-4', !isCust);
             const resetBox = document.getElementById('managerResetBox');
             if (resetBox) resetBox.classList.toggle('hidden', extState.role !== 'manager');
+            const promoBox = document.getElementById('promoteDeliveryBox');
+            if (promoBox) promoBox.classList.toggle('hidden', extState.role !== 'manager');
+            const cashPill = document.getElementById('headerCashPill');
+            if (cashPill) cashPill.classList.toggle('hidden', isCust);
             if (isCust && !document.getElementById('main-tab-delivery').classList.contains('hidden')) switchMainTab('khata');
             syncOrderTabLabelsByRole();
             loadNotifications();
+            renderDeliverySection();
         }
         function switchMainTab(tab) {
             if (tab === 'delivery' && extState.role === 'customer') tab = 'orders';
@@ -1324,6 +1368,17 @@
             document.getElementById('receiptModal').classList.remove('hidden');
         }
         function downloadActiveReceipt() { if (!activeReceiptText) return; const blob = new Blob([activeReceiptText], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `receipt_${activeReceiptId}.txt`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 800); }
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            if (typeof ctx.roundRect === 'function') { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); return; }
+            const rad = Array.isArray(r) ? (r[0] || 0) : r;
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rad);
+            ctx.arcTo(x + w, y + h, x, y + h, rad);
+            ctx.arcTo(x, y + h, x, y, rad);
+            ctx.arcTo(x, y, x + w, y, rad);
+            ctx.closePath();
+        }
         function downloadReceiptPng() {
             const o = activeReceiptOrder;
             if (!o) return;
@@ -1338,8 +1393,7 @@
 
             const cardX = 56, cardY = 56, cardW = W - 112, cardH = H - 112;
             ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.roundRect(cardX, cardY, cardW, cardH, 40);
+            drawRoundRect(ctx, cardX, cardY, cardW, cardH, 40);
             ctx.fill();
 
             const grad = ctx.createLinearGradient(cardX, cardY, cardX + cardW, cardY + 240);
@@ -1347,13 +1401,11 @@
             grad.addColorStop(0.55, '#E2136E');
             grad.addColorStop(1, '#e11d48');
             ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.roundRect(cardX, cardY, cardW, 240, [40, 40, 0, 0]);
+            drawRoundRect(ctx, cardX, cardY, cardW, 240, [40, 40, 0, 0]);
             ctx.fill();
 
             ctx.fillStyle = 'rgba(255,255,255,0.18)';
-            ctx.beginPath();
-            ctx.roundRect(cardX + 36, cardY + 54, 112, 112, 28);
+            drawRoundRect(ctx, cardX + 36, cardY + 54, 112, 112, 28);
             ctx.fill();
             ctx.fillStyle = '#fcd34d';
             ctx.font = 'bold 48px "Hind Siliguri", sans-serif';
@@ -1440,6 +1492,7 @@
                 extState.orders.unshift(order); saveExtState(); closeModal('orderModal'); renderOrders();
                 try {
                     if (window.fbUpsertOrder) await window.fbUpsertOrder(order, false);
+                    if (window.fbSyncOrderToLedger) await window.fbSyncOrderToLedger(order, 'order_created');
                     if (extState.role === 'manager') {
                         notifyUser('নতুন অর্ডার রিকোয়েস্ট', `${order.customerName || order.customerEmail || 'কাস্টমার'} • Tx ${txId} • ৳ ${toBnNumber(amountBdt)}`, 760, { id: 'ord_req_' + txId, category: 'order', target: { type: 'order', orderId: txId }, targetRole: 'manager', recipientUid: uid });
                     }
@@ -1480,7 +1533,7 @@
                 o.timestamps = { ...(o.timestamps || {}), confirmed: nowStamp() };
                 saveExtState();
                 if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { rentPolicy: policy, status: o.status, lockedByManager: true, timestamps: o.timestamps });
-                if (window.fbSyncOrderToLedger) await window.fbSyncOrderToLedger(o, 'sent');
+                if (window.fbSyncOrderToLedger) await window.fbSyncOrderToLedger(o, 'confirmed');
                 renderOrders();
                 renderDeliverySection();
                 showToast(`${o.txId} এক্সেপ্ট করে ডেলিভারি পার্সনকে পাঠানো হয়েছে`, '✅');
@@ -1532,6 +1585,16 @@
                 o.status = 'delivered';
                 o.deliveryPaid = deliveryPaid;
                 o.timestamps = { ...(o.timestamps || {}), delivered: nowStamp() };
+
+                // ম্যানুয়াল ব্যালেন্স ওভাররাইড থাকলে সাথে সাথে সমন্বয়
+                if (typeof extState.manualBalanceOverride === 'number' && !Number.isNaN(extState.manualBalanceOverride)) {
+                    const netChange = -actualAmt + rentAmt + savings;
+                    extState.manualBalanceOverride = extState.manualBalanceOverride + netChange;
+                    if (window.fbSaveManualBalanceOverride) {
+                        try { await window.fbSaveManualBalanceOverride(extState.manualBalanceOverride); } catch {}
+                    }
+                }
+
                 saveExtState();
                 if (window.fbUpdateOrder) await window.fbUpdateOrder(id, { status: 'delivered', deliveryPaid, timestamps: o.timestamps });
                 if (window.fbSyncOrderToLedger) await window.fbSyncOrderToLedger(o, 'delivered');
@@ -1672,7 +1735,7 @@
             if (window.fbSaveManualBalanceOverride) window.fbSaveManualBalanceOverride(num).catch(() => {});
             closeModal('manualBalanceModal');
             renderDeliverySection();
-            showToast('ম্যানুয়াল ব্যালেন্স সেট হয়েছে', '✅');
+            showToast('ম্যানুয়াল ক্যাশ ব্যালেন্স সেট হয়েছে', '✅');
         }
         function clearManualBalanceOverride() {
             extState.manualBalanceOverride = null;
@@ -1689,7 +1752,7 @@
                 return;
             }
             const t = computeDeliveryTotals();
-            const summary = `পেন্ডিং ৳ ${toBnNumber(t.pendingBdt)}, ব্যালেন্স ৳ ${toBnNumber(t.cashBalance)}, ${t.diff >= 0 ? 'বেশি আছে' : 'আরো লাগবে'} ৳ ${toBnNumber(Math.abs(t.diff))}। শেষ হিসাব হিস্টোরিতে থাকবে।`;
+            const summary = `পেন্ডিং ৳ ${toBnNumber(t.pendingBdt)}, ক্যাশ আছে ৳ ${toBnNumber(t.cashBalance)}, ${t.diff >= 0 ? 'বেশি আছে' : 'আরো লাগবে'} ৳ ${toBnNumber(Math.abs(t.diff))}। শেষ হিসাব হিস্টোরিতে থাকবে।`;
             runProtectedAction('সম্পূর্ণ হিসাব শূন্য করবেন?', summary, async () => {
                 const snapshot = {
                     id: 'RST-' + Date.now().toString(36).toUpperCase(),
@@ -1818,6 +1881,8 @@
             diffEl.textContent = `৳ ${toBnNumber(Math.abs(diff))}`;
             diffEl.className = 'text-base font-bold ' + (diff >= 0 ? 'text-emerald-700' : 'text-rose-600');
             document.getElementById('delCashBalance').textContent = `৳ ${toBnNumber(cashBalance)}`;
+            const headerCashVal = document.getElementById('headerCashVal');
+            if (headerCashVal) headerCashVal.textContent = `৳ ${toBnNumber(cashBalance)}`;
             const manualBadge = document.getElementById('delManualBalanceBadge');
             if (manualBadge) manualBadge.classList.toggle('hidden', !hasManual);
 
@@ -1836,7 +1901,7 @@
                         </div>
                         <div class="flex flex-wrap gap-2 text-[11px] text-slate-600">
                             <span>পেন্ডিং: <b>৳ ${toBnNumber(h.pendingBdt)}</b></span>
-                            <span>ব্যালেন্স: <b>৳ ${toBnNumber(h.cashBalance)}</b></span>
+                            <span>ক্যাশ আছে: <b>৳ ${toBnNumber(h.cashBalance)}</b></span>
                             <span class="${Number(h.diff) >= 0 ? 'text-emerald-700' : 'text-rose-600'} font-bold">${escapeHtml(h.diffLabel || (Number(h.diff) >= 0 ? 'বেশি আছে' : 'আরো লাগবে'))}: ৳ ${toBnNumber(Math.abs(h.diff || 0))}</span>
                         </div>
                     </div>
@@ -1927,7 +1992,7 @@
             if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
             const auth = firebase.auth(); const db = firebase.firestore();
             let currentUser = null; let unsubOrders = null, unsubRate = null, unsubSet = null, unsubExp = null, unsubPair = null, unsubNotif = null, unsubChats = null, unsubMeta = null, syncTimer = null;
-            let ordersSnapshotReady = false, chatsSnapshotReady = false;
+            let ordersSnapshotReady = false, chatsSnapshotReady = false, notifSnapshotReady = false;
 
             function applyHeaderUser(name, photo) { if (name) document.getElementById('headerTitle').textContent = name; currentProfilePhoto = photo || ''; const btn = document.getElementById('headerAvatarBtn'); if (btn && photo) btn.innerHTML = `<img src="${photo}" class="w-full h-full object-cover" alt="Profile">`; }
             window.fbGetCurrentUid = () => currentUser ? currentUser.uid : '';
@@ -1939,6 +2004,20 @@
             window.fbMarkNotificationRead = async (nid) => { if (!currentUser || !nid) return; await db.collection('notifications').doc(currentUser.uid).collection('items').doc(nid).set({ read: true }, { merge: true }); };
             window.fbMarkAllNotificationsRead = async () => { if (!currentUser) return; const s = await db.collection('notifications').doc(currentUser.uid).collection('items').where('read', '==', false).get(); const batch = db.batch(); s.forEach(d => batch.set(d.ref, { read: true }, { merge: true })); await batch.commit(); };
             window.fbSendManagerChatMessage = async (msg) => { if (!currentUser) return; await db.collection('supportChats').doc(extState.businessId || 'jahangir_biz').collection('messages').doc(msg.id).set({ ...msg, businessId: extState.businessId || 'jahangir_biz', serverAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); };
+            window.fbPromoteUserRole = async (uid, role) => {
+                if (!currentUser || extState.role !== 'manager') return { ok: false, message: 'অনুমতি নেই' };
+                try {
+                    await db.collection('users').doc(uid).set({
+                        role,
+                        businessId: extState.businessId || 'jahangir_biz',
+                        promotedBy: currentUser.uid,
+                        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                    }, { merge: true });
+                    return { ok: true };
+                } catch (e) {
+                    return { ok: false, message: e?.message || 'আপডেট ব্যর্থ' };
+                }
+            };
             window.fbLinkVerifiedPairAccount = async (info) => { if (!currentUser) return { ok: false, message: 'লগইন নেই' }; if (!currentUser.emailVerified) return { ok: false, message: 'আগে নিজের ইমেইল ভেরিফাই করুন' }; const myUid = currentUser.uid, targetUid = info.uid; if (myUid === targetUid) return { ok: false, message: 'নিজের অ্যাকাউন্ট যুক্ত করা যাবে না' }; const pairId = [myUid, targetUid].sort().join('_'); const myProf = (await db.collection('users').doc(myUid).get()).data()?.profile || {}; await db.collection('pairLedgers').doc(pairId).set({ participants: [myUid, targetUid], emails: [window.normalizeEmail(currentUser.email || ''), window.normalizeEmail(info.email)], profiles: { [myUid]: { name: myProf.name || currentUser.displayName || '', email: window.normalizeEmail(currentUser.email || ''), photo: myProf.photo || '', verified: true }, [targetUid]: { name: info.name || info.email, email: window.normalizeEmail(info.email), photo: info.photo || '', verified: true } }, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); return { ok: true, pairId }; };
             window.fbUpdateProfile = async ({ name, photo }) => { if (!currentUser) return; await db.collection('users').doc(currentUser.uid).set({ profile: { name, photo, email: window.normalizeEmail(currentUser.email || ''), emailVerified: Boolean(currentUser.emailVerified) } }, { merge: true }); await currentUser.updateProfile({ displayName: name }); applyHeaderUser(name, photo); };
             window.fbChangePassword = async (cur, next) => { if (!currentUser || !currentUser.email) return { ok: false, message: 'লগইন নেই' }; try { const cred = firebase.auth.EmailAuthProvider.credential(currentUser.email, cur); await currentUser.reauthenticateWithCredential(cred); await currentUser.updatePassword(next); return { ok: true }; } catch (e) { return { ok: false, message: e.message }; } };
@@ -1954,7 +2033,104 @@
             window.fbSaveResetHistory = (snap) => currentUser && db.collection('settlementHistory').doc(snap.id).set({ ...snap, businessId: extState.businessId || 'jahangir_biz', createdBy: currentUser.uid });
             window.fbScheduleBackup = () => { if (!currentUser || extState.role === 'customer') return; clearTimeout(syncTimer); syncTimer = setTimeout(() => db.collection('users').doc(currentUser.uid).collection('backups').doc('latest').set({ data: appState }, { merge: true }), 800); };
             window.fbFetchVerifiedUserByEmail = async (email) => { const key = window.normalizeEmail(email); if (!currentUser || !key) return null; if (verifiedUserCache[key]) return verifiedUserCache[key]; let snap = await db.collection('users').where('profile.email', '==', key).limit(1).get(); if (snap.empty) snap = await db.collection('users').where('email', '==', key).limit(1).get(); if (snap.empty) return null; const d = snap.docs[0].data() || {}; const prof = d.profile || {}; const verified = Boolean(prof.emailVerified ?? d.emailVerified); const photo = verified ? (prof.photo || d.photo || '') : ''; const info = { uid: snap.docs[0].id, name: prof.name || d.name || key, email: key, photo, verified }; verifiedUserCache[key] = info; return info; };
-            window.fbSyncOrderToLedger = async (order, actionType) => { if (!currentUser || !order.customerUid) return; const ledgerId = `ledger_${order.businessId || 'jahangir_biz'}_${order.customerUid}`; const ref = db.collection('ledgerAccounts').doc(ledgerId); await ref.set({ businessId: order.businessId || 'jahangir_biz', customerUid: order.customerUid, customerEmail: order.customerEmail || '', customerName: order.customerName || '', customerPhoto: order.customerEmailVerified ? (order.customerPhoto || '') : '', updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); await ref.collection('entries').doc(order.txId || order.id).set({ txId: order.txId || order.id, type: actionType === 'delivered' ? 'paid' : 'sent', amountSar: Number(order.amountSar || 0), amountBdt: Number(order.amountBdt || 0), rentPolicy: order.rentPolicy || null, status: order.status, createdAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); };
+
+            // অর্ডার অনুযায়ী (সাবেক + বর্তমান অর্ডার - জমা = নতুন ব্যালেন্স) আপডেট
+            window.fbSyncOrderToLedger = async (order, actionType) => {
+                if (!currentUser || !order.customerUid) return;
+                const biz = order.businessId || extState.businessId || 'jahangir_biz';
+                const ledgerId = `ledger_${biz}_${order.customerUid}`;
+                const ref = db.collection('ledgerAccounts').doc(ledgerId);
+                await ref.set({
+                    businessId: biz,
+                    customerUid: order.customerUid,
+                    customerEmail: order.customerEmail || '',
+                    customerName: order.customerName || '',
+                    customerPhoto: order.customerEmailVerified ? (order.customerPhoto || '') : '',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                const entryId = `${order.txId || order.id}_${actionType || 'sync'}`;
+                const amountSar = Number(order.amountSar || 0);
+                const paidSar = Number(order.paidSar || 0);
+                const rate = Number(order.rateSnapshot || extState.sarRate || 33.3);
+                const netSar = amountSar - paidSar;
+                const netBdt = netSar * rate;
+
+                await ref.collection('entries').doc(entryId).set({
+                    txId: order.txId || order.id,
+                    actionType: actionType || 'sync',
+                    amountSar,
+                    paidSar,
+                    netSar,
+                    amountBdt: Number(order.amountBdt || 0),
+                    netBdt,
+                    rentPolicy: order.rentPolicy || null,
+                    status: order.status,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                // ম্যানেজার ও কাস্টমারের মধ্যে pairLedgers ব্যালেন্স (সাবেক + বর্তমান অর্ডার - জমা)
+                if (actionType === 'confirmed') {
+                    const custInfo = await window.fbFetchVerifiedUserByEmail(order.customerEmail || '');
+                    const custUid = (custInfo && custInfo.uid) || order.customerUid;
+                    if (custUid && custUid !== currentUser.uid) {
+                        const pairId = [currentUser.uid, custUid].sort().join('_');
+                        const pairRef = db.collection('pairLedgers').doc(pairId);
+                        const myProf = (await db.collection('users').doc(currentUser.uid).get()).data()?.profile || {};
+                        await db.runTransaction(async (tx) => {
+                            const pSnap = await tx.get(pairRef);
+                            const prevBalances = pSnap.exists ? (pSnap.data().balances || {}) : {};
+                            const prevMgrBal = Number(prevBalances[currentUser.uid] || 0);
+                            const prevCustBal = Number(prevBalances[custUid] || 0);
+                            const newMgrBal = prevMgrBal + netBdt;
+                            const newCustBal = prevCustBal - netBdt;
+                            tx.set(pairRef, {
+                                participants: [currentUser.uid, custUid],
+                                emails: [window.normalizeEmail(currentUser.email || ''), window.normalizeEmail(order.customerEmail || '')],
+                                balances: { [currentUser.uid]: newMgrBal, [custUid]: newCustBal },
+                                profiles: {
+                                    [currentUser.uid]: { name: myProf.name || currentUser.displayName || '', email: window.normalizeEmail(currentUser.email || ''), photo: myProf.photo || '', verified: true },
+                                    [custUid]: { name: (custInfo && custInfo.name) || order.customerName || order.customerEmail, email: window.normalizeEmail(order.customerEmail || ''), photo: (custInfo && custInfo.photo) || '', verified: true }
+                                },
+                                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                            }, { merge: true });
+                            tx.set(pairRef.collection('entries').doc(order.txId || order.id), {
+                                txId: order.txId || order.id,
+                                senderUid: currentUser.uid,
+                                targetUid: custUid,
+                                type: 'sent',
+                                amountSar,
+                                paidSar,
+                                netSar,
+                                amount: netBdt,
+                                note: `অর্ডার ${order.txId || order.id} (অর্ডার ${amountSar.toFixed(2)} - জমা ${paidSar.toFixed(2)} = ${netSar.toFixed(2)} SAR)`,
+                                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                            });
+                        });
+                    }
+                }
+            };
+
+            // UID itwsvhzEPYTc2GddcfBYalDHbD32-এর পুরোনো হিসাব/এন্ট্রি রিকভারি
+            window.recoverCustomerUid = async (uid = 'itwsvhzEPYTc2GddcfBYalDHbD32') => {
+                if (!currentUser) { showToast('আগে লগইন করুন', '⚠️'); return []; }
+                const biz = extState.businessId || 'jahangir_biz';
+                const ledgerId = `ledger_${biz}_${uid}`;
+                const entriesSnap = await db.collection('ledgerAccounts').doc(ledgerId).collection('entries').get();
+                const recovered = [];
+                entriesSnap.forEach(d => recovered.push({ id: d.id, ...d.data() }));
+
+                const ordSnap = await db.collection('orders').where('customerUid', '==', uid).get();
+                ordSnap.forEach(d => {
+                    const o = { id: d.id, ...d.data() };
+                    if (!extState.orders.some(x => x.id === o.id)) extState.orders.unshift(o);
+                });
+                saveExtState();
+                renderOrders();
+                showToast(`${uid} এর ${toBnNumber(recovered.length)}টি এন্ট্রি রিকভার হয়েছে`, '📥');
+                return recovered;
+            };
+
             window.fbCreatePairTransaction = async ({ pairEmail, type, amount, note, txId }) => { if (!currentUser) return { ok: false, message: 'লগইন নেই' }; if (!currentUser.emailVerified) return { ok: false, message: 'আগে নিজের ইমেইল ভেরিফাই করুন' }; let snap = await db.collection('users').where('profile.email', '==', pairEmail).limit(1).get(); if (snap.empty) snap = await db.collection('users').where('email', '==', pairEmail).limit(1).get(); if (snap.empty) return { ok: false, message: 'এই জিমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি' }; const targetDoc = snap.docs[0], targetUid = targetDoc.id, targetData = targetDoc.data() || {}, targetProf = targetData.profile || {}; if (!targetProf.emailVerified && !targetData.emailVerified) return { ok: false, message: 'অপর পক্ষের ইমেইল ভেরিফাইড নয়' }; const myUid = currentUser.uid, pairId = [myUid, targetUid].sort().join('_'), pairRef = db.collection('pairLedgers').doc(pairId); const myProf = (await db.collection('users').doc(myUid).get()).data()?.profile || {}; await db.runTransaction(async (tx) => { const pSnap = await tx.get(pairRef); const curBal = pSnap.exists ? (pSnap.data().balances || {}) : {}; const delta = type === 'sent' ? Number(amount) : -Number(amount); tx.set(pairRef, { participants: [myUid, targetUid], emails: [window.normalizeEmail(currentUser.email || ''), pairEmail], balances: { [myUid]: (Number(curBal[myUid]) || 0) + delta, [targetUid]: (Number(curBal[targetUid]) || 0) - delta }, profiles: { [myUid]: { name: myProf.name || currentUser.displayName || '', email: window.normalizeEmail(currentUser.email || ''), photo: myProf.photo || '', verified: true }, [targetUid]: { name: targetProf.name || pairEmail, email: pairEmail, photo: targetProf.photo || '', verified: true } }, updatedAt: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true }); tx.set(pairRef.collection('entries').doc(txId), { txId, senderUid: myUid, targetUid, type, amount: Number(amount), note: note || '', createdAt: firebase.firestore.FieldValue.serverTimestamp() }); tx.set(db.collection('notifications').doc(targetUid).collection('items').doc(txId), { senderUid: myUid, txId, pairId, title: 'নতুন দ্বিপাক্ষিক হিসাব', type: 'pair_tx', targetRole: 'customer', recipientUid: targetUid, amount: Number(amount), note: note || '', read: false, createdAt: firebase.firestore.FieldValue.serverTimestamp() }); }); return { ok: true, pairId }; };
             window.fbFetchPairEntries = async (pairId) => { const s = await db.collection('pairLedgers').doc(pairId).collection('entries').limit(50).get(); const rows = []; s.forEach(d => rows.push({ id: d.id, ...d.data() })); return rows; };
 
@@ -1964,7 +2140,7 @@
             document.getElementById('fbSignupBtn').onclick = async () => { const name = document.getElementById('fbFullName').value.trim(), role = document.getElementById('fbSignupRole').value, biz = (document.getElementById('fbBusinessId').value || '').trim() || 'jahangir_biz', email = window.normalizeEmail(document.getElementById('fbEmail').value), pass = document.getElementById('fbPassword').value; if (!name || !email || pass.length < 6) { document.getElementById('emailAuthMsg').textContent = 'সব তথ্য দিন'; return; } try { const cred = await auth.createUserWithEmailAndPassword(email, pass); await cred.user.sendEmailVerification({ url: SHARE_URL }); await cred.user.updateProfile({ displayName: name }); await db.collection('users').doc(cred.user.uid).set({ role, businessId: biz, emailVerified: false, email, profile: { name, email, photo: pendingSignupPhotoData || '', emailVerified: false } }, { merge: true }); } catch (e) { document.getElementById('emailAuthMsg').textContent = e.message; } };
             document.getElementById('fbGoogleBtn').onclick = async () => { const res = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); const em = window.normalizeEmail(res.user.email || ''); await db.collection('users').doc(res.user.uid).set({ email: em, profile: { name: res.user.displayName || '', email: em, photo: res.user.photoURL || '', emailVerified: Boolean(res.user.emailVerified) } }, { merge: true }); };
 
-            function cleanup() { [unsubOrders, unsubRate, unsubSet, unsubExp, unsubPair, unsubNotif, unsubChats, unsubMeta].forEach(u => u && u()); ordersSnapshotReady = false; chatsSnapshotReady = false; }
+            function cleanup() { [unsubOrders, unsubRate, unsubSet, unsubExp, unsubPair, unsubNotif, unsubChats, unsubMeta].forEach(u => u && u()); ordersSnapshotReady = false; chatsSnapshotReady = false; notifSnapshotReady = false; }
 
             auth.onAuthStateChanged(async (user) => {
                 currentUser = user; cleanup();
@@ -2020,10 +2196,11 @@
                             const n = ch.doc.data() || {};
                             if (n.recipientUid && n.recipientUid !== user.uid) return;
                             if (n.targetRole && n.targetRole !== extState.role) return;
-                            const isNewUnread = ch.type === 'added' && !n.read;
+                            const isNewUnread = notifSnapshotReady && ch.type === 'added' && !n.read;
                             pushNotification({ id: ch.doc.id, title: n.title || (n.type === 'pair_tx' ? 'নতুন দ্বিপাক্ষিক হিসাব' : 'নোটিফিকেশন'), body: `৳ ${toBnNumber(n.amount || 0)}${n.note ? ' • ' + n.note : ''} (${n.txId || ch.doc.id})`, category: n.type || 'pair_tx', target: n.pairId ? { type: 'pair_ledger', pairId: n.pairId } : { tab: 'khata' }, targetRole: n.targetRole || extState.role, recipientUid: user.uid, read: Boolean(n.read), soundFreq: 860, systemNotify: isNewUnread });
                         }
                     });
+                    notifSnapshotReady = true;
                 });
                 const chatQuery = extState.role === 'manager' ? db.collection('supportChats').doc(biz).collection('messages').limit(150) : db.collection('supportChats').doc(biz).collection('messages').where('threadKey', '==', user.uid).limit(150);
                 unsubChats = chatQuery.onSnapshot(s => { let changed = false; s.docChanges().forEach(ch => { if (ch.type === 'added' || ch.type === 'modified') { const m = ch.doc.data() || {}; const tKey = m.threadKey || user.uid; const th = ensureChatThread(tKey, { label: m.senderName || tKey, email: m.senderEmail || '', uid: m.senderUid || tKey, role: m.senderRole || 'customer' }); const existingIdx = th.messages.findIndex(x => x.id === m.id); if (existingIdx === -1) { th.messages.push(m); th.messages.sort((a, b) => (a.ts || 0) - (b.ts || 0)); changed = true; if (chatsSnapshotReady && m.senderUid !== user.uid) { const chatOpen = !document.getElementById('managerChatModal').classList.contains('hidden') && activeChatThreadKey === tKey; if (!chatOpen) th.unread = (Number(th.unread) || 0) + 1; notifyUser('চ্যাট মেসেজ', `${m.senderName || 'ব্যবহারকারী'}: ${m.text || (m.attachment ? m.attachment.name : 'ফাইল')}`, 790, { id: 'chat_in_' + m.id, category: 'chat', target: { type: 'chat', threadKey: tKey }, targetRole: extState.role, recipientUid: user.uid }); } } else { th.messages[existingIdx] = { ...th.messages[existingIdx], ...m }; changed = true; } } }); if (changed) { saveChatsLocal(); if (!document.getElementById('managerChatModal').classList.contains('hidden')) { renderChatThreadsSidebar(); renderChatMessages(); } } chatsSnapshotReady = true; });
